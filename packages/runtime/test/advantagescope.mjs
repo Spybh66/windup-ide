@@ -46,6 +46,11 @@ try {
   for (const topic of ['/SmartDashboard/Speed', '/SmartDashboard/Mode', '/Robot/Pose']) {
     check(keys.includes(`NT:${topic}`), `topic ${topic} listed`);
   }
+  // Host control: the page reported ready, and a connect message from the parent starts a new live connection
+  check(await page.evaluate(() => window.scopeReady === true), 'host control reported ready');
+  await page.evaluate(() => document.getElementById('advantagescope').contentWindow.postMessage({ target: 'advantagescope', type: 'connect' }, location.origin));
+  await frame.waitForFunction(() => window.log?.getFieldKeys().some((k) => k.endsWith('/SmartDashboard/Speed')), null, { timeout: 60000 });
+  check(true, 'topics listed again after a host control connect');
   // A beta build opens a welcome popup that blocks the hub until it is acknowledged. After the beta
   // expires it shows an alert instead, so the popup is optional.
   const welcome = () => page.frames().find((f) => f.url().endsWith('/www/betaWelcome.html'));

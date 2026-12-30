@@ -91,6 +91,8 @@ jobs:
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter @frc-dev-wasm/ide test:security
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm --filter @frc-dev-wasm/ide test:sim-view
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/fileops.mjs
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/ghcli.mjs

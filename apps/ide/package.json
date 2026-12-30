@@ -12,6 +12,7 @@
     "test:cache": "node tests/cache.mjs",
     "test:year": "node tests/wpilibYear.mjs",
     "test:security": "node tests/security.mjs",
+    "test:sim-view": "node tests/simView.mjs",
     "test:git": "node tests/git.mjs",
     "test:github-link": "node tests/githubLink.mjs",
     "test:gh": "node tests/gh.mjs",

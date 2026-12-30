@@ -13,6 +13,8 @@ import { prefetchRuntime, whenIdle } from './prefetch'
 import { offerStoredProjects, openRobotProject, suggestRobotProject } from './projects'
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcServicesFactory } from './services'
 import { closeSimGui, getSimFrame, openSimGui } from './simView'
+import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
+import { showAdvantageScope } from './advantageScopeView'
 import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
@@ -72,6 +74,13 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
               default: false,
               markdownDescription:
                 'Runs the Language Support for Java (Red Hat) and Project Manager for Java extensions, which the WPILib 2027 installer bundles: completion, errors as you type, hover, go to definition and the Java Projects view. Only for WPILib 2027 projects. The first start takes about a minute and the language server uses over a gigabyte of memory. Turning it off takes a reload.'
+            },
+            'wpilib.simView': {
+              type: 'string',
+              enum: [...SIM_VIEWS],
+              enumDescriptions: ['The Simulation GUI.', 'AdvantageScope, connected to the robot program.', 'AdvantageScope and the Simulation GUI.'],
+              default: DEFAULT_SIM_VIEW,
+              markdownDescription: 'What opens when a simulation starts. The Simulation GUI is still what enables the robot, so `advantagescope` alone suits a program that needs no Driver Station input.'
             },
             'wpilib.vendorProxy': {
               type: 'string',
@@ -174,7 +183,11 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
     write: output.write,
     log: output.log,
     showTerminal: output.showTerminal,
-    showSimGui: openSimGui,
+    async showSimGui(year) {
+      const views = simViews(api.workspace.getConfiguration('wpilib').get('simView'))
+      if (views.advantageScope) await showAdvantageScope()
+      if (views.simGui) await openSimGui(year)
+    },
     closeSimGui,
     getSimFrame,
     async git(args, cwd) {

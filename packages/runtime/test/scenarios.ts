@@ -187,6 +187,10 @@ const scenarios = {
     server.publish('/SmartDashboard/Speed', 'double', 1.25);
     server.publish('/SmartDashboard/Mode', 'string', 'teleop');
     server.publish('/Robot/Pose', 'struct:Pose2d', new Uint8Array(pose.buffer));
+    // Host control (patch 0008): the page reports ready to its parent
+    window.addEventListener('message', (event) => {
+      if (event.data?.source === 'advantagescope' && event.data.type === 'ready') (window as unknown as { scopeReady: boolean }).scopeReady = true;
+    });
     const frame = document.createElement('iframe');
     frame.id = 'advantagescope';
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';

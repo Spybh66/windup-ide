@@ -41,6 +41,14 @@ After a merge, check that every file in `tools/advantagescope/patches` still app
 `pnpm dev` works without that toolchain. It needs the GitHub CLI, signed in. CI keeps the artifact for one day, so
 run CI on master again when the download reports that it is gone.
 
+## Simulation view
+
+The setting `wpilib.simView` picks what opens when a simulation starts: `simgui` (the default), `advantagescope` or
+`both`. AdvantageScope opens in the tab that WPILib: Start Tool uses and is driven through patch
+`0008-host-control.patch`: the IDE posts `connect`, `load-layout` and `default-preferences` messages to its page.
+On first use the IDE sets AdvantageScope's coordinate system to the field centre, which is what WPILib 2027 uses.
+The default stays `simgui` until the Driver Station panel can enable the robot without the Simulation GUI.
+
 ## Not set up yet
 
 - **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has
