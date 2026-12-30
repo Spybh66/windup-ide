@@ -19,12 +19,17 @@ public final class DriveConstants {
   /** Close enough to count as there, in meters. */
   public static final double DISTANCE_TOLERANCE = 0.05;
 
+  /** How far the robot rolls for one turn of a drive motor: the wheel's rim, divided by the gearbox ratio. */
+  public static final double METERS_PER_MOTOR_ROTATION = Math.PI * 0.1524 / 8.45;
+
+  /** The distance between the left wheels and the right wheels. Measure it on your robot. */
+  public static final double TRACK_WIDTH_METERS = 0.56;
+
   /** Builds the drive with the hardware that fits where the code is running. */
   public static Drive get() {
     return switch (Constants.CURRENT_MODE) {
       case SIM -> new Drive(new DriveIOSim());
-      // The real motors are added in a later lesson. Until then a real robot gets a drive that does nothing.
-      case REAL -> new Drive(new DriveIO() {});
+      case REAL -> new Drive(new DriveIOTalonFX());
     };
   }
 }

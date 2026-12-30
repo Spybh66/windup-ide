@@ -1,6 +1,7 @@
 package first.robot.subsystems.fuel;
 
 import first.robot.Constants;
+import first.robot.Ports;
 
 /** The numbers that describe the fuel mechanism, and the method that builds it. */
 public final class FuelConstants {
@@ -23,8 +24,8 @@ public final class FuelConstants {
   public static Fuel get() {
     return switch (Constants.CURRENT_MODE) {
       case SIM -> new Fuel(new RollerIOSim(1.0, 0.004), new RollerIOSim(8.4, 0.001));
-      // The real motors are added in a later lesson. Until then a real robot gets rollers that do nothing.
-      case REAL -> new Fuel(new RollerIO() {}, new RollerIO() {});
+      // The launcher motor is mounted facing the other way, so it is inverted
+      case REAL -> new Fuel(new RollerIOTalonFX(Ports.LAUNCHER, true, 1.0), new RollerIOTalonFX(Ports.FEEDER, false, 8.4));
     };
   }
 }

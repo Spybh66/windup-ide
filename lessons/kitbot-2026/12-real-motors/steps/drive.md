@@ -1,25 +1,33 @@
 # The drive on real motors
 
-The real drive follows the same plan, with more parts. A `DriveIOTalonFX` class would implement `DriveIO` and
-hold:
+Select **Add the file for me**. `DriveIOTalonFX.java` opens. It follows the plan of the roller class, with four
+motors.
 
-- **Four TalonFX objects**, with the IDs `LEFT_LEADER`, `LEFT_FOLLOWER`, `RIGHT_LEADER` and `RIGHT_FOLLOWER`.
-  Each follower is told to copy its leader, so `setVolts` only talks to two motors.
-- **One side inverted.** The motors on the two sides face opposite ways, so one side must be flipped for
-  "forward" to mean the same thing on both.
-- **A gyro**, to fill in `headingRadians`.
-- **A conversion.** A motor reports its position in turns of the motor. The inputs are in meters. The KitBot's
-  gearbox turns the wheel once for every 8.45 turns of the motor, and a 6 inch wheel rolls about 0.479 meters in
-  one turn.
-
-That conversion is one line of arithmetic:
+**Leader and follower.** Each side has two motors turning the same wheels. Find these lines in the constructor:
 
 ```java
-inputs.leftPositionMeters = motorRotations / 8.45 * 0.479;
+leftFollower.setControl(new Follower(Ports.LEFT_LEADER, MotorAlignmentValue.Aligned));
+rightFollower.setControl(new Follower(Ports.RIGHT_LEADER, MotorAlignmentValue.Aligned));
 ```
 
-Like the roller class, this is for the real robot and is not checked in the browser. Then one line of
-`DriveConstants.get()` changes, and `Drive.java` stays as it is.
+A `Follower` request tells a motor to copy another one. After that, `setVolts` only talks to the two leaders, and
+the inputs are only read from the two leaders.
 
-Before real motors are powered, a mentor should check current limits and wiring with you. Code that is safe in a
-simulator can break a mechanism or hurt someone on a real robot.
+**One side inverted.** The motors on the two sides face opposite ways. With the same settings, "positive" would
+drive one side forward and the other backward. So the left motors are set to `CounterClockwise_Positive` and the
+right motors to `Clockwise_Positive`, and a positive voltage means forward on both sides.
+
+**Meters.** Each position and speed is multiplied by `METERS_PER_MOTOR_ROTATION`, the constant you just wrote.
+
+**Heading.** Find the last lines of `updateInputs`:
+
+```java
+inputs.headingRadians =
+    (inputs.rightPositionMeters - inputs.leftPositionMeters) / DriveConstants.TRACK_WIDTH_METERS;
+```
+
+The KitBot has no gyro. The class works the heading out from the wheels: when the right side has rolled farther
+than the left, the robot has turned to the left, and the track width says by how much. This is less exact than a
+gyro, because wheels slip, and it is only as good as the track width you measured.
+
+Select **Check** to build the project with the new class.

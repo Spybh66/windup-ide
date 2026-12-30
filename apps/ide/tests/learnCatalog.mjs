@@ -23,7 +23,21 @@ test('the KitBot track follows the Java track, with its starter and checkpoint f
   const { catalog, findLesson } = await vite.ssrLoadModule('/src/learn/catalog.ts')
   const tracks = [...new Set(catalog().map((entry) => entry.track))]
   assert.deepEqual(tracks, ['Java from zero, on a robot', 'Program the 2026 KitBot'])
-  assert.deepEqual(catalog().filter((entry) => entry.track === tracks[0]).map((entry) => entry.lesson.id), ['hello-robot', 'count-the-loops'])
+  assert.deepEqual(catalog().filter((entry) => entry.track === tracks[0]).map((entry) => entry.lesson.id), [
+    'hello-robot',
+    'count-the-loops',
+    'make-a-decision',
+    'write-a-method',
+    'get-an-answer-back',
+    'do-it-again',
+    'build-a-class',
+    'make-an-object',
+    'name-your-numbers',
+    'sort-into-packages',
+    'one-promise-two-classes',
+    'pick-with-a-switch',
+    'hand-over-code'
+  ])
   const kitbot = catalog().filter((entry) => entry.track === tracks[1])
   assert.equal(kitbot.length, 12)
   assert.equal(kitbot[0].lesson.id, 'meet-the-kitbot')

@@ -40,11 +40,23 @@ move it.
 
 ## The tracks
 
-"Java from zero, on a robot" assumes no programming background. Its two lessons change a robot program for the
-first time:
+"Java from zero, on a robot" assumes no programming background. Its thirteen lessons teach the Java that the
+KitBot track builds on, one small idea at a time. They work on a project made from the **Timed Robot** template and
+need no motors, controllers or extra libraries: every result is a line the robot program prints in the terminal.
 
 1. Hello, robot
 2. Variables: count the loops
+3. Decisions: is the battery low?
+4. Methods: name a piece of work
+5. Return values: get an answer back
+6. Loops: do it again
+7. Classes: describe a battery
+8. Objects: make one with new
+9. Constants: name your numbers
+10. Packages: sort files into folders
+11. Interfaces: one promise, two classes
+12. Switch: pick one of several
+13. Lambdas: hand over code to run later
 
 "Program the 2026 KitBot" follows it. Its twelve lessons build the whole program for the 2026 KitBot, laid out the
 way a competition team lays out its code: a class for each mechanism, Commands v3, a hardware layer with a
@@ -71,8 +83,9 @@ The KitBot lessons drive with one controller: the left stick and the right stick
 intake, the right bumper launches, and the bottom face button ejects. With keyboard driving on, those are W and S,
 the arrow keys, O, P and J.
 
-The last lesson shows the classes a real robot with Kraken X60 motors would add. It is for reading: that code is
-not built or checked in the browser.
+The last lesson adds the classes a KitBot refitted with Kraken X60 motors would use, and the Phoenix 6 vendor
+library they need. Its first build downloads Phoenix 6, so it needs a connection. Those classes build in the
+browser and run only on a real robot: the simulator keeps using the simulated hardware.
 
 ## Writing lessons
 

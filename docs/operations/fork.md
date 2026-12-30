@@ -83,16 +83,16 @@ What the checks look at:
 | `hal` | the simulation host's device snapshot |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
-There are two tracks. `java-on-a-robot` has two lessons on a Timed Robot project, which use `source`, `compiles`
+There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
 and `console` checks. `kitbot-2026` has twelve lessons on a Command v3 Robot project. They build the 2026 KitBot
 program with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the topics
 AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check, so neither runs in an IDE
 through a lesson.
 
 The finished KitBot program has been built and driven in a locally served IDE: the sticks, the three fuel
-commands and the autonomous routine, with the keys sent by script. The twelve lessons themselves, their
-checkpoints and their `nt` checks have not been walked through in an IDE yet. The last lesson lists Phoenix 6
-code for Kraken X60 motors as text only: Phoenix 6 has not been built in the browser.
+commands and the autonomous routine, with the keys sent by script. The last lesson adds Phoenix 6 and hardware
+classes for Kraken X60 motors. Those classes build in the browser, and run only on a real robot: the simulator
+keeps the simulated classes, so the lesson's checks are `source` and `compiles`.
 
 The checkpoint of every KitBot lesson holds the whole project as it stands when the lesson starts, with
 `build.gradle` and `vendordeps/AdvantageKit.json`. It also empties the template's `ExampleAuto.java` and

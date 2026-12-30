@@ -1,6 +1,16 @@
 # The place that chooses
 
-Open `FuelConstants.java` and look at `get`:
+Open `Constants.java`. This line has been there since the second lesson:
+
+```java
+public static final Mode CURRENT_MODE = RobotBase.isReal() ? Mode.REAL : Mode.SIM;
+```
+
+`RobotBase.isReal()` is a question the robot library answers: true on a robot, false in a simulator. Read
+`question ? a : b` as "if the question is true, the value is `a`, otherwise it is `b`". So `CURRENT_MODE` is
+`Mode.REAL` on a robot and `Mode.SIM` here.
+
+Select the second **Show the file** button to open `FuelConstants.java`, and look at `get`:
 
 ```java
 public static Fuel get() {
@@ -12,14 +22,10 @@ public static Fuel get() {
 }
 ```
 
-A **`switch`** picks one of several lines by the value in its brackets. Here it is a neater way to write an `if`
-with one branch for each `Mode`.
-
-In the simulator the `SIM` line runs, and the mechanism gets two simulated rollers. This is the only place in the
-whole program that names `RollerIOSim`.
+The `switch` picks one line by the mode. In the simulator the `SIM` line runs, and the mechanism gets two
+simulated rollers. This is the only place in the whole program that names `RollerIOSim`.
 
 `new RollerIO() {}` makes an object straight from the interface, with nothing added. Both of the interface's
-methods have a `default` block that is empty, so this roller does nothing. It is a stand-in until the real class
-exists.
+methods have an empty `default` block, so this roller does nothing. It is a stand-in, and this lesson replaces it.
 
 `DriveConstants.get()` has the same shape. Select **Check** to confirm both.
