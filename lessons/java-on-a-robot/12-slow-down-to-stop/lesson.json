@@ -1,0 +1,26 @@
+{
+  "id": "slow-down-to-stop",
+  "title": "Proportional control: slow down to stop",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["drive-two-meters"],
+  "steps": [
+    { "id": "what", "title": "All or nothing", "text": "steps/what.md" },
+    {
+      "id": "error",
+      "title": "How far is left?",
+      "text": "steps/error.md",
+      "hints": ["`double kP = 1.0;` goes near the top of the class, with the motors.", "Inside `autonomousPeriodic`, the `if` and `else` blocks are replaced by four lines. Keep the `runIntake` line.", "Select Simulate, then Enable autonomous, and wait three seconds before you select Check."],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }, { "type": "enable", "mode": "autonomous" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "double\\s+kP\\s*=\\s*[0-9.]+\\s*;", "label": "a number named kP is made" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "double\\s+error\\s*=\\s*4(\\.0)?\\s*-\\s*field\\s*\\.\\s*getX\\(\\s*\\)\\s*;", "label": "error is the distance left to the 4 meter mark" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "double\\s+power\\s*=\\s*(error\\s*\\*\\s*kP|kP\\s*\\*\\s*error)\\s*;", "label": "power is error times kP" },
+        { "type": "hal", "device": "DriverStation", "id": "", "key": ">robotMode", "op": "==", "value": 1, "label": "the robot is in autonomous" },
+        { "type": "nt", "topic": "/Telemetry/Robot/X", "op": ">", "value": 3.95, "label": "the robot is within 5 centimeters of the mark" },
+        { "type": "nt", "topic": "/Telemetry/Robot/X", "op": "<", "value": 4.005, "label": "the robot did not go past the mark" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}
