@@ -14,7 +14,7 @@ import { offerStoredProjects, openRobotProject, suggestRobotProject } from './pr
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcServicesFactory } from './services'
 import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
-import { showAdvantageScope } from './advantageScopeView'
+import { openLogInAdvantageScope, showAdvantageScope } from './advantageScopeView'
 import { DS_COMMANDS, registerDriverStation } from '../driverstation'
 import { ABOUT_COMMANDS, registerAbout } from './about'
 import { startDevBridge } from '../devbridge'
@@ -37,6 +37,10 @@ const CATEGORY = 'WPILib'
 // With ownGit unset, VS Code's Git extension contributes the Git commands and views. The WPILib
 // extension contributes project creation, build, simulate and vendor libraries, and tools until 2027,
 // whose extension leaves them to desktop shortcuts. ownStartTool: the IDE contributes Start Tool.
+const OPEN_LOG = 'wpilib.openLogInAdvantageScope'
+// The logs a robot program writes: WPILib's own, and the compressed ones AdvantageKit writes
+const LOG_FILE = 'resourceExtname == .wpilog || resourceExtname == .wpilogxz'
+
 function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest {
   return {
     name: 'wpilib',
@@ -52,6 +56,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         { command: 'wpilib.openRobotProject', title: 'Open Robot Project', category: CATEGORY },
         { command: 'wpilib.stopSimulation', title: 'Stop Robot Simulation', category: CATEGORY },
         { command: 'wpilib.openSimGui', title: 'Open Simulation GUI', category: CATEGORY },
+        { command: OPEN_LOG, title: 'Open in AdvantageScope', category: CATEGORY },
         ...DS_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
@@ -65,7 +70,10 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         ...(ownGit ? gitContributions.commands! : [])
       ],
       menus: {
-        'explorer/context': [{ command: OPEN_IN_TERMINAL, group: 'navigation@30', when: 'resourceScheme == file' }],
+        'explorer/context': [
+          { command: OPEN_IN_TERMINAL, group: 'navigation@30', when: 'resourceScheme == file' },
+          { command: OPEN_LOG, group: 'navigation@31', when: LOG_FILE }
+        ],
         ...(ownGit ? gitContributions.menus : {}),
         commandPalette: [...((ownGit && gitContributions.menus?.commandPalette) || []), { command: OPEN_IN_TERMINAL, when: 'false' }]
       },
@@ -232,6 +240,17 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   }
   api.commands.registerCommand('wpilib.openRobotProject', run(() => openRobotProject(api, services)))
   api.commands.registerCommand('wpilib.stopSimulation', run(() => services.stop()))
+  // The explorer passes the file that was clicked; with none, the user picks one of the project's logs
+  api.commands.registerCommand(OPEN_LOG, async (resource?: vscode.Uri | string) => {
+    try {
+      // A caller such as a lesson passes a path as text
+      const file = typeof resource === 'string' ? api.Uri.file(resource) : resource ?? (await api.window.showOpenDialog({ canSelectMany: false, filters: { Logs: ['wpilog', 'wpilogxz'] } }))?.[0]
+      if (!file) return
+      await openLogInAdvantageScope(file.path.slice(file.path.lastIndexOf('/') + 1), await api.workspace.fs.readFile(file))
+    } catch (error) {
+      void api.window.showErrorMessage(plainText(`WPILib: ${error instanceof Error ? error.message : String(error)}`))
+    }
+  })
   api.commands.registerCommand(
     'wpilib.openSimGui',
     run(async () => {
