@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, isDriveKey, reduce } from '../src/driverstation/core.ts'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, gamepadMessage, isDriveKey, reduce, sameJoystick } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -94,4 +94,34 @@ test('elapsed time reads as minutes and seconds', () => {
   assert.equal(formatElapsed(7.9), '0:07')
   assert.equal(formatElapsed(75), '1:15')
   assert.equal(formatElapsed(-3), '0:00')
+})
+
+test('a real controller is sent in the layout WPILib reads', () => {
+  const button = (pressed, value = pressed ? 1 : 0) => ({ pressed, value })
+  const buttons = Array.from({ length: 17 }, () => button(false))
+  buttons[0] = button(true) // A
+  buttons[5] = button(true) // right bumper
+  buttons[6] = button(true, 0.5) // left trigger, half pulled
+  buttons[9] = button(true) // start
+  buttons[12] = button(true) // D-pad up
+  buttons[16] = button(true) // guide
+  const message = gamepadMessage({ mapping: 'standard', axes: [0.004, -1, 0.257, 1.2], buttons })
+  assert.equal(message.type, 'Joystick')
+  assert.equal(message.device, '0')
+  // Sticks first, then the triggers as axes 4 and 5. A resting stick rounds to zero and a value past 1 is held to 1.
+  assert.deepEqual(message.data['>axes'], [0, -1, 0.26, 1, 0.5, 0])
+  const pressed = message.data['>buttons'].flatMap((down, index) => (down ? [index] : []))
+  // Face down 0, guide 5, start 6, right bumper 10, D-pad up 11
+  assert.deepEqual(pressed, [0, 5, 6, 10, 11])
+  assert.equal(message.data['>buttons'].length, 15)
+  assert.equal(gamepadMessage({ axes: [], buttons: [] }, 1).device, '1')
+})
+
+test('a controller that has not moved is not sent again', () => {
+  const pad = { axes: [0.5, 0, 0, 0], buttons: [] }
+  const first = gamepadMessage(pad)
+  assert.equal(sameJoystick(undefined, first), false)
+  assert.equal(sameJoystick(first, gamepadMessage({ axes: [0.501, 0, 0, 0], buttons: [] })), true)
+  assert.equal(sameJoystick(first, gamepadMessage({ axes: [0.6, 0, 0, 0], buttons: [] })), false)
+  assert.equal(sameJoystick(first, gamepadMessage(pad, 1)), false)
 })

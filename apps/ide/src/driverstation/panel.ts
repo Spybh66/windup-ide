@@ -10,6 +10,8 @@ export interface DsPanelModel {
   /** True while a robot program runs. */
   running(): boolean
   keyboard(): boolean
+  /** The name of the connected controller, or undefined when the browser reports none. */
+  controller(): string | undefined
   station(): Station | undefined
   /** Seconds since the robot was enabled, or undefined while it is disabled. */
   enabledSeconds(): number | undefined
@@ -110,7 +112,8 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   keyboard.addEventListener('change', () => model.setKeyboard(keyboard.checked))
   const keyboardLabel = make('label')
   keyboardLabel.append(keyboard, 'Use the keyboard as a gamepad')
-  group('Gamepad', keyboardLabel, make('div', 'ds-note', KEYS_NOTE))
+  const controller = make('div', 'ds-note')
+  group('Gamepad', controller, keyboardLabel, make('div', 'ds-note', KEYS_NOTE))
 
   const update = () => {
     const state = model.state()
@@ -130,6 +133,8 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
     station.disabled = !running
     station.value = model.station() ?? ''
     keyboard.checked = model.keyboard()
+    const name = model.controller()
+    controller.textContent = name ? `Controller: ${name}. It is joystick ${model.keyboard() ? 1 : 0}.` : 'No controller found. Plug one in and press any of its buttons.'
   }
   update()
   const subscription = model.onChange(update)

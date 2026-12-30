@@ -2,7 +2,7 @@ import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce, type DsState, type RobotMode, type Station } from './core'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, gamepadMessage, isDriveKey, reduce, sameJoystick, type DsMessage, type DsState, type RobotMode, type Station } from './core'
 import { renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
@@ -60,7 +60,7 @@ export function registerDriverStation(api: typeof vscode): void {
   const item = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 99)
   item.command = 'wpilib.ds.show'
   const render = () => {
-    item.text = `$(${state.enabled ? 'play' : 'debug-stop'}) ${describe(state)}${keyboard ? ' $(keyboard)' : ''}`
+    item.text = `$(${state.enabled ? 'play' : 'debug-stop'}) ${describe(state)}${keyboard ? ' $(keyboard)' : ''}${controller ? ' $(game)' : ''}`
     item.tooltip = keyboard ? KEYBOARD_HELP : 'Driver Station'
     item.backgroundColor = state.estopped ? new api.ThemeColor('statusBarItem.errorBackground') : state.enabled ? new api.ThemeColor('statusBarItem.warningBackground') : undefined
     if (host.status() === 'stopped') item.hide()
@@ -130,7 +130,48 @@ export function registerDriverStation(api: typeof vscode): void {
     render()
   }
 
+  // A real controller, read through the browser's Gamepad API. It is joystick 0, or joystick 1 while the keyboard
+  // stands in as joystick 0. The browser only reports a controller once one of its buttons has been pressed.
+  let controller: string | undefined
+  let lastPad: DsMessage | undefined
+  let padTimer: number | undefined
+  const firstPad = () => [...(navigator.getGamepads?.() ?? [])].find((pad) => pad?.connected && pad.mapping === 'standard') ?? undefined
+  const pollPad = () => {
+    const pad = firstPad()
+    const name = pad?.id.replace(/\s*\(.*\)\s*$/, '') || (pad ? 'Controller' : undefined)
+    // A controller that goes away mid-drive must not leave its last stick position with the robot
+    if (!pad && lastPad && host.status() === 'running') {
+      host.send(gamepadMessage({ axes: [], buttons: [] }, Number(lastPad.device)))
+      host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
+    }
+    if (name !== controller) {
+      controller = name
+      lastPad = undefined
+      render()
+    }
+    if (!pad) {
+      window.clearInterval(padTimer)
+      padTimer = undefined
+      return
+    }
+    if (host.status() !== 'running') return
+    const message = gamepadMessage(pad, keyboard ? 1 : 0)
+    if (sameJoystick(lastPad, message)) return
+    lastPad = message
+    host.send(message)
+    host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
+  }
+  const watchPad = () => {
+    // One robot loop is 20 ms, so reading faster gains nothing
+    padTimer ??= window.setInterval(pollPad, 20)
+    pollPad()
+  }
+  window.addEventListener('gamepadconnected', watchPad)
+  window.addEventListener('gamepaddisconnected', pollPad)
+
   host.onStatus((status) => {
+    // A new robot program has not seen the controller yet
+    lastPad = undefined
     // A new robot program starts disabled, and an e-stop ends with the program
     if (status !== 'running') {
       state = DISABLED
@@ -158,6 +199,7 @@ export function registerDriverStation(api: typeof vscode): void {
         mode: () => lastMode,
         running: () => host.status() === 'running',
         keyboard: () => keyboard,
+        controller: () => controller,
         station: () => station,
         enabledSeconds: () => (enabledAt === undefined ? undefined : (performance.now() - enabledAt) / 1000),
         // As on the real Driver Station, changing the mode disables the robot

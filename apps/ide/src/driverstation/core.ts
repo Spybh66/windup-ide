@@ -133,6 +133,40 @@ export class KeyboardJoystick {
   }
 }
 
+/** What the browser's Gamepad API reports for one controller. */
+export interface BrowserGamepad {
+  id?: string
+  mapping?: string
+  axes: readonly number[]
+  buttons: ReadonlyArray<{ pressed: boolean; value: number }>
+}
+
+// For each of WPILib's button numbers 0 to 14, the button the browser's "standard" layout gives it: the four face
+// buttons, back, guide, start, the two stick presses, the two bumpers, then the D-pad up, down, left and right.
+const STANDARD_BUTTONS = [0, 1, 2, 3, 8, 16, 9, 10, 11, 4, 5, 12, 13, 14, 15]
+const clampAxis = (value: number | undefined) => Math.round(Math.max(-1, Math.min(1, value ?? 0)) * 100) / 100
+
+/**
+ * A real controller as a joystick message. The browser reports the triggers as buttons 6 and 7 with a value from
+ * 0 to 1, and WPILib reads them as axes 4 and 5. Axes are rounded to two places so a resting stick sends nothing new.
+ */
+export function gamepadMessage(pad: BrowserGamepad, device = 0): DsMessage {
+  return {
+    type: 'Joystick',
+    device: String(device),
+    data: {
+      '>axes': [clampAxis(pad.axes[0]), clampAxis(pad.axes[1]), clampAxis(pad.axes[2]), clampAxis(pad.axes[3]), clampAxis(pad.buttons[6]?.value), clampAxis(pad.buttons[7]?.value)],
+      '>buttons': STANDARD_BUTTONS.map((index) => pad.buttons[index]?.pressed ?? false),
+      '>povs': [0]
+    }
+  }
+}
+
+/** True when two joystick messages would look the same to the robot. */
+export function sameJoystick(a: DsMessage | undefined, b: DsMessage): boolean {
+  return a !== undefined && a.device === b.device && JSON.stringify(a.data) === JSON.stringify(b.data)
+}
+
 /**
  * The real Driver Station's keys: Enter disables, Space e-stops, and `[` `]` `\` held together enable.
  * Feed it every key event. It returns the action a key press asks for, if any.
