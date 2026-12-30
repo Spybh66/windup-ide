@@ -169,8 +169,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     if (!open || !folder || !files.length) return
     const { entry } = open
     const nameOf = (file: string) => file.slice(file.lastIndexOf('/') + 1)
+    // Two files of one name in different folders must not share a backup
+    const backupName = (file: string) => (files.filter((other) => nameOf(other) === nameOf(file)).length > 1 ? file.replace(/^src\/main\/java\//, '').replaceAll('/', '.') : nameOf(file))
     const choice = await api.window.showWarningMessage(
-      `Replace ${files.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
+      `Replace ${files.length > 3 ? `${files.length} files of the project` : files.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
       { modal: true, detail: 'Use this if you have not done the earlier lessons. Your own files are kept in the lesson-backup folder of the project.' },
       'Replace'
     )
@@ -181,24 +183,25 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
         (bytes) => new TextDecoder().decode(bytes),
         () => undefined
       )
-    // The project's own package and source folder win over the ones the lesson was written with
-    const first = (await projectFile(api, files[0])) ?? api.Uri.joinPath(folder.uri, files[0])
-    const home = api.Uri.joinPath(first, '..')
+    // Each file goes where the project already has it, and keeps that file's package line. A file the project
+    // lacks goes to the path the lesson names, so a project with a folder per mechanism keeps its shape.
     const PACKAGE = /^package\s+[\w.]+\s*;/m
-    const ownPackage = PACKAGE.exec((await read(first)) ?? '')?.[0]
     const backup = api.Uri.joinPath(folder.uri, 'lesson-backup')
+    let first: vscode.Uri | undefined
     for (const file of files) {
       const text = entry.checkpoint(file)
       if (text === undefined) continue
-      const uri = api.Uri.joinPath(home, nameOf(file))
+      const uri = (await projectFile(api, file)) ?? api.Uri.joinPath(folder.uri, file)
+      first ??= uri
       const old = await read(uri)
+      const ownPackage = PACKAGE.exec(old ?? '')?.[0]
       if (old !== undefined) {
         await api.workspace.fs.createDirectory(backup)
-        await api.workspace.fs.writeFile(api.Uri.joinPath(backup, `${nameOf(file)}.txt`), new TextEncoder().encode(old))
-      }
+        await api.workspace.fs.writeFile(api.Uri.joinPath(backup, `${backupName(file)}.txt`), new TextEncoder().encode(old))
+      } else await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
       await api.workspace.fs.writeFile(uri, new TextEncoder().encode(ownPackage ? text.replace(PACKAGE, ownPackage) : text))
     }
-    await api.window.showTextDocument(first, { preview: false })
+    if (first) await api.window.showTextDocument(first, { preview: false })
   }
 
   const actionLabel = (action: StepAction): string =>
