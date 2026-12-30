@@ -54,6 +54,17 @@ const BOUNCE = 0.45
 const ROLLING = 1.2
 const STEP = 0.01
 
+/**
+ * What the rollers do with fuel. The launcher roller pulls it in either way. The feeder sends it to the hopper, or up
+ * into the launcher.
+ */
+export function fuelFlow({ launcherVolts, feederVolts }: Omit<Rollers, 'launcherRotationsPerSecond'>): 'intake' | 'launch' | 'eject' | undefined {
+  if (launcherVolts > MOVING_VOLTS && feederVolts < -MOVING_VOLTS) return 'intake'
+  if (launcherVolts > MOVING_VOLTS && feederVolts > MOVING_VOLTS) return 'launch'
+  if (launcherVolts < -MOVING_VOLTS && feederVolts > MOVING_VOLTS) return 'eject'
+  return undefined
+}
+
 /** Where fuel lies when a match starts: a block over the center line and a small one at each depot. */
 function startingPieces(): Piece[] {
   const pieces: Piece[] = []
@@ -108,13 +119,10 @@ export class FieldFuel {
     this.wait = Math.max(0, this.wait - dt)
     let changed = false
 
-    // The launcher roller pulls fuel in either way. The feeder sends it to the hopper, or up into the launcher.
-    const pulling = rollers.launcherVolts > MOVING_VOLTS
-    const intake = pulling && rollers.feederVolts < -MOVING_VOLTS
-    const launch = pulling && rollers.feederVolts > MOVING_VOLTS
-    const eject = rollers.launcherVolts < -MOVING_VOLTS && rollers.feederVolts > MOVING_VOLTS
+    const flow = fuelFlow(rollers)
+    const launch = flow === 'launch'
 
-    if (intake && this.held < CAPACITY && this.wait === 0) {
+    if (flow === 'intake' && this.held < CAPACITY && this.wait === 0) {
       const at = this.pieces.findIndex((piece) => {
         const { forward, left } = toRobot(piece)
         return piece.z < 0.3 && forward > 0 && forward < INTAKE.reach && Math.abs(left) < INTAKE.halfWidth
@@ -126,7 +134,7 @@ export class FieldFuel {
         changed = true
       }
     }
-    if ((launch || eject) && this.held > 0 && this.wait === 0) {
+    if ((launch || flow === 'eject') && this.held > 0 && this.wait === 0) {
       const across = (this.random() - 0.5) * 0.4
       const start = toField(launch ? LAUNCH.forward : ROBOT_HALF + 0.1, across)
       const exit = launch ? Math.max(0, rollers.launcherRotationsPerSecond) * METERS_PER_ROTATION : 1

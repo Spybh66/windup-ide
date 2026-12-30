@@ -17,6 +17,8 @@ const RULES = {
   'field-relative': { heading: { type: 'number', min: -180, max: 180 } },
   'proportional-control': { kp: { type: 'number', min: 0.2, max: 6 } },
   'x-stance': { push: { type: 'number', min: -180, max: 180 } },
+  'live-robot': {},
+  'live-rollers': {},
   'command-timeline': { step: { type: 'steps', least: 2, most: 8 } }
 } satisfies Record<string, Record<string, Rule>>
 

@@ -1,6 +1,7 @@
 // The numbers behind the lesson visuals.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { decodeWheels, drawnTurns, readRobot, readRollers } from '../src/visuals/live.ts'
 import { CROSSED, DRIVE, STRAIGHT, asRobotSpeeds, driveDirection, driveToTarget, onScreen, slide, stepAt, totalSeconds, wrap } from '../src/visuals/math.ts'
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`)
@@ -43,4 +44,25 @@ test('the step of a timeline at a time', () => {
   assert.equal(totalSeconds(steps), 3)
   assert.deepEqual([0, 0.9, 1, 2.9, 3, 9].map((t) => stepAt(steps, t).index), [0, 0, 1, 1, 1, 1])
   assert.equal(stepAt(steps, 2).start, 1)
+})
+
+const topic = (name, type, value) => [name, { name, type, value }]
+const doubles = (...values) => new Uint8Array(Float64Array.from(values).buffer)
+
+test('the live robot comes from its pose and its wheels', () => {
+  const topics = new Map([
+    topic('/AdvantageKit/RealOutputs/Odometry/EstimatedPose', 'struct:Pose2d', doubles(2, 3, Math.PI / 2)),
+    topic('/AdvantageKit/RealOutputs/SwerveStates/Measured', 'struct:SwerveModuleVelocity[]', doubles(1.5, Math.PI, -2, 0))
+  ])
+  assert.deepEqual(readRobot(topics), { x: 2, y: 3, degrees: 90, wheels: [{ speed: 1.5, degrees: 180 }, { speed: -2, degrees: 0 }] })
+  assert.equal(readRobot(new Map()), undefined)
+  assert.equal(readRobot(new Map([topic('/AdvantageKit/RealOutputs/Odometry/EstimatedPose', 'struct:Pose2d', doubles(1))])), undefined)
+  assert.equal(decodeWheels({ type: 'double[]', value: doubles(1, 2) }), undefined)
+})
+
+test('the live rollers need both motors', () => {
+  const volts = [topic('/AdvantageKit/Fuel/Launcher/Volts', 'double', 10), topic('/AdvantageKit/Fuel/Feeder/Volts', 'double', -12)]
+  assert.equal(readRollers(new Map(volts.slice(0, 1))), undefined)
+  assert.deepEqual(readRollers(new Map([...volts, topic('/AdvantageKit/Fuel/Feeder/VelocityRotationsPerSecond', 'double', -40)])), { launcherVolts: 10, feederVolts: -12, launcherRotationsPerSecond: 0, feederRotationsPerSecond: -40 })
+  assert.deepEqual([0, 0.1, 40, -40, 500].map(drawnTurns), [0, 0, 1.3, -1.3, 1.5])
 })

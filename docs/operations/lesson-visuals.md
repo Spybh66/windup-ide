@@ -34,6 +34,9 @@ Angles are in degrees, counterclockwise. 0 points away from the driver.
 | `x-stance` | A pushed robot with straight wheels and with wheels in an X | `push`: -180 to 180, at the start |
 | `command-timeline` | The steps of a command, with a time to play or drag | `step`: needed, 2 to 8 times |
 
+| `live-rollers` | The KitBot's rollers from the side, turning as the running program turns them, with volts and speed | |
+| `live-robot` | The robot from above, with its heading and the direction and speed of each wheel | |
+
 A `step` is a name, its seconds, and what happens, with commas between:
 
 ````markdown
@@ -47,6 +50,10 @@ step: Released, 0.5, both rollers stop
 
 The robot in `proportional-control` is made up. Tell learners to find the kP of their own robot in the simulator.
 
+The two live drawings read the topics the KitBot program logs. They say so when no program runs, and when the program
+does not log what they need yet: the rollers come with lesson 04. A drawn roller turns slower than the real one, whose
+number stands below. Give a step with a live drawing a `simulate` button.
+
 ## Lessons that could use them
 
 | Visual | Lesson of the KitBot track |
@@ -55,3 +62,5 @@ The robot in `proportional-control` is made up. Tell learners to find the kP of 
 | `command-timeline` | 09 A command with steps |
 | `proportional-control` | 12 Slow down to stop |
 | `x-stance` | 13 Hold your ground |
+| `live-rollers` | 04 A mechanism and its first command, 05 Bind a button, 09 A command with steps |
+| `live-robot` | 06 Drive with sticks, 07 See it on the field, 08 Field-relative driving, 13 Hold your ground |

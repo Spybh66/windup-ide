@@ -14,6 +14,7 @@ export const STYLE = `
 .lesson .lesson-visual button { padding: 3px 10px; }
 .lesson .lesson-visual button[aria-pressed=true] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
 .lesson .lesson-visual :is(input, button):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.lesson .lesson-visual .visual-numbers { margin: 4px 0 0; white-space: pre-line; font-variant-numeric: tabular-nums; }
 .lesson .lesson-visual .visual-says { margin: 8px 0 0; min-height: 3em; }
 `
 
@@ -121,6 +122,18 @@ export function say(element: HTMLElement, text: string): void {
 }
 
 export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Runs at once and then every few milliseconds, with the seconds since the last time. Returns what stops it. */
+export function every(milliseconds: number, run: (seconds: number) => void): () => void {
+  let last = performance.now()
+  run(0)
+  const timer = window.setInterval(() => {
+    const now = performance.now()
+    run((now - last) / 1000)
+    last = now
+  }, milliseconds)
+  return () => window.clearInterval(timer)
+}
 
 export interface Clock {
   playing(): boolean

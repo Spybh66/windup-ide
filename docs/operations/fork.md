@@ -187,6 +187,10 @@ figure: `math.ts` has the numbers without browser imports (`pnpm --filter @frc-d
 sliders, buttons and the clock, and each other file is one drawing. The lesson panel keeps a step's text and drawings
 while the step is on screen, and stops them when it changes.
 
+The live drawings get a `World` (`world.ts`), which is what a drawing may see of the IDE. `live.ts` reads the robot and
+the rollers from the topics in `fieldfuel/topics.ts`, and `fuelFlow` in `fieldfuel/core.ts` says what the rollers do with
+fuel, for the field and for the drawing.
+
 To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
 
 ## Not set up yet

@@ -2,6 +2,7 @@ import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type Nt4Server, type SimHost } from '@frc-dev-wasm/runtime'
 import { decodeStruct } from '@frc-dev-wasm/learn'
 import { FieldFuel } from './core'
+import { DEFAULT_TOPICS } from './topics.ts'
 
 // Runs the fuel on the field beside a simulation. It reads the robot's pose and rollers from NetworkTables, as a
 // dashboard would, and publishes the fuel there, so the robot program needs no code for it.
@@ -10,14 +11,6 @@ export const FUEL_SETTING = 'wpilib.fieldFuel'
 const TOPICS_SETTING = 'wpilib.fieldFuelTopics'
 const FOLDER = '/FieldFuel'
 const PERIOD_MS = 50
-
-/** The topics of the KitBot lessons' program, which logs with AdvantageKit. */
-export const DEFAULT_TOPICS = {
-  pose: '/AdvantageKit/RealOutputs/Odometry/EstimatedPose',
-  launcherVolts: '/AdvantageKit/Fuel/Launcher/Volts',
-  launcherRotationsPerSecond: '/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond',
-  feederVolts: '/AdvantageKit/Fuel/Feeder/Volts'
-}
 
 export const FUEL_PROPERTIES = {
   [FUEL_SETTING]: {

@@ -7,6 +7,7 @@ import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 import { FUEL_SETTING } from '../fieldfuel'
 import { plainText } from '../plainText'
 import { VISUAL_STYLE, drawVisuals } from '../visuals'
+import { createWorld } from '../visuals/world'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
 
@@ -77,6 +78,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   let view: { dispose(): void } | undefined
   // True while the view shows the list of lessons in place of a lesson
   let listing = false
+  const world = createWorld()
   // The text of the step on screen. It is kept while the step is, so a check does not reset its visuals
   let shown: { entry: CatalogLesson; step: string; text: HTMLElement; stop(): void } | undefined
   const forgetText = () => {
@@ -90,7 +92,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     const source = entry.text(step)
     // renderMarkdown escapes all text of the lesson file
     text.innerHTML = renderMarkdown(source)
-    shown = { entry, step, text, stop: drawVisuals(text, source) }
+    shown = { entry, step, text, stop: drawVisuals(text, source, world) }
     return text
   }
 
