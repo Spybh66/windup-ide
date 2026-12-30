@@ -201,14 +201,15 @@ jobs:
         with:
           path: ${{ env.SUITE_CACHE }}
           key: suites-${{ needs.changes.outputs.cache-key }}
-      # The nightly site is this build of master
-      - if: github.event_name == 'push'
+      # The nightly site is this build of master. A fork also keeps the site of a run started by hand, so a
+      # branch can be tried in a browser: node scripts/fetch-runtime.mjs --run <id>, then pnpm dev
+      - if: github.event_name == 'push' || github.repository != 'Project516/frc-dev-wasm'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: apps/ide/dist
           include-hidden-files: true
-          retention-days: 1
+          retention-days: ${{ github.repository == 'Project516/frc-dev-wasm' && 1 || 7 }}
 
   # Publishes this build of master to the R2 bucket behind frcdev-nightly.project516.dev
   nightly:

@@ -1,7 +1,8 @@
 // Downloads the built runtime (apps/ide/public/runtime/) from a CI run of this fork, so `pnpm dev` works on a
 // machine that cannot run `pnpm build:all` (Windows without WSL, a Chromebook, a lesson author's laptop).
 //
-// The runtime comes out of the `site` artifact that the CI build job uploads for pushes to master. It needs the
+// The runtime comes out of the `site` artifact that the CI build job uploads for pushes to master and, in a fork,
+// for runs started by hand. It needs the
 // GitHub CLI (`gh`), signed in to an account that can read the repository.
 //
 //   node scripts/fetch-runtime.mjs                 latest successful master build of the origin remote
