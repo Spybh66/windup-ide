@@ -42,12 +42,14 @@ test('held keys become gamepad axes and buttons', () => {
   stick.set('ArrowLeft', true)
   stick.set('KeyE', true)
   stick.set('KeyJ', true)
+  stick.set('KeyP', true)
   const message = stick.message(2)
   assert.equal(message.type, 'Joystick')
   assert.equal(message.device, '2')
-  // Forward on a stick is negative Y
-  assert.deepEqual(message.data['>axes'], [1, -1, 0, 1, -1, 0])
-  assert.deepEqual(message.data['>buttons'], [true, false, false, false, false, false])
+  // Forward on a stick is negative Y. The right stick is axes 2 and 3, the triggers 4 and 5
+  assert.deepEqual(message.data['>axes'], [1, -1, -1, 0, 0, 1])
+  // Face down (A) is button 0, the right bumper button 10
+  assert.deepEqual(message.data['>buttons'], [true, false, false, false, false, false, false, false, false, false, true])
   assert.deepEqual(message.data['>povs'], [0])
   // Opposite keys cancel
   stick.set('KeyS', true)

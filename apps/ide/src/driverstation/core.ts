@@ -50,22 +50,30 @@ export function describe(state: DsState): string {
   return { autonomous: 'Autonomous', teleoperated: 'Teleop', test: 'Test' }[state.mode]
 }
 
-// A gamepad in the layout WPILib's XboxController reads: axes left X, left Y, left trigger, right trigger,
-// right X, right Y. Stick Y is negative when pushed forward.
+// A gamepad in the layout WPILib 2027's Gamepad class reads: axes left X, left Y, right X, right Y, left trigger,
+// right trigger. Stick Y is negative when pushed forward.
 const AXIS_KEYS: Array<{ axis: number; negative: string; positive: string }> = [
   { axis: 0, negative: 'KeyA', positive: 'KeyD' },
   { axis: 1, negative: 'KeyW', positive: 'KeyS' },
-  { axis: 4, negative: 'ArrowLeft', positive: 'ArrowRight' },
-  { axis: 5, negative: 'ArrowUp', positive: 'ArrowDown' }
+  { axis: 2, negative: 'ArrowLeft', positive: 'ArrowRight' },
+  { axis: 3, negative: 'ArrowUp', positive: 'ArrowDown' }
 ]
 const TRIGGER_KEYS: Array<{ axis: number; key: string }> = [
-  { axis: 2, key: 'KeyQ' },
-  { axis: 3, key: 'KeyE' }
+  { axis: 4, key: 'KeyQ' },
+  { axis: 5, key: 'KeyE' }
 ]
-// A, B, X, Y, left bumper, right bumper
-const BUTTON_KEYS = ['KeyJ', 'KeyK', 'KeyU', 'KeyI', 'KeyO', 'KeyP']
+// Gamepad's button numbers: the face buttons down (A), right (B), left (X), up (Y), then the bumpers
+const BUTTON_KEYS: Array<{ button: number; key: string }> = [
+  { button: 0, key: 'KeyJ' },
+  { button: 1, key: 'KeyK' },
+  { button: 2, key: 'KeyU' },
+  { button: 3, key: 'KeyI' },
+  { button: 9, key: 'KeyO' },
+  { button: 10, key: 'KeyP' }
+]
+const BUTTON_COUNT = 11
 
-const DRIVE_KEYS = new Set([...AXIS_KEYS.flatMap((k) => [k.negative, k.positive]), ...TRIGGER_KEYS.map((k) => k.key), ...BUTTON_KEYS])
+const DRIVE_KEYS = new Set([...AXIS_KEYS.flatMap((k) => [k.negative, k.positive]), ...TRIGGER_KEYS.map((k) => k.key), ...BUTTON_KEYS.map((k) => k.key)])
 
 /** True for a key (KeyboardEvent.code) the keyboard joystick reads. */
 export function isDriveKey(code: string): boolean {
@@ -95,10 +103,12 @@ export class KeyboardJoystick {
     const axes = [0, 0, 0, 0, 0, 0]
     for (const { axis, negative, positive } of AXIS_KEYS) axes[axis] = (this.held.has(positive) ? 1 : 0) - (this.held.has(negative) ? 1 : 0)
     for (const { axis, key } of TRIGGER_KEYS) axes[axis] = this.held.has(key) ? 1 : 0
+    const buttons = new Array<boolean>(BUTTON_COUNT).fill(false)
+    for (const { button, key } of BUTTON_KEYS) buttons[button] = this.held.has(key)
     return {
       type: 'Joystick',
       device: String(device),
-      data: { '>axes': axes, '>buttons': BUTTON_KEYS.map((key) => this.held.has(key)), '>povs': [0] }
+      data: { '>axes': axes, '>buttons': buttons, '>povs': [0] }
     }
   }
 }
