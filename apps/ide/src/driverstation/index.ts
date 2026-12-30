@@ -107,6 +107,7 @@ export function registerDriverStation(api: typeof vscode): void {
   }
   let scan: number | undefined
   const setKeyboard = (on: boolean) => {
+    if (on === keyboard) return
     keyboard = on
     window.clearInterval(scan)
     if (on) {
@@ -135,7 +136,8 @@ export function registerDriverStation(api: typeof vscode): void {
   api.commands.registerCommand('wpilib.ds.enableTest', () => apply({ type: 'enable', mode: 'test' }))
   api.commands.registerCommand('wpilib.ds.disable', () => apply({ type: 'disable' }))
   api.commands.registerCommand('wpilib.ds.estop', () => apply({ type: 'estop' }))
-  api.commands.registerCommand('wpilib.ds.toggleKeyboard', () => setKeyboard(!keyboard))
+  // A caller such as a lesson passes true or false to set it; the command palette passes nothing and toggles
+  api.commands.registerCommand('wpilib.ds.toggleKeyboard', (on?: unknown) => setKeyboard(typeof on === 'boolean' ? on : !keyboard))
   api.commands.registerCommand('wpilib.ds.show', async () => {
     const picked = await api.window.showQuickPick(
       [

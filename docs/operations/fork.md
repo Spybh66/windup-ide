@@ -81,9 +81,10 @@ What the checks look at:
 | `hal` | the simulation host's device snapshot |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
-All three lessons have been walked through in a locally served IDE with a 2027 Timed Robot project: every step and
-check, the simulation and the Driver Station enable. `spin-a-motor` uses a `hal` check, which read the simulated PWM
-port. The `nt` and `junit` checks have not run in an IDE, because no lesson uses them yet.
+All four lessons have been walked through in a locally served IDE with a 2027 Timed Robot project: every step and
+check, the simulation and the Driver Station enable. `spin-a-motor` and `drive-with-a-stick` use `hal` checks,
+which read the simulated PWM port. In `drive-with-a-stick` the keys were sent by script, not pressed. The `nt` and
+`junit` checks have not run in an IDE, because no lesson uses them yet.
 
 ## Not set up yet
 

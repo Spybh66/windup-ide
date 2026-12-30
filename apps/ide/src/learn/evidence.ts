@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
-import type { Evidence, Lesson, Step } from '@frc-dev-wasm/learn'
+import { halKey, type Evidence, type Lesson, type Step } from '@frc-dev-wasm/learn'
 
 // Gathers what a step's checks look at: project files, the build state, the program's output, NetworkTables
 // values over time and HAL device state.
@@ -25,9 +25,11 @@ const SAMPLE_MS = 100
 const MAX_SAMPLES = 3000
 
 /** Samples the NetworkTables topics a lesson's checks name, with time counted from when the robot was enabled. */
-export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence['nt']>; dispose(): void } {
+export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence['nt']>; seen(): NonNullable<Evidence['halSeen']>; dispose(): void } {
   const topics = new Set(lesson.steps.flatMap((step) => (step.checks ?? []).flatMap((check) => (check.type === 'nt' ? [check.topic] : []))))
   let samples: NonNullable<Evidence['nt']> = {}
+  const watched = lesson.steps.flatMap((step) => (step.checks ?? []).flatMap((check) => (check.type === 'hal' && check.sinceEnable ? [check] : [])))
+  let seen: NonNullable<Evidence['halSeen']> = {}
   let enabledAt: number | undefined
   let status: string | undefined
   const timer = setInterval(() => {
@@ -35,11 +37,19 @@ export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence[
     const now = simHost()?.status()
     if (now === 'starting' && status !== 'starting') consoleText = ''
     status = now
-    const enabled = simHost()?.snapshot().find((device) => device.type === 'DriverStation')?.data['>enabled'] === true
+    const devices = simHost()?.snapshot() ?? []
+    const enabled = devices.find((device) => device.type === 'DriverStation')?.data['>enabled'] === true
     if (!enabled) return void (enabledAt = undefined)
     if (enabledAt === undefined) {
       enabledAt = performance.now()
       samples = {}
+      seen = {}
+    }
+    // Only a change is kept, so a long run stays small
+    for (const check of watched) {
+      const value = devices.find((d) => d.type === check.device && d.device === check.id)?.data[check.key]
+      const list = (seen[halKey(check)] ??= [])
+      if (value !== undefined && list[list.length - 1] !== value && list.length < MAX_SAMPLES) list.push(value)
     }
     if (topics.size === 0) return
     const t = (performance.now() - enabledAt) / 1000
@@ -51,6 +61,7 @@ export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence[
   }, SAMPLE_MS)
   return {
     samples: () => samples,
+    seen: () => seen,
     dispose: () => clearInterval(timer)
   }
 }
@@ -84,9 +95,15 @@ export interface LearnHost {
   simulate(): Promise<boolean>
 }
 
-export async function gather(api: typeof vscode, host: LearnHost, step: Step, nt: NonNullable<Evidence['nt']>): Promise<Evidence> {
+export async function gather(
+  api: typeof vscode,
+  host: LearnHost,
+  step: Step,
+  nt: NonNullable<Evidence['nt']>,
+  halSeen: NonNullable<Evidence['halSeen']> = {}
+): Promise<Evidence> {
   const checks = step.checks ?? []
-  const evidence: Evidence = { console: consoleText || undefined, nt, hal: simHost()?.snapshot() }
+  const evidence: Evidence = { console: consoleText || undefined, nt, hal: simHost()?.snapshot(), halSeen }
 
   // Checks read what is on disk, so unsaved edits are saved first
   await api.workspace.saveAll(false)

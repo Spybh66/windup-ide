@@ -1,5 +1,5 @@
 // Turns the Markdown of a lesson step into HTML. It covers what lesson text uses and nothing more: headings,
-// paragraphs, bullet lists, fenced code, inline code and bold. All text is escaped, so a lesson file cannot put
+// paragraphs, bullet and numbered lists, fenced code, inline code and bold. All text is escaped, so a lesson file cannot put
 // markup or script into the page.
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -22,13 +22,15 @@ export function renderMarkdown(source: string): string {
   const out: string[] = []
   let paragraph: string[] = []
   let items: string[] | undefined
+  let ordered = false
 
   const endParagraph = () => {
     if (paragraph.length) out.push(`<p>${inline(paragraph.join(' '))}</p>`)
     paragraph = []
   }
   const endList = () => {
-    if (items) out.push(`<ul>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`)
+    const tag = ordered ? 'ol' : 'ul'
+    if (items) out.push(`<${tag}>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`)
     items = undefined
   }
 
@@ -47,9 +49,13 @@ export function renderMarkdown(source: string): string {
       endParagraph()
       endList()
       out.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`)
-    } else if (line.startsWith('- ')) {
+    } else if (line.startsWith('- ') || /^\d{1,2}\. /.test(line)) {
       endParagraph()
-      ;(items ??= []).push(line.slice(2))
+      const numbered = !line.startsWith('- ')
+      // A bullet after a numbered item, or the reverse, starts a new list
+      if (items && numbered !== ordered) endList()
+      ordered = numbered
+      ;(items ??= []).push(line.replace(/^(- |\d{1,2}\. )/, ''))
     } else if (line.trim() === '') {
       endParagraph()
       endList()

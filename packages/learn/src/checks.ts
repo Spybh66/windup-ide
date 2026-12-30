@@ -15,6 +15,13 @@ export interface Evidence {
   nt?: Record<string, Array<{ t: number; value: unknown }>>
   /** HAL device state, as the sim host's snapshot gives it. */
   hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
+  /** The different values a HAL value has had since the robot was enabled, by `halKey`. */
+  halSeen?: Record<string, unknown[]>
+}
+
+/** Names one value of one HAL device, for `Evidence.halSeen`. */
+export function halKey(check: { device: string; id: string; key: string }): string {
+  return `${check.device}/${check.id}/${check.key}`
 }
 
 export interface CheckResult {
@@ -76,7 +83,8 @@ function measure(check: Check, evidence: Evidence): CheckResult {
       const name = `${check.device} ${check.id}`
       if (!device) return fail(`${name} is not in use. Run the simulation, and check that the code creates it.`)
       const goal = `${name} ${check.key} ${check.op} ${String(check.value)}`
-      return compare(device.data[check.key], check.op, check.value) ? pass(`Reached ${goal}.`) : fail(`Not reached yet: ${goal}.`)
+      const values = check.sinceEnable ? [...(evidence.halSeen?.[halKey(check)] ?? []), device.data[check.key]] : [device.data[check.key]]
+      return values.some((value) => compare(value, check.op, check.value)) ? pass(`Reached ${goal}.`) : fail(`Not reached yet: ${goal}.`)
     }
   }
 }

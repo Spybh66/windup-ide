@@ -11,7 +11,8 @@ export type Check = Labelled &
   | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
   | { type: 'console'; contains: string }
   | { type: 'nt'; topic: string; op: Comparison; value: number | boolean | string; index?: number; withinSeconds?: number }
-  | { type: 'hal'; device: string; id: string; key: string; op: Comparison; value: number | boolean | string }
+  // `sinceEnable` passes when the value was reached at any moment since the robot was enabled, not only right now
+  | { type: 'hal'; device: string; id: string; key: string; op: Comparison; value: number | boolean | string; sinceEnable?: boolean }
   )
 
 export type Comparison = '==' | '!=' | '>' | '>=' | '<' | '<='
@@ -22,6 +23,8 @@ export type StepAction =
   | { type: 'insert'; file: string; after: string; text: string }
   | { type: 'simulate' }
   | { type: 'enable'; mode: 'teleop' | 'autonomous' }
+  // Turns on keyboard driving, so the keyboard stands in for a gamepad
+  | { type: 'keyboard' }
   | { type: 'layout'; name: string }
 
 export interface Step {
@@ -90,6 +93,7 @@ function checkProblems(check: unknown, where: string): string[] {
       need(isText(check.key), 'key must be text, for example <speed')
       need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
       need(scalar(check.value), 'value must be a number, a boolean or text')
+      need(check.sinceEnable === undefined || typeof check.sinceEnable === 'boolean', 'sinceEnable must be true or false')
       break
     default:
       problems.push(`${where}: unknown check type ${String(check.type)}`)
@@ -109,6 +113,7 @@ function actionProblems(action: unknown, where: string): string[] {
         ...(typeof action.text === 'string' ? [] : [`${where}: text must be text`])
       ]
     case 'simulate':
+    case 'keyboard':
       return []
     case 'enable':
       return action.mode === 'teleop' || action.mode === 'autonomous' ? [] : [`${where}: mode must be teleop or autonomous`]

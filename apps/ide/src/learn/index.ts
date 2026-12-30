@@ -20,9 +20,11 @@ const STORAGE_PREFIX = 'frc-dev-wasm.lesson.'
 const ACTIVE_KEY = 'frc-dev-wasm.lesson.active'
 
 const STYLE = `
-.lesson { padding: 12px 16px 24px; line-height: 1.5; user-select: text; }
+.lesson-pane { flex: 1; min-width: 0; height: 100%; overflow-y: auto; }
+.lesson { padding: 12px 16px 24px; line-height: 1.5; user-select: text; overflow-wrap: break-word; }
+.lesson ol, .lesson ul { padding-left: 22px; }
 .lesson h1 { font-size: 1.35em; margin: 0 0 8px; }
-.lesson pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; }
+.lesson pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
 .lesson code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; }
 .lesson .lesson-where { color: var(--vscode-descriptionForeground); font-size: 0.9em; margin-bottom: 8px; }
 .lesson .lesson-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -71,6 +73,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       return void (await host.simulate())
     }
     if (action.type === 'enable') return void (await api.commands.executeCommand(action.mode === 'teleop' ? 'wpilib.ds.enableTeleop' : 'wpilib.ds.enableAutonomous'))
+    if (action.type === 'keyboard') return void (await api.commands.executeCommand('wpilib.ds.toggleKeyboard', true))
     if (action.type === 'layout') return
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
@@ -86,7 +89,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   const actionLabel = (action: StepAction): string =>
-    ({ open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', layout: '' })[action.type]
+    ({ open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
 
   function render(): void {
     if (!body || !open) return
@@ -173,7 +176,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   async function runCheck(): Promise<void> {
     if (!open) return
     const { entry, progress, hints, recorder } = open
-    const evidence = await gather(api, host, currentStep(entry.lesson, progress), recorder.samples())
+    const evidence = await gather(api, host, currentStep(entry.lesson, progress), recorder.samples(), recorder.seen())
     const outcome = check(entry.lesson, progress, evidence)
     update(outcome.progress, outcome.results, hints)
   }
@@ -200,6 +203,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
           const style = document.createElement('style')
           style.textContent = STYLE
           body = document.createElement('div')
+          // The pane lays its content out as a flex row: without this the view takes the width of its longest line
+          body.className = 'lesson-pane'
           container.append(style, body)
           render()
           return { dispose: () => (body = undefined) }

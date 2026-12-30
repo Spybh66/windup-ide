@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, next, resetStep, restore, start } from '../src/index.ts'
+import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -177,4 +177,17 @@ test('a label replaces the wording of a check, but not an instruction', () => {
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'x', label: 'the code uses x' }, { files: { 'A.java': 'y' } }).message, 'Not yet: the code uses x.')
   assert.match(evaluate({ type: 'console', contains: 'x', label: 'the robot printed x' }, {}).message, /Run the simulation/)
   assert.ok(lessonProblems({ id: 'a', title: 'A', version: 1, steps: [{ id: 'a', title: 'A', text: 'a.md', checks: [{ type: 'compiles', label: 3 }] }] })[0].includes('label must be text'))
+})
+
+test('a hal check with sinceEnable passes on a value reached earlier', () => {
+  const check = { type: 'hal', device: 'PWM', id: '0', key: '<raw', op: '>', value: 1600 }
+  const evidence = { hal: [{ type: 'PWM', device: '0', data: { '<raw': 1500 } }], halSeen: { 'PWM/0/<raw': [1500, 2000, 1500] } }
+  assert.equal(evaluate(check, evidence).passed, false)
+  assert.equal(evaluate({ ...check, sinceEnable: true }, evidence).passed, true)
+  assert.equal(evaluate({ ...check, sinceEnable: true }, { hal: evidence.hal }).passed, false)
+  assert.equal(evaluate({ ...check, sinceEnable: true, op: '<', value: 1400 }, evidence).passed, false)
+})
+
+test('numbered lines become an ordered list', () => {
+  assert.equal(renderMarkdown('1. One\n2. Two\n   more\n- Dot\n\n2026. is a year'), '<ol><li>One</li><li>Two more</li></ol>\n<ul><li>Dot</li></ul>\n<p>2026. is a year</p>')
 })

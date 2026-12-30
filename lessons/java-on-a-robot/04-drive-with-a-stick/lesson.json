@@ -1,0 +1,146 @@
+{
+  "id": "drive-with-a-stick",
+  "title": "Input: drive with a stick",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "spin-a-motor"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Where a driver's input comes from",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "gamepad",
+      "title": "Make a gamepad object",
+      "text": "steps/gamepad.md",
+      "hints": [
+        "Two lines: an `import` near the top, and `Gamepad pad = new Gamepad(0);` after the motor.",
+        "If the motor from the last lesson is missing, add `import org.wpilib.drivers.motor.PWMSparkMax;` and `PWMSparkMax motor = new PWMSparkMax(0);` first."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "PWMSparkMax\\s+motor\\s*=\\s*new\\s+PWMSparkMax\\(\\s*0\\s*\\)\\s*;",
+          "label": "the motor from the last lesson is still there"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "import\\s+org\\.wpilib\\.driverstation\\.Gamepad\\s*;",
+          "label": "Robot.java imports Gamepad"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Gamepad\\s+pad\\s*=\\s*new\\s+Gamepad\\(\\s*0\\s*\\)\\s*;",
+          "label": "the gamepad object is made on port 0"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the stick",
+      "text": "steps/read.md",
+      "hints": [
+        "Inside `teleopPeriodic`, replace `motor.setThrottle(speed);` with the two new lines.",
+        "The block becomes `public void teleopPeriodic() { double stick = pad.getLeftY(); motor.setThrottle(stick); }`.",
+        "Select **Use the keyboard as a gamepad**, click the lesson text so the keys do not go into the editor, then hold S."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "pad\\s*\\.\\s*getLeftY\\(\\s*\\)",
+          "label": "the code reads the left stick with pad.getLeftY()"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": ">",
+          "value": 1900,
+          "sinceEnable": true,
+          "label": "the stick drove the motor at full power"
+        }
+      ]
+    },
+    {
+      "id": "flip",
+      "title": "Make forward mean forward",
+      "text": "steps/flip.md",
+      "hints": [
+        "Put a minus sign in front of the call: `double stick = -pad.getLeftY();`",
+        "Simulate and enable again, then hold W. The motor must run forward."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "-\\s*pad\\s*\\.\\s*getLeftY\\(\\s*\\)",
+          "label": "the stick value is negated"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": ">",
+          "value": 1900,
+          "sinceEnable": true,
+          "label": "pushing the stick forward drove the motor forward"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
