@@ -1,4 +1,4 @@
-import { STATIONS, describe, formatElapsed, practiceSeconds, type DsState, type PracticePhase, type PracticeTimes, type RobotMode, type Station } from './core'
+import { STATIONS, describe, formatElapsed, practiceSeconds, type DsState, type PracticePhase, type PracticeTimes, type RobotMode, type Station, type TunableNumber } from './core'
 
 // The Driver Station panel: the controls a driver has at a match, drawn with the workbench's own colors.
 // It holds no state of its own. Everything it shows comes from the model, and every button calls the model.
@@ -27,6 +27,9 @@ export interface DsPanelModel {
   startPractice(): void
   stopPractice(): void
   setStation(station: Station): void
+  /** The numbers the robot program offers for tuning. */
+  tunables(): TunableNumber[]
+  setTunable(topic: string, value: number): void
   onChange(listener: () => void): { dispose(): void }
 }
 
@@ -48,6 +51,8 @@ const STYLE = `
 .ds-panel .ds-status.estopped { color: var(--vscode-charts-red); }
 .ds-panel .ds-seconds { width: 5em; font: inherit; padding: 3px 6px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); }
 .ds-panel .ds-note { color: var(--vscode-descriptionForeground); max-width: 46ch; line-height: 1.4; }
+.ds-panel .ds-tunables { display: grid; grid-template-columns: auto 7em; gap: 4px 10px; align-items: center; max-height: 11em; overflow: auto; }
+.ds-panel .ds-tunables input { width: 7em; }
 .ds-panel label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 `
 
@@ -144,6 +149,42 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   const practiceNote = make('div', 'ds-note')
   group('Practice match', row(practice), row(autoSeconds.wrap, teleopSeconds.wrap), practiceNote)
 
+  // One box per number the robot program lets a person change. Enter or leaving the box sends the number.
+  const tunableList = make('div', 'ds-tunables')
+  const tunableNote = make('div', 'ds-note')
+  group('Tunable numbers', tunableList, tunableNote)
+  const tunableInputs = new Map<string, HTMLInputElement>()
+  const updateTunables = () => {
+    const tunables = model.tunables()
+    if (tunables.length !== tunableInputs.size || tunables.some((t) => !tunableInputs.has(t.topic))) {
+      tunableList.replaceChildren()
+      tunableInputs.clear()
+      for (const tunable of tunables) {
+        const input = make('input', 'ds-seconds')
+        input.type = 'number'
+        input.step = 'any'
+        input.title = tunable.topic
+        input.setAttribute('aria-label', tunable.label)
+        const send = () => {
+          const value = Number(input.value)
+          if (input.value.trim() !== '' && Number.isFinite(value)) model.setTunable(tunable.topic, value)
+        }
+        input.addEventListener('change', send)
+        // Enter leaves the box, so the keys drive the robot again
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') input.blur()
+        })
+        tunableInputs.set(tunable.topic, input)
+        tunableList.append(make('span', undefined, tunable.label), input)
+      }
+    }
+    for (const tunable of tunables) {
+      const input = tunableInputs.get(tunable.topic)
+      if (input && document.activeElement !== input) input.value = String(tunable.value)
+    }
+    tunableNote.textContent = tunables.length ? 'A number set here lasts until the program stops. Put it in the code to keep it.' : 'The running program has no tunable numbers.'
+  }
+
   const PHASES = { autonomous: 'Autonomous', gap: 'Pause before teleop', teleop: 'Teleop', done: 'Match over' }
   const update = () => {
     const state = model.state()
@@ -175,6 +216,7 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
       if (document.activeElement !== input) input.value = String(model.practiceTimes()[key])
     }
     const name = model.controller()
+    updateTunables()
     controller.textContent = name ? `Controller: ${name}. It is joystick ${model.keyboard() ? 1 : 0}.` : 'No controller found. Plug one in and press any of its buttons.'
   }
   update()
@@ -182,6 +224,7 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   // The clock moves without any change in the model
   const tick = window.setInterval(() => {
     if (model.enabledSeconds() !== undefined || model.practice()) update()
+    else if (model.running() || tunableInputs.size) updateTunables()
   }, 500)
 
   return {

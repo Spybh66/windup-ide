@@ -2,13 +2,16 @@ import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isDriveKey, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type RobotMode, type Station } from './core'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isDriveKey, practicePhase, reduce, sameJoystick, tunableNumbers, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type RobotMode, type Station } from './core'
 import { renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
 // alliance station and keyboard driving, without the Simulation GUI. It talks to the robot program through the sim host, as the Simulation GUI does.
 
 const CATEGORY = 'WPILib'
+// The in-page NetworkTables server, which carries a value a person sets to the robot program
+const ntServer = () =>
+  (window as unknown as { frcDevWasmNt4?: { getTopics(): Array<{ name: string; type: string; value?: unknown }>; publish(name: string, type: string, value: number): void } }).frcDevWasmNt4
 const VIEW_ID = 'wpilib.ds.view'
 
 export const DS_COMMANDS = [
@@ -259,6 +262,8 @@ export function registerDriverStation(api: typeof vscode): void {
         disable: () => apply({ type: 'disable' }),
         estop: () => apply({ type: 'estop' }),
         setKeyboard,
+        tunables: () => tunableNumbers(ntServer()?.getTopics() ?? []),
+        setTunable: (topic, value) => ntServer()?.publish(topic, 'double', value),
         setStation(next) {
           station = next
           if (host.status() === 'running') host.send(dsMessage(state, station))

@@ -24,6 +24,14 @@ the same number as its match time.
 
 Enabling, disabling or e-stopping by hand ends a practice match.
 
+## Tunable numbers
+
+A robot program can offer numbers to change while it runs, such as a target speed or a gain. It publishes each
+one to NetworkTables under `/Tunables`. The panel lists every such number of the running program with a box
+beside it. Type a value and press Enter, and the program reads it on its next loop.
+
+A number set here lasts until the program stops. Put it in the code to keep it.
+
 ## Driving from the keyboard
 
 Tick **Use the keyboard as a gamepad**, then click anywhere outside a text editor so the keys go to the robot.
