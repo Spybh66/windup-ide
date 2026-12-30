@@ -21,4 +21,7 @@ private final Drive drive = DriveConstants.get();
 `DriveConstants.get()` is a method of the handed-out code. It builds the whole swerve drive: four modules, eight
 motors. In the simulator it builds simulated ones.
 
+The line with `resetPose` tells the drive code where the robot starts. A later lesson looks at the robot's place on
+the field. Leave the line as it is.
+
 The fuel mechanism is missing. You will write it over the next lessons, and add it here.

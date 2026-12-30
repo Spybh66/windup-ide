@@ -3,7 +3,7 @@
 `Fuel` lives in the package `first.robot.subsystems.fuel`. `RobotContainer` lives in `first.robot`. A file has to
 **import** a class from another package before it can use the class's short name.
 
-In `RobotContainer.java`, two lines near the top already import the drive. Add these two above them:
+In `RobotContainer.java`, three lines near the top already import the drive code. Add these two above them:
 
 ```java
 import first.robot.subsystems.fuel.Fuel;

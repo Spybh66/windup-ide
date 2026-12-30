@@ -58,14 +58,14 @@ need no motors, controllers or extra libraries: every result is a line the robot
 12. Switch: pick one of several
 13. Lambdas: hand over code to run later
 
-"Program the 2026 KitBot" follows it. Its fourteen lessons build the program for a 2026 KitBot that sits on a swerve
+"Program the 2026 KitBot" follows it. Its twenty-four lessons build the program for a 2026 KitBot that sits on a swerve
 drive, laid out the way a competition team lays out its code: a class for each mechanism, Commands v3, a hardware
 layer with a simulated version, and AdvantageKit logging. It works on a project made from the **Command v3 Robot**
 template.
 
 The swerve drive code is handed out. It comes from the team's W8-Library, and a team reuses it every year, so the
 lessons do not have the learner write or change it. The learner writes the commands that drive it, the controller
-bindings, the logging, the autonomous routine and the whole fuel mechanism.
+bindings, the logging, the autonomous routines and the whole fuel mechanism.
 
 1. Meet the swerve KitBot
 2. Constants: give every number a name
@@ -80,7 +80,17 @@ bindings, the logging, the autonomous routine and the whole fuel mechanism.
 11. Targets: drive to a place
 12. Proportional control: slow down to stop
 13. X stance: hold your ground
-14. Real motors: from the simulator to the robot
+14. Parallel: two jobs at once
+15. Closed loop: hold a launcher speed
+16. Tunable numbers: change it while it runs
+17. Data: read a graph
+18. Sensors: stop when the hopper is full
+19. States: know what the robot is doing
+20. Aiming: face the goal while you drive
+21. Autonomous: launch, pick up, launch again
+22. Autonomous: choose a routine before the match
+23. Logs: look at a run after it is over
+24. Real motors: from the simulator to the robot
 
 The first KitBot lesson starts by selecting **Start with this lesson's code**, which swaps the template's example
 robot for the start of the KitBot program and adds the drive code and three libraries to the project: Commands v3,
@@ -88,8 +98,12 @@ AdvantageKit and Phoenix 6. The first build after that downloads them, so it nee
 
 The KitBot lessons drive with one controller. The left stick moves the robot forward, back and sideways, and the
 right stick turns it. The left bumper runs the intake, the right bumper launches, the bottom face button ejects,
-and the right face button locks the wheels. With keyboard driving on, those are W, A, S and D, the left and right
-arrow keys, O, P, J and K.
+and the right face button locks the wheels. The left face button turns the robot to face the goal, and the top one
+locks the wheels and launches. With keyboard driving on, those are W, A, S and D, the left and right arrow keys, O,
+P, J, K, U and I. From the sensor lesson on, one press of the left bumper starts the intake.
+
+Three lessons change a number on the running robot, under `Tunables`. The sensor lessons use the DIO window of the
+Simulation GUI, where the learner sets the hopper sensor by hand.
 
 The last lesson adds the class a fuel roller on a Kraken X60 motor would use, and reads where the drive code keeps
 the numbers of a real robot. Classes for real hardware build in the browser and run only on a real robot: the

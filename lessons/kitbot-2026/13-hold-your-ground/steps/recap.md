@@ -7,4 +7,4 @@ The driver can lock the robot in place. You used:
 - **A command that blocks the default**: while a button's command holds the drive, the sticks are ignored.
 - `faceRight`: one more button, bound the same way as the others.
 
-You have written every command the KitBot has. One lesson is left: the real robot.
+The robot can drive, launch and stand its ground. Next, it does two of those at once.

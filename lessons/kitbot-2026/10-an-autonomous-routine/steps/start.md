@@ -45,3 +45,8 @@ seconds, then select **Check**.
 
 The check reads the `XMeters` you logged: the robot should end more than a meter down the field. Select
 **Simulate** again before each try, so the robot starts from x 0.
+
+To see the routine, use AdvantageScope as in the lesson on logging. The **3D Field** tab with `EstimatedPose` shows the
+robot drive forward and stop. In a **Line Graph** tab, put `XMeters` from the folder `RealOutputs`, then `Drive`, and
+`Volts` from `Fuel`, then `Launcher`. The x line climbs and goes flat, and then the launcher line jumps up. That is the
+first step ending and the second one starting.

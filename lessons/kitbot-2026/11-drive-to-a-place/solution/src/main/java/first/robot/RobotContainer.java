@@ -23,6 +23,8 @@ public class RobotContainer {
   private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);
 
   public RobotContainer() {
+    // The drive measures how far it moves. It has to be told where it starts.
+    GlobalPoseEstimator.getInstance().resetPose(new Pose2d());
     configureBindings();
   }
 

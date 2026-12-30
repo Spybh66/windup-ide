@@ -3,7 +3,7 @@
 The robot library has a class for a game controller whose buttons can be bound to commands. It is named
 `CommandGamepad`.
 
-Add its import as the last of the imports:
+Add its import just above the `Pose2d` one:
 
 ```java
 import org.wpilib.command3.button.CommandGamepad;

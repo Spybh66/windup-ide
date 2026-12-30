@@ -1,0 +1,231 @@
+{
+  "id": "choose-a-routine",
+  "title": "Autonomous: choose a routine before the match",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "launch-twice"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "A choice made on the field",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "number",
+      "title": "A number to choose with",
+      "text": "steps/number.md",
+      "hints": [
+        "The import is `import frc.lib.util.LoggedTunableNumber;`, above the `GlobalPoseEstimator` one.",
+        "The variable goes under the `driver` line: `private final LoggedTunableNumber autoChoice = new LoggedTunableNumber(\"Auto/Choice\", 1.0);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "LoggedTunableNumber\\s+autoChoice\\s*=\\s*new\\s+LoggedTunableNumber\\(\\s*\"Auto/Choice\"\\s*,\\s*1(\\.0)?\\s*\\)\\s*;",
+          "label": "autoChoice is a tunable number that starts at 1"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "From a number to a routine",
+      "text": "steps/switch.md",
+      "hints": [
+        "The `doNothing` method is one line long: `return Command.noRequirements(c -> {}).named(\"Do Nothing\");`",
+        "The `switch` has three lines: `case 2 -> launchTwice();`, `case 3 -> doNothing();` and `default -> driveAndLaunch();`. A `;` comes after its last `}`.",
+        "The method ends with `Logger.recordOutput(\"Auto/Chosen\", routine.name());` and `return routine;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "int\\s+choice\\s*=\\s*\\(\\s*int\\s*\\)\\s*autoChoice\\s*\\.\\s*get\\(\\s*\\)\\s*;",
+          "label": "the choice is read as a whole number"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "case\\s+2\\s*->\\s*launchTwice\\(\\s*\\)\\s*;",
+          "label": "2 is the routine that launches twice"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "case\\s+3\\s*->\\s*doNothing\\(\\s*\\)\\s*;",
+          "label": "3 does nothing"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "default\\s*->\\s*driveAndLaunch\\(\\s*\\)\\s*;",
+          "label": "anything else is the simple routine"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Auto/Chosen\"\\s*,\\s*routine\\s*\\.\\s*name\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the name of the chosen routine is logged"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "default",
+      "title": "With nobody choosing",
+      "text": "steps/default.md",
+      "hints": [
+        "To test: Simulate, change nothing, Enable autonomous, wait about eight seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Auto/Chosen",
+          "op": "==",
+          "value": "Drive And Launch",
+          "label": "the robot ran the simple routine"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "it launched"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "title": "Choose another",
+      "text": "steps/choose.md",
+      "hints": [
+        "The number is at `Tunables`, then `Tuning`, then `Auto`, then `Choice`. Set it to 2.",
+        "The order matters: Simulate, then change the number, then Enable autonomous. The choice is read at the moment autonomous starts.",
+        "If autonomous is on already, disable the robot first, then enable it again."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Tunables/Tuning/Auto/Choice",
+          "op": "==",
+          "value": 2,
+          "label": "the number on the dashboard is 2"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Auto/Chosen",
+          "op": "==",
+          "value": "Launch Twice",
+          "label": "the robot ran the routine you chose"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Auto/Step",
+          "op": "==",
+          "value": "Pick up fuel",
+          "label": "it went to pick up fuel"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
