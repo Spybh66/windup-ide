@@ -30,6 +30,7 @@ copy. For projects in the browser, all git traffic, including a GitHub token, pa
 GitHub sends no CORS headers for git. By default that is the project's own proxy (`packages/proxy`). To avoid
 it, [deploy your own](docs/user/proxy.md) and set `wpilib.vendorProxy` to its address, which moves git, GitHub sign-in and vendor
 library downloads to it. See [git remotes](docs/user/git.md).
+See [the Driver Station](docs/user/driver-station.md) and [lessons](docs/user/lessons.md) for those two panels.
 See [known limits](docs/user/known-limits.md) for what does not work yet, and [Copilot](docs/user/copilot.md) for
 GitHub Copilot chat.
 
