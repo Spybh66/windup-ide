@@ -17,7 +17,7 @@ WPILib 2027 pre-release.
 
 Upstream's site [about.frcdev.project516.dev](https://about.frcdev.project516.dev) shows what the IDE does.
 
-Open [spybh66.github.io/windup-ide](https://spybh66.github.io/windup-ide/) in a modern browser. It opens a VS Code workbench with the WPILib
+Open [windup-ide.team3467.workers.dev](https://windup-ide.team3467.workers.dev/) in a modern browser. It opens a VS Code workbench with the WPILib
 extension. From the command palette (Ctrl+Shift+P):
 
 - **WPILib: Create a new project** from a template or example, or clone a team repository with **Git: Clone**.
@@ -25,7 +25,7 @@ extension. From the command palette (Ctrl+Shift+P):
 - **WPILib: Simulate Robot Code** runs it, with the WPILib Sim GUI in a panel.
 - **WPILib: Start Tool** opens Glass, OutlineViewer, AdvantageScope, Elastic and the other tools.
 
-A link opens a team repository directly: `https://spybh66.github.io/windup-ide/?github=owner/repo` asks to clone it
+A link opens a team repository directly: `https://windup-ide.team3467.workers.dev/?github=owner/repo` asks to clone it
 and opens it, as vscode.dev/github/owner/repo does.
 
 Projects stay in your browser's storage. Push them to GitHub, or use **WPILib: Export Project as Zip** to keep a
