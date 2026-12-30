@@ -287,19 +287,23 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerTuning(api, sources)
   registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
-  registerLearn(api, {
-    build: () => services.build(),
-    test: (tests, write) =>
-      services.test({
-        tests,
-        write(text) {
-          host.write(text)
-          write(text)
-        }
-      }),
-    simulate: () => services.simulate(),
-    showLayout: showAdvantageScopeLayout
-  })
+  registerLearn(
+    api,
+    {
+      build: () => services.build(),
+      test: (tests, write) =>
+        services.test({
+          tests,
+          write(text) {
+            host.write(text)
+            write(text)
+          }
+        }),
+      simulate: () => services.simulate(),
+      showLayout: showAdvantageScopeLayout
+    },
+    sources
+  )
   startDevBridge(api, {
     build: () => services.build(),
     test: (tests) => services.test({ tests }),

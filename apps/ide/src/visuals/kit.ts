@@ -10,10 +10,13 @@ export const STYLE = `
 .lesson .lesson-visual input[type=range] { flex: 1 1 60px; min-width: 60px; height: 4px; appearance: none; border-radius: 2px; background: var(--vscode-scrollbarSlider-activeBackground); }
 .lesson .lesson-visual input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--vscode-button-background); }
 .lesson .lesson-visual input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--vscode-button-background); }
+.lesson .lesson-visual canvas { display: block; width: 100%; max-width: 340px; margin: 0 auto; cursor: grab; touch-action: pan-y; }
+.lesson .lesson-visual canvas.dragged { cursor: grabbing; }
+.lesson .lesson-visual select { flex: 1 1 60px; min-width: 0; padding: 3px; background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); border: 1px solid var(--vscode-dropdown-border, transparent); }
 .lesson .lesson-visual output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .lesson .lesson-visual button { padding: 3px 10px; }
 .lesson .lesson-visual button[aria-pressed=true] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
-.lesson .lesson-visual :is(input, button):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.lesson .lesson-visual :is(input, button, select):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
 .lesson .lesson-visual .visual-numbers { margin: 4px 0 0; white-space: pre-line; font-variant-numeric: tabular-nums; }
 .lesson .lesson-visual .visual-says { margin: 8px 0 0; min-height: 3em; }
 `

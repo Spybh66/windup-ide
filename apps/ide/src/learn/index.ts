@@ -5,6 +5,7 @@ import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 import { FUEL_SETTING } from '../fieldfuel'
+import type { Sources } from '../robotmap/sources.ts'
 import { plainText } from '../plainText'
 import { VISUAL_STYLE, drawVisuals } from '../visuals'
 import { createWorld } from '../visuals/world'
@@ -72,13 +73,13 @@ interface Open {
   recorder: ReturnType<typeof recordLesson>
 }
 
-export function registerLearn(api: typeof vscode, host: LearnHost): void {
+export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sources): void {
   let open: Open | undefined
   let body: HTMLElement | undefined
   let view: { dispose(): void } | undefined
   // True while the view shows the list of lessons in place of a lesson
   let listing = false
-  const world = createWorld()
+  const world = createWorld(api, sources)
   // The text of the step on screen. It is kept while the step is, so a check does not reset its visuals
   let shown: { entry: CatalogLesson; step: string; text: HTMLElement; stop(): void } | undefined
   const forgetText = () => {

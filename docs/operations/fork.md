@@ -191,6 +191,10 @@ The live drawings get a `World` (`world.ts`), which is what a drawing may see of
 the rollers from the topics in `fieldfuel/topics.ts`, and `fuelFlow` in `fieldfuel/core.ts` says what the rollers do with
 fuel, for the field and for the drawing.
 
+`robot3d.ts` draws the KitBot with plain WebGL (`scene.ts`), because no 3D library is installed. `solid.ts` has the shapes,
+the camera and the picking, and `partCode.ts` finds a part through the Robot Map's reader. `kitbotModel.ts` is the
+model: a real one from CAD can take its place by filling in the same `RobotModel`, with a mesh for each part name.
+
 To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
 
 ## Not set up yet

@@ -44,3 +44,8 @@ test('mistakes are named', () => {
   for (const [source, message] of wrong) assert.match(textProblems(source).join('\n'), message, source)
   assert.deepEqual(textProblems('# No visual\n\n```java\nint a;\n```'), [])
 })
+
+test('an option that is one of several words', () => {
+  assert.deepEqual(parseVisuals(block('robot-3d', 'description: D.', 'part: front-left-wheel'))[0].visual.words, { part: 'front-left-wheel' })
+  assert.match(textProblems(block('robot-3d', 'description: D.', 'part: arm')).join(), /part must be one of launcher, intake/)
+})

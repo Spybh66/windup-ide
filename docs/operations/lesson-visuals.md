@@ -36,6 +36,7 @@ Angles are in degrees, counterclockwise. 0 points away from the driver.
 
 | `live-rollers` | The KitBot's rollers from the side, turning as the running program turns them, with volts and speed | |
 | `live-robot` | The robot from above, with its heading and the direction and speed of each wheel | |
+| `robot-3d` | A KitBot to turn around. A chosen part says what it does, its port and its line of code | `part`: the part that is chosen at the start |
 
 A `step` is a name, its seconds, and what happens, with commas between:
 
@@ -54,6 +55,11 @@ The two live drawings read the topics the KitBot program logs. They say so when 
 does not log what they need yet: the rollers come with lesson 04. A drawn roller turns slower than the real one, whose
 number stands below. Give a step with a live drawing a `simulate` button.
 
+The parts of `robot-3d` are `launcher`, `intake`, `feeder`, `launcher-motor`, `feeder-motor`, `hopper`, `frame`, `gyro`,
+and for each of `front-left`, `front-right`, `back-left` and `back-right` a `-wheel`, `-drive-motor`, `-steer-motor` and
+`-encoder`. Ports and lines come from the learner's own project, so a part can say that its port is not in the code yet.
+The model is a simplified one of boxes and cylinders, and says so.
+
 ## Lessons that could use them
 
 | Visual | Lesson of the KitBot track |
@@ -62,5 +68,6 @@ number stands below. Give a step with a live drawing a `simulate` button.
 | `command-timeline` | 09 A command with steps |
 | `proportional-control` | 12 Slow down to stop |
 | `x-stance` | 13 Hold your ground |
+| `robot-3d` | 01 Meet the KitBot, 02 Constants and ports (`part: launcher-motor`), 14 Real motors (`part: launcher-motor`) |
 | `live-rollers` | 04 A mechanism and its first command, 05 Bind a button, 09 A command with steps |
 | `live-robot` | 06 Drive with sticks, 07 See it on the field, 08 Field-relative driving, 13 Hold your ground |

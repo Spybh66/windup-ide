@@ -4,6 +4,7 @@ import { fieldRelative } from './fieldRelative'
 import { liveRobot } from './liveRobot'
 import { liveRollers } from './liveRollers'
 import { proportional } from './proportional'
+import { robot3d } from './robot3d'
 import type { World } from './world'
 import { xStance } from './xStance'
 
@@ -20,7 +21,8 @@ const DRAWINGS: Record<VisualName, Draw> = {
   'x-stance': xStance,
   'command-timeline': commandTimeline,
   'live-robot': liveRobot,
-  'live-rollers': liveRollers
+  'live-rollers': liveRollers,
+  'robot-3d': robot3d
 }
 
 /** Draws every visual of a step's rendered Markdown. A block with a problem keeps only its description. */

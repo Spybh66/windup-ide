@@ -9,8 +9,25 @@
 
 type Rule =
   | { type: 'number'; min: number; max: number }
+  | { type: 'one of'; of: readonly string[] }
   /** A line that can be given several times: a name, seconds, and what happens, with commas between. */
   | { type: 'steps'; least: number; most: number }
+
+const CORNERS = ['front-left', 'front-right', 'back-left', 'back-right'] as const
+const CORNER_PARTS = ['wheel', 'drive-motor', 'steer-motor', 'encoder'] as const
+/** The parts of the 3D KitBot, by the names a lesson uses. */
+export const KITBOT_PARTS = [
+  'launcher',
+  'intake',
+  'feeder',
+  'launcher-motor',
+  'feeder-motor',
+  'hopper',
+  'frame',
+  'gyro',
+  ...CORNERS.flatMap((corner) => CORNER_PARTS.map((part) => `${corner}-${part}` as const))
+] as const
+export type KitbotPart = (typeof KITBOT_PARTS)[number]
 
 /** Every visual with the options it takes. All options may be left out, except steps. */
 const RULES = {
@@ -18,6 +35,7 @@ const RULES = {
   'proportional-control': { kp: { type: 'number', min: 0.2, max: 6 } },
   'x-stance': { push: { type: 'number', min: -180, max: 180 } },
   'live-robot': {},
+  'robot-3d': { part: { type: 'one of', of: KITBOT_PARTS } },
   'live-rollers': {},
   'command-timeline': { step: { type: 'steps', least: 2, most: 8 } }
 } satisfies Record<string, Record<string, Rule>>
@@ -36,6 +54,8 @@ export interface Visual {
   /** Says what the visual shows to someone who cannot see it. Also its caption. */
   description: string
   numbers: Record<string, number>
+  /** The options that are one of several words. */
+  words: Record<string, string>
   steps: TimelineStep[]
 }
 
@@ -51,7 +71,7 @@ export const VISUAL_FENCE = /^```visual(?:\s+(.*))?$/
 
 /** Reads one block. `lines` are the lines between the fences. */
 export function parseVisual(name: string, lines: string[], line = 1): ParsedVisual {
-  const visual: Visual = { name, description: '', numbers: {}, steps: [] }
+  const visual: Visual = { name, description: '', numbers: {}, words: {}, steps: [] }
   const problems: string[] = []
   const rules = Object.hasOwn(VISUALS, name) ? VISUALS[name] : undefined
   if (!rules) problems.push(`unknown visual ${name || '(no name)'}, use one of ${Object.keys(VISUALS).join(', ')}`)
@@ -73,6 +93,9 @@ export function parseVisual(name: string, lines: string[], line = 1): ParsedVisu
       const number = Number(value)
       if (!(number >= rule.min && number <= rule.max)) problems.push(`${key} must be a number from ${rule.min} to ${rule.max}`)
       else visual.numbers[key] = number
+    } else if (rule.type === 'one of') {
+      if (!rule.of.includes(value)) problems.push(`${key} must be one of ${rule.of.join(', ')}`)
+      else visual.words[key] = value
     } else {
       const [step, seconds, ...does] = value.split(',').map((part) => part.trim())
       if (!step || !(Number(seconds) > 0 && Number(seconds) <= 60) || !does.join('')) problems.push(`${key} must be a name, seconds from 0 to 60, and what happens, with commas between`)
