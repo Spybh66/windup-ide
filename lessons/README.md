@@ -124,6 +124,9 @@ project's own. The lesson checker runs the `source` checks of the lesson before 
 drift from where that lesson ends. When a lesson changes what its learner ends with, update the checkpoint of the
 lesson after it, and of every later lesson that still has that code.
 
+A checkpoint is also the answer to the lesson before it. Once a check has failed, a step shows **Compare with the
+finished code**, which opens the learner's file beside the next lesson's checkpoint.
+
 ## Before you open a pull request
 
 ```sh

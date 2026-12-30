@@ -5,6 +5,8 @@ import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 
+const FINISHED_SCHEME = 'frc-lesson-finished'
+
 // The lesson sidebar: one step of a lesson at a time, with its checks. It opens from ?lesson=<id> in the page
 // address or from the "Open Lesson" command.
 
@@ -84,6 +86,39 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   const openStepFile = () => {
     const action = open && currentStep(open.entry.lesson, open.progress).actions?.find((a) => a.type === 'open')
     if (action && api.workspace.workspaceFolders?.length) void act(action)
+  }
+
+  // The lesson after this one starts from this lesson's finished code, so its checkpoint is the answer to compare with
+  const finished = new Map<string, string>()
+  api.workspace.registerTextDocumentContentProvider(FINISHED_SCHEME, { provideTextDocumentContent: (uri) => finished.get(uri.path) ?? '' })
+  const finishedFiles = (entry: CatalogLesson): { entry: CatalogLesson; files: string[] } | undefined => {
+    const entries = catalog().filter((other) => other.track === entry.track)
+    const following = entries[entries.findIndex((other) => other.lesson.id === entry.lesson.id) + 1]
+    return following?.lesson.checkpoint?.length ? { entry: following, files: following.lesson.checkpoint } : undefined
+  }
+  async function compareWithFinished(): Promise<void> {
+    if (!open) return
+    const answer = finishedFiles(open.entry)
+    if (!answer) return
+    // The file the step is about, when the answer has it
+    const step = currentStep(open.entry.lesson, open.progress)
+    const named = [...(step.actions ?? []), ...(step.checks ?? [])].flatMap((item) => ('file' in item && typeof item.file === 'string' ? [item.file] : []))
+    const file = named.find((name) => answer.files.includes(name)) ?? answer.files[0]
+    const text = answer.entry.checkpoint(file)
+    const mine = await projectFile(api, file)
+    if (text === undefined || !mine) return
+    const own = await api.workspace.fs.readFile(mine).then(
+      (bytes) => new TextDecoder().decode(bytes),
+      () => undefined
+    )
+    if (own === undefined) return void api.window.showWarningMessage(`The project has no ${file.slice(file.lastIndexOf('/') + 1)} to compare.`)
+    await api.workspace.saveAll(false)
+    const PACKAGE = /^package\s+[\w.]+\s*;/m
+    const ownPackage = PACKAGE.exec(own)?.[0]
+    const name = file.slice(file.lastIndexOf('/') + 1)
+    const path = `/${open.entry.lesson.id}/${name}`
+    finished.set(path, ownPackage ? text.replace(PACKAGE, ownPackage) : text)
+    await api.commands.executeCommand('vscode.diff', mine, api.Uri.from({ scheme: FINISHED_SCHEME, path }), `${name}: yours, and the finished lesson`)
   }
 
   async function act(action: StepAction): Promise<void> {
@@ -266,6 +301,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       root.append(element)
     }
     // Two checks on one device give the same advice when the device is missing: it is shown once
+    // Offered only after a check has failed, so it is help for someone stuck and not the first thing to reach for
+    if (results.some((result) => !result.passed) && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
     for (const result of results.filter((r, i) => results.findIndex((other) => other.message === r.message) === i)) {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`
