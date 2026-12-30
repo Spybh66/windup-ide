@@ -21,12 +21,13 @@ test('comments, text and generics do not confuse the reader', () => {
       record Port(int id, String bus) { Port { if (id < 0) throw new Error(); } }
       <Q> List<Q> go(final int a, Map<A, B> b, String... c) throws X { return null; }
       A() { this(1); }
+      Factory<E, F, G> made = new Factory<E, F, G>().with(1);
       int[] last = {1, 2};
     }`)
   const cls = file.classes.find((c) => c.name === 'A')
   assert.deepEqual(file.classes.map((c) => c.name).sort(), ['A', 'Mode', 'Port'])
   assert.deepEqual(cls.supers, ['C', 'D', 'E'])
-  assert.deepEqual(cls.fields.map((f) => f.name), ['m', 'n', 's', 't', 'last'])
+  assert.deepEqual(cls.fields.map((f) => f.name), ['m', 'n', 's', 't', 'made', 'last'])
   assert.deepEqual(cls.members.map((m) => [m.name, m.params.map((p) => p.name)]), [['go', ['a', 'b', 'c']], ['A', []]])
 })
 

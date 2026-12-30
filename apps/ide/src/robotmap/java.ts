@@ -235,7 +235,7 @@ function parseBody(file: JavaFile, cls: JavaClass, isEnum: boolean): void {
       if (tokens[i]?.text === '=') {
         const from = ++i
         const another = () => tokens[i].text === ',' && tokens[i + 1]?.kind === 'id' && ['=', ',', ';'].includes(tokens[i + 2]?.text)
-        while (i < end && tokens[i].text !== ';' && !another()) i = match[i] > i ? match[i] + 1 : i + 1
+        while (i < end && tokens[i].text !== ';' && !another()) i = match[i] > i ? match[i] + 1 : tokens[i].text === '<' && afterNew(file, i) ? skipAngles(tokens, i, end) : i + 1
         field.init = [from, i]
       }
       if (i >= end || tokens[i].text !== ',') break

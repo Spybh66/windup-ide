@@ -18,6 +18,7 @@
     "test:robot-map": "node tests/robotMap.mjs && node tests/robotWarnings.mjs",
     "test:compiler-help": "node tests/compilerHelp.mjs",
     "test:run-help": "node tests/runHelp.mjs",
+    "test:tuning": "node tests/liveValues.mjs && node tests/tuning.mjs",
     "test:driver-station": "node tests/driverStation.mjs",
     "test:learn-catalog": "node tests/learnCatalog.mjs",
     "test:about": "node tests/about.mjs",

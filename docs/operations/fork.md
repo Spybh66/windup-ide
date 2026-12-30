@@ -116,6 +116,16 @@ wording the notes stop and nothing else breaks, so crash a program on purpose af
 The list of times names a subsystem or a command only for commands v2. Commands v3 and AdvantageKit run everything in
 `robotPeriodic()`, so for them the note goes no deeper than that.
 
+## Live values and tuning
+
+`apps/ide/src/livevalues` shows values in the editor and `apps/ide/src/tuning` is the Tuning panel. Both read topics from
+the page's NetworkTables server and match them to the source with the Robot Map's reader (`robotmap/project.ts`). The
+names in front of a topic come from the libraries, and an update can change them: `/AdvantageKit/RealOutputs/` for
+`recordOutput`, `/AdvantageKit/` for inputs, `/Telemetry/` and `/Tunables/` for WPILib.
+
+A number is saved only when one place in the source fits both the topic's name and the value the program started with.
+When that is not certain the panel says why, because a wrong constant is worse than none.
+
 ## Lessons
 
 `packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check

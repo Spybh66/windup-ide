@@ -11,6 +11,15 @@ export interface Place {
 export interface Named {
   value: number | string
   from?: Field
+  /** The number itself in the source, when it was written out and not worked out from others. */
+  literal?: Literal
+}
+
+/** Where a number is written, as offsets in its file. */
+export interface Literal {
+  path: string
+  start: number
+  end: number
 }
 
 /** An object as the code that makes it: `new Device.CAN(4, "rio")`, with the values later `withX` calls set. */
@@ -193,21 +202,23 @@ export class Project {
           if ('missing' in b) return b
           if (!('named' in a) || !('named' in b)) return UNKNOWN
           const [x, y] = [a.named.value, b.named.value]
-          if (typeof x !== 'number' || typeof y !== 'number') return UNKNOWN
           const op = tokens[i].text
+          if (typeof x !== 'number' || typeof y !== 'number') return op === '+' ? { named: { value: `${x}${y}` } } : UNKNOWN
           return { named: { value: op === '+' ? x + y : op === '-' ? x - y : op === '*' ? x * y : Math.trunc(x / y) } }
         }
       }
     }
     if (tokens[start].text === '-') {
       const value = next([start + 1, end])
-      return 'named' in value && typeof value.named.value === 'number' ? { named: { value: -value.named.value } } : value
+      if (!('named' in value) || typeof value.named.value !== 'number') return value
+      const literal = end === start + 2 && value.named.literal ? { ...value.named.literal, start: tokens[start].at } : undefined
+      return { named: { value: -value.named.value, literal } }
     }
 
     const first = tokens[start]
     let value: Value
     let i = start + 1
-    if (first.kind === 'num') value = { named: { value: Number(first.text.replace(/_/g, '').replace(/^(?!0x)(.*)[lLfFdD]$/, '$1')) } }
+    if (first.kind === 'num') value = { named: { value: Number(first.text.replace(/_/g, '').replace(/^(?!0x)(.*)[lLfFdD]$/, '$1')), literal: { path: file.path, start: first.at, end: first.at + first.text.length } } }
     else if (first.kind === 'str') value = { named: { value: first.text.slice(1, -1) } }
     else if (first.text === 'new') {
       const made = this.madeAt({ file, token: start })
@@ -215,6 +226,11 @@ export class Project {
       value = { made: { type: made.type, args: made.args, place: { file, token: start }, env, set: new Map() } }
       i = made.end + 1
     } else if (first.kind !== 'id') return UNKNOWN
+    // CTRE's copy of another set of gains holds the same numbers
+    else if (first.text === 'SlotConfigs' && tokens[i + 1]?.text === 'from' && tokens[i + 2]?.text === '(') {
+      value = next([i + 3, match[i + 2]])
+      i = match[i + 2] + 1
+    }
     else if (first.text === 'this' && tokens[i]?.text === '.') {
       value = this.lookUp(tokens[i + 1].text, { file, token: start }, NO_ENV, depth, true)
       i += 2
@@ -249,14 +265,15 @@ export class Project {
   private valueOf(field: Field, depth = 0): Value {
     if (!field.init) return UNKNOWN
     const value = this.evaluate(field.cls.file, field.init, NO_ENV, depth + 1)
-    return 'named' in value ? { named: { value: value.named.value, from: field } } : value
+    return 'named' in value ? { named: { ...value.named, from: field } } : value
   }
 
   private memberOf(value: Value, name: string, call: Range[] | undefined, place: Place, env: Env, depth: number): Value {
     if ('missing' in value && value.missing === 'parameter') return value
     if (call && name === 'createModuleConstants') {
       const set = new Map(TUNER_MODULE.map((key, i) => [key, () => (call[i] ? this.evaluate(place.file, call[i], env, depth + 1) : UNKNOWN)]))
-      return { made: { type: 'SwerveModuleConstants', args: call, place, env, set } }
+      const before = 'made' in value ? value.made.set : []
+      return { made: { type: 'SwerveModuleConstants', args: call, place, env, set: new Map([...before, ...set]) } }
     }
     if ('cls' in value && !call) {
       const field = value.cls.fields.find((f) => f.name === name)
@@ -265,14 +282,28 @@ export class Project {
       return cls ? { cls } : UNKNOWN
     }
     if (!('made' in value)) return UNKNOWN
-    const { made } = value
-    const given = made.set.get(name)
+    const made = this.fullRecord(value.made)
+    // withKP(5) sets kP
+    const given = made.set.get(name) ?? made.set.get(name[0].toUpperCase() + name.slice(1))
     if (given && !call) return given()
     const argument = (i: number) => (made.args[i] ? this.evaluate(made.place.file, made.args[i], made.env, depth + 1) : UNKNOWN)
     if (call?.length === 1 && /^with[A-Z]/.test(name)) return { made: { ...made, set: new Map([...made.set, [name.slice(4), () => this.evaluate(place.file, call[0], env, depth + 1)]]) } }
     if (call?.length === 0 && made.type === 'CANBus' && name === 'getName') return argument(0)
     const part = this.findClass(made.type, made.place.file)?.parts?.findIndex((p) => p.name === name) ?? -1
     return part >= 0 ? argument(part) : UNKNOWN
+  }
+
+  /** A record made with one of its shorter constructors, `this(p, i, d, 0.0)`, as if it had been given every part. */
+  private fullRecord(made: Made): Made {
+    const cls = this.findClass(made.type, made.place.file)
+    if (!cls?.parts || cls.parts.length === made.args.length) return made
+    const short = cls.members.find((m) => m.constructor_ && m.body && m.params.length === made.args.length)
+    if (!short?.body) return made
+    const { file } = cls
+    const token = short.body[0]
+    if (file.tokens[token]?.text !== 'this' || file.tokens[token + 1]?.text !== '(') return made
+    const env: Env = new Map(short.params.map((p, i) => [p.name, () => this.evaluate(made.place.file, made.args[i], made.env)]))
+    return { ...made, args: splitCommas(file, [token + 2, file.match[token + 1]]), place: { file, token }, env }
   }
 
   /** The number or text of an expression, or the first argument of the object it makes (a CANBus by its name). */

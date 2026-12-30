@@ -16,6 +16,7 @@ import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
 import { showAdvantageScope, showAdvantageScopeLayout } from './advantageScopeView'
 import { DS_COMMANDS, registerDriverStation } from '../driverstation'
+import { TUNING_COMMANDS, registerTuning } from '../tuning'
 import { ABOUT_COMMANDS, registerAbout } from './about'
 import { startDevBridge } from '../devbridge'
 import { LEARN_COMMANDS, registerLearn } from '../learn'
@@ -25,6 +26,8 @@ import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
 import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
 import { MAP_COMMANDS, MAP_PROPERTIES, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
+import { createSources } from '../robotmap/sources'
+import { LIVE_PROPERTIES, registerLiveValues } from '../livevalues'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
 import { realGitFolder } from '../workspace'
@@ -55,7 +58,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         { command: 'wpilib.openRobotProject', title: 'Open Robot Project', category: CATEGORY },
         { command: 'wpilib.stopSimulation', title: 'Stop Robot Simulation', category: CATEGORY },
         { command: 'wpilib.openSimGui', title: 'Open Simulation GUI', category: CATEGORY },
-        ...DS_COMMANDS, ...MAP_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
+        ...DS_COMMANDS, ...TUNING_COMMANDS, ...MAP_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
         { command: 'wpilib.copyLink', title: 'Copy Link to This Project', category: CATEGORY },
@@ -94,6 +97,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
             },
             ...FUEL_PROPERTIES,
             ...MAP_PROPERTIES,
+            ...LIVE_PROPERTIES,
             'wpilib.vendorProxy': {
               type: 'string',
               default: 'https://frc-proxy.project516.dev',
@@ -277,7 +281,10 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
 
   registerDriverStation(api)
   registerFieldFuel(api)
-  registerRobotMap(api)
+  const sources = createSources(api)
+  registerRobotMap(api, sources)
+  registerLiveValues(api, sources)
+  registerTuning(api, sources)
   registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api, {

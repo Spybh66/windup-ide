@@ -104,16 +104,6 @@ need is built.
 - Done: the Testing view shows them, with a run button beside each test. `parseTestResults` in `packages/learn` reads
   the results.
 
-### Live values in the code
-
-- Gap: a logged value is seen in AdvantageScope, away from the line that logs it.
-- Done: while a simulation runs, the line shows the newest value at its end, from the page's NetworkTables server.
-
-### Tuning that saves
-
-- Gap: a tunable number found while driving has to be typed into the constants file by hand.
-- Done: a slider for each tunable, and a button that writes the value back to its constant.
-
 ### More that the source tells
 
 - Gap: the Robot Map (`apps/ide/src/robotmap`) knows the buttons and the constants, and does little with them.
@@ -127,6 +117,12 @@ need is built.
   prints only `robotPeriodic()` (`apps/ide/src/runhelp`).
 - Done: the slowest command or mechanism there too. It needs times from the scheduler, or a look at what the main
   thread is doing while a loop runs long.
+
+### Tuning beyond numbers
+
+- Gap: the Tuning panel shows numbers. A tunable that is true or false or a choice is changed in AdvantageScope, and a
+  gain that the code leaves out, such as a missing `withKI`, has no place to be saved to.
+- Done: a checkbox and a list for those, and saving a left out gain adds it to the line that sets the others.
 
 ## Team use
 
