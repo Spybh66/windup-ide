@@ -2,9 +2,9 @@
   "name": "frc-dev-wasm-proxy",
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
-  // Comma-separated addresses of the IDE. http://localhost is always allowed.
-  "vars": { "ALLOWED_ORIGINS": "https://frcdev.project516.dev,https://frcdev-nightly.project516.dev" },
-  "routes": [{ "pattern": "frc-proxy.project516.dev", "custom_domain": true }],
-  "workers_dev": false,
+  // Comma-separated addresses of the IDE, without a path. http://localhost is always allowed.
+  "vars": { "ALLOWED_ORIGINS": "https://spybh66.github.io" },
+  // Served at https://frc-dev-wasm-proxy.<account subdomain>.workers.dev, so no domain or account value is needed here
+  "workers_dev": true,
   "observability": { "enabled": false }
 }
