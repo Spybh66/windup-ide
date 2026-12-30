@@ -1,0 +1,104 @@
+import type * as vscode from 'vscode'
+import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
+import { bridgeTarget, dispatch, stringParam, type BridgeHandlers, type BridgeRequest } from './protocol'
+
+// The page side of the development bridge (protocol.ts). It runs only when the address carries
+// ?devBridge=<port>:<token>, which `node scripts/dev-bridge.mjs serve` prints.
+
+interface NtTopic {
+  name: string
+  type: string
+  value?: unknown
+}
+interface NtServer {
+  getTopics(): NtTopic[]
+  publish(name: string, type: string, value: unknown): void
+}
+
+const globals = window as unknown as Record<string, unknown>
+const simHost = () => globals[SIM_HOST_GLOBAL] as SimHost | undefined
+const ntServer = () => globals.frcDevWasmNt4 as NtServer | undefined
+
+function need<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`${what} is not available`)
+  return value
+}
+
+// Binary values would not survive JSON
+const jsonValue = (value: unknown) => (value instanceof Uint8Array ? { bytes: value.length } : value)
+
+function handlers(api: typeof vscode): BridgeHandlers {
+  const uri = (params: Record<string, unknown>) => api.Uri.file(stringParam(params, 'path'))
+  return {
+    ping: () => ({ page: window.location.origin, folder: api.workspace.workspaceFolders?.[0]?.uri.path ?? null, sim: simHost()?.status() ?? null }),
+    'fs.list': async (params) => (await api.workspace.fs.readDirectory(uri(params))).map(([name, type]) => ({ name, directory: type === api.FileType.Directory })),
+    'fs.read': async (params) => new TextDecoder().decode(await api.workspace.fs.readFile(uri(params))),
+    'fs.write': async (params) => {
+      if (typeof params.text !== 'string') throw new Error('parameter text must be a string')
+      await api.workspace.fs.writeFile(uri(params), new TextEncoder().encode(params.text))
+    },
+    'vscode.command': (params) => api.commands.executeCommand(stringParam(params, 'command'), ...(Array.isArray(params.args) ? (params.args as unknown[]) : [])),
+    'vscode.commands': async (params) => (await api.commands.getCommands(true)).filter((id) => id.includes(typeof params.filter === 'string' ? params.filter : '')),
+    'sim.status': () => need(simHost(), 'the simulation host').status(),
+    'sim.snapshot': () => need(simHost(), 'the simulation host').snapshot(),
+    'sim.send': (params) => {
+      const message = params.message as { type?: unknown; device?: unknown; data?: unknown } | undefined
+      if (!message || typeof message.type !== 'string' || typeof message.device !== 'string' || typeof message.data !== 'object' || message.data === null) {
+        throw new Error('parameter message must be {type, device, data}')
+      }
+      need(simHost(), 'the simulation host').send(message as Parameters<SimHost['send']>[0])
+    },
+    'nt.topics': (params) =>
+      need(ntServer(), 'the NetworkTables server')
+        .getTopics()
+        .filter((topic) => topic.name.includes(typeof params.filter === 'string' ? params.filter : ''))
+        .map((topic) => ({ name: topic.name, type: topic.type })),
+    'nt.get': (params) => {
+      const name = stringParam(params, 'name')
+      const topic = need(ntServer(), 'the NetworkTables server').getTopics().find((t) => t.name === name)
+      if (!topic) throw new Error(`no topic ${name}`)
+      return { name: topic.name, type: topic.type, value: jsonValue(topic.value) }
+    }
+  }
+}
+
+/** Starts the bridge when the page address asks for it. */
+export function startDevBridge(api: typeof vscode): void {
+  const target = bridgeTarget(window.location.search)
+  if (!target) return
+  const base = `http://127.0.0.1:${target.port}`
+  const headers = { 'content-type': 'application/json', 'x-dev-bridge-token': target.token }
+  const table = handlers(api)
+
+  // Anyone looking at the page can see that it is being driven
+  const item = api.window.createStatusBarItem(api.StatusBarAlignment.Right, 1000)
+  item.backgroundColor = new api.ThemeColor('statusBarItem.warningBackground')
+  const show = (connected: boolean) => {
+    item.text = `$(plug) Dev bridge ${connected ? 'connected' : 'waiting'}`
+    item.tooltip = `This page takes commands from a development tool on this computer, port ${target.port}. Remove devBridge from the address to stop.`
+    item.show()
+  }
+  show(false)
+
+  const loop = async () => {
+    for (;;) {
+      try {
+        const response = await fetch(`${base}/poll`, { method: 'POST', headers, body: '{}' })
+        if (response.status === 403) {
+          item.text = '$(plug) Dev bridge refused'
+          return
+        }
+        if (!response.ok) throw new Error(String(response.status))
+        show(true)
+        const requests = (await response.json()) as BridgeRequest[]
+        for (const request of requests) {
+          void dispatch(table, request).then((result) => fetch(`${base}/result`, { method: 'POST', headers, body: JSON.stringify(result) }).catch(() => undefined))
+        }
+      } catch {
+        show(false)
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+      }
+    }
+  }
+  void loop()
+}

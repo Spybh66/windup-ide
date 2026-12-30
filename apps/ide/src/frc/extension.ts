@@ -16,6 +16,7 @@ import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
 import { showAdvantageScope } from './advantageScopeView'
 import { DS_COMMANDS, registerDriverStation } from '../driverstation'
+import { startDevBridge } from '../devbridge'
 import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
@@ -261,6 +262,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerCopilot(gitHandle, createAgentTerminal(api, services, gitHandle)).catch((error: unknown) => host.log(`GitHub Copilot did not start: ${String(error)}\n`))
 
   registerDriverStation(api)
+  startDevBridge(api)
 
   const status = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 100)
   status.text = '$(circuit-board) WPILib'
