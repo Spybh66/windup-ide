@@ -1,6 +1,6 @@
 import type { RuntimeAssets } from './assets.ts';
 import { Jvm } from './jvm.ts';
-import { isLogFile } from './logs.ts';
+import { isLogFile, logPathsNamedIn } from './logs.ts';
 import { vendorJarPath, type VendorJar } from './vendor.ts';
 
 /** A bridge message, see docs/internals/bridge-protocol.md. */
@@ -114,6 +114,7 @@ export class RobotSession {
     if (options.deploy) javaProperties.push(`frcdevwasm.deploy=${DEPLOY_ZIP}`);
     let listening!: () => void;
     let recent = '';
+    let printed = '';
     const listeningPromise = new Promise<void>((resolve) => (listening = resolve));
     const jvm = await Jvm.create({
       loader: assets.jvmLoader,
@@ -140,6 +141,11 @@ export class RobotSession {
           }
           const messages = (JSON.parse(json) as BridgeMessage[]).filter((m) => {
             if (m.type === 'datalog.file') logPaths.add(String(m.data.path));
+            if (m.type === 'console') {
+              // A line can arrive in pieces, so the end of the earlier output is kept
+              printed = (printed + String(m.data.text ?? '')).slice(-400);
+              for (const path of logPathsNamedIn(printed)) logPaths.add(`${ROBOT_DIR}/${path}`);
+            }
             return m.type !== 'datalog.file';
           });
           if (messages.length) options.onMessages?.(messages);
