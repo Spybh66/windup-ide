@@ -178,7 +178,7 @@ jobs:
           GIT_JOBS: 4
           # Help: About and Get Started of the nightly say so
           FRC_DEV_CHANNEL: ${{ github.event_name == 'push' && 'nightly' || '' }}
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL || 'https://windup-ide-proxy.team3467.workers.dev' }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
@@ -309,7 +309,7 @@ jobs:
           WPIGUI_JOBS: 4
           TERMINAL_JOBS: 4
           GIT_JOBS: 4
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL || 'https://windup-ide-proxy.team3467.workers.dev' }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
@@ -339,7 +339,7 @@ jobs:
           bash scripts/ci-suites.sh "$GROUP"
         env:
           GROUP: ${{ matrix.group }}
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL || 'https://windup-ide-proxy.team3467.workers.dev' }}
           TEST_REPOS: ${{ runner.temp }}/test-repos
           NODE_OPTIONS: --import ${{ github.workspace }}/scripts/ci-proxy.mjs
       - if: failure() || steps.suites.outcome == 'failure' || steps.suites.outputs.retried == 'true'

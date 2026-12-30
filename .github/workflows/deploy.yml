@@ -1,6 +1,6 @@
 name: Deploy
 
-# Builds the site and publishes it on GitHub Pages. docs/operations/hosting.md has the one-time setup.
+# Builds the site and deploys it to the team's Cloudflare account. docs/operations/hosting.md has the one-time setup.
 on:
   push:
     branches: [master]
@@ -9,19 +9,25 @@ on:
 permissions:
   contents: read
 
+env:
+  # The proxy the site uses by default. deploy-proxy.yml deploys it.
+  PROXY_URL: ${{ vars.FRC_PROXY_URL || 'https://windup-ide-proxy.team3467.workers.dev' }}
+
 concurrency:
-  group: pages
+  group: site
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    permissions:
-      contents: read
-      # configure-pages reads the site's address
-      pages: read
     steps:
+      # Fails here, before the long build
+      - name: Check that the Cloudflare secrets are set
+        env:
+          HAS_SECRETS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          [ "$HAS_SECRETS" = true ] || { echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/operations/hosting.md)."; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -30,11 +36,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      # Fails here, before the long build, when Pages is not enabled for the repository
-      - id: pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - if: vars.FRC_PROXY_URL == ''
-        run: echo "::warning::The repository variable FRC_PROXY_URL is not set. The site uses upstream's proxy, which refuses other sites, so git, GitHub sign-in and some vendor libraries will not work."
       - run: pnpm install --frozen-lockfile
 
       # Toolchains, sources and the separately built tools. The build scripts skip or
@@ -55,31 +56,57 @@ jobs:
           WPIGUI_JOBS: 4
           TERMINAL_JOBS: 4
           GIT_JOBS: 4
-          # /windup-ide/ for a project site, / with a custom domain
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          # The proxy the site uses by default
-          FRC_PROXY_URL: ${{ vars.FRC_PROXY_URL }}
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
+          BASE_PATH: /
+          FRC_PROXY_URL: ${{ env.PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || env.PROXY_URL }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: site
           path: apps/ide/dist
           # The project templates hold dotfiles (.wpilib/, .gitignore) that a new project needs
           include-hidden-files: true
-      - name: Check that the artifact has the templates' dotfiles
-        run: tar -tf "$RUNNER_TEMP/artifact.tar" | grep -q '/\.wpilib/wpilib_preferences\.json$'
+          retention-days: 1
 
+  # A job of its own, so the build and its many downloads never see the Cloudflare token
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 30
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: cloudflare
+      url: https://windup-ide.team3467.workers.dev/
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: apps/ide/dist
+      - name: Check that the artifact has the templates' dotfiles
+        run: test -s apps/ide/dist/runtime/2027/vscode-wpilib/resources/gradle/java/.wpilib/wpilib_preferences.json
+      - run: node --test hosting/site-worker/test/range.test.mjs
+      - run: npx --yes wrangler@4 deploy
+        working-directory: hosting/site-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # java-web needs both: the bytes of a range, and the size in the answer to HEAD
+      - name: Check that the site serves ranges of a jar
+        run: |
+          jar=https://windup-ide.team3467.workers.dev/runtime/2027/frcdevwasm-shim.jar
+          size=$(stat -c %s apps/ide/dist/runtime/2027/frcdevwasm-shim.jar)
+          for try in 1 2 3 4 5 6; do
+            if curl -sS -D headers -o part -H 'Range: bytes=100-299' "$jar" && grep -qi "^content-range: bytes 100-299/$size" headers &&
+              cmp part <(tail -c +101 apps/ide/dist/runtime/2027/frcdevwasm-shim.jar | head -c 200) &&
+              curl -sSI "$jar" | grep -qi "^content-length: $size"; then exit 0; fi
+            sleep 10
+          done
+          cat headers
+          exit 1
