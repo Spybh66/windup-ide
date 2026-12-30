@@ -36,6 +36,7 @@ import {
 } from '@frc-dev-wasm/runtime'
 import type * as vscode from 'vscode'
 import { explainError } from './compilerHelp'
+import { createRunHelp } from '../runhelp'
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcTool, type RunOptions } from './services'
 import { compileKey, storeBuild, storedBuild } from './buildCache'
 import { writeGeneratedSources } from './generatedSources'
@@ -68,6 +69,7 @@ const RESET = '\x1b[0m'
 export function createWpilibServices(host: FrcHost): FrcServices {
   const api = host.vscode
   const diagnostics = api.languages.createDiagnosticCollection('javac')
+  const runHelp = createRunHelp(api)
   const nt = new Nt4Server({ robotOnly: true })
   const devices = new DeviceState()
   const listeners = new Set<(messages: BridgeMessage[]) => void>()
@@ -410,12 +412,15 @@ export function createWpilibServices(host: FrcHost): FrcServices {
         robotOutput.flush()
         write(text)
       }
-      robotWrite = robotOutput.push
+      const help = runHelp.start(built.root, built.project.sources)
+      robotWrite = (text) => robotOutput.push(text + help.add(text))
       let ended = false
       const end = () => {
         if (ended) return
         ended = true
         robotOutput.flush()
+        const last = help.end()
+        if (last) write(last)
         host.closeSimGui()
         if (endRun === end) {
           endRun = undefined

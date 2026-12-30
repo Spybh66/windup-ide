@@ -97,6 +97,8 @@ jobs:
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter @frc-dev-wasm/ide test:compiler-help
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm --filter @frc-dev-wasm/ide test:run-help
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter @frc-dev-wasm/ide test:field-fuel
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter @frc-dev-wasm/ide test:robot-map

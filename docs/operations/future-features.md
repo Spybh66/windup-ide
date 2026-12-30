@@ -104,12 +104,6 @@ need is built.
 - Done: the Testing view shows them, with a run button beside each test. `parseTestResults` in `packages/learn` reads
   the results.
 
-### Crashes in plain words
-
-- Gap: compiler errors are explained (`apps/ide/src/frc/compilerHelp.ts`). A program that crashes prints a stack trace.
-- Done: the first line of the trace that is the team's own code is a link, with a sentence on what the common
-  exceptions mean.
-
 ### Live values in the code
 
 - Gap: a logged value is seen in AdvantageScope, away from the line that logs it.
@@ -127,10 +121,12 @@ need is built.
   plain numbers, with a warning for degrees where radians are expected. New mechanisms and hardware layers from a
   template in the team's style.
 
-### Slow loops
+### Slow loops in commands v3
 
-- Gap: a loop overrun prints a list of times in the terminal.
-- Done: the slowest method, as a link to its line.
+- Gap: a slow loop is pinned to a subsystem or command for commands v2. With commands v3 or AdvantageKit the program
+  prints only `robotPeriodic()` (`apps/ide/src/runhelp`).
+- Done: the slowest command or mechanism there too. It needs times from the scheduler, or a look at what the main
+  thread is doing while a loop runs long.
 
 ## Team use
 

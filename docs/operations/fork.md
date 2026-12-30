@@ -107,6 +107,15 @@ them gave no warning when the rules were written.
 A vendor's or WPILib's rename makes entries disappear and breaks nothing else, so look at the map after an update of
 WPILib, with the examples it ships.
 
+## Crashes and slow loops
+
+`apps/ide/src/runhelp` reads what a running program prints. It depends on WPILib's wording: `Unhandled exception`, the
+stack trace after it, and the list of times that `Tracer` prints for a slow loop. When an update of WPILib changes the
+wording the notes stop and nothing else breaks, so crash a program on purpose after an update.
+
+The list of times names a subsystem or a command only for commands v2. Commands v3 and AdvantageKit run everything in
+`robotPeriodic()`, so for them the note goes no deeper than that.
+
 ## Lessons
 
 `packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check
