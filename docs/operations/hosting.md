@@ -12,22 +12,22 @@ Cloudflare Worker, the proxy in `packages/proxy`, because those servers refuse r
 
 ## Set it up once
 
-You need a Cloudflare account (the free plan is enough), Node, pnpm, and admin rights on the repository. Run the
-commands in a checkout that has this file. The `gh` commands do the same as the settings page named beside them.
+You need a Cloudflare account (the free plan is enough), Node, and admin rights on the repository. Run the
+commands in a checkout that has this file, from its `packages/proxy` folder. They use `npx`, which comes with Node. The `gh` commands do the same as the settings page named beside them.
 
 1. **Sign in to Cloudflare.** A browser window opens and asks you to allow Wrangler.
 
    ```sh
    cd packages/proxy
-   pnpm dlx wrangler@4 login
+   npx wrangler@4 login
    ```
 
-   Check: `pnpm dlx wrangler@4 whoami` shows your account.
+   Check: `npx wrangler@4 whoami` shows your account.
 
 2. **Deploy the Worker**, from the same folder. A new account is asked to choose a workers.dev subdomain first.
 
    ```sh
-   pnpm run deploy
+   npx wrangler@4 deploy
    ```
 
    Check: it ends with an address like `https://frc-dev-wasm-proxy.<your subdomain>.workers.dev`. Copy it.
