@@ -130,13 +130,20 @@ The last lesson adds a hardware class for a
 fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
 simulated classes, so that lesson's checks are `source` and `compiles`.
 
-## Not set up yet
+## Hosting and the proxy
 
-- **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has
-  its own, the `nightly` job of CI fails on pushes to master and the deploy workflows cannot run.
-- **Proxy.** `wpilib.vendorProxy` still defaults to upstream's proxy. GitHub tokens pass through it, so a team
-  deployment needs its own Worker from `packages/proxy` as the default.
-- **CI proxy.** The `java` and `java-browser` suites download from Maven through the proxy, at the address in the
-  `CI_PROXY_URL` secret. Without the secret the test browsers go to upstream's proxy, which answers only upstream's
-  own pages, so both suites fail and the required `ci` job with them. This is so on unmodified master too. The other
-  suites and `checks` pass. See `docs/user/proxy.md` for the Worker, then add its address as the secret.
+[Hosting](hosting.md) has the owner's steps: the Cloudflare Worker, the `FRC_PROXY_URL` variable and GitHub Pages. Until
+they are done, the Deploy workflow fails before it builds, and the `java` and `java-browser` suites fail because
+upstream's proxy answers only upstream's own pages. The required `ci` job fails with them.
+
+Upstream files edited for this:
+
+- `.github/workflows/deploy.yml` deploys on a push to `master` instead of a release, and reads the base path and the
+  proxy. `ci.yml` takes the proxy from `FRC_PROXY_URL` when there is no `CI_PROXY_URL` secret. The nightly job of
+  `ci.yml`, `deploy-about.yml` and pushes in `deploy-proxy.yml` run only in upstream's repository.
+- `packages/proxy/wrangler.jsonc` has this site's address and no custom domain. Keep ours when a merge conflicts.
+- `apps/ide/vite.config.ts`, `apps/ide/src/appVersion.d.ts`, `apps/ide/src/frc/extension.ts`, `scripts/ci-proxy.mjs`,
+  `scripts/fetch-deps.mjs`, `packages/runtime/test/scenarios.ts` and the suites `copilot`, `gh` and `gitBrowser` take
+  the default proxy from `scripts/proxy-url.ts`.
+- `apps/ide/index.html`, `README.md`, `docs/user/proxy.md`, `git.md` and `privacy.md`, and `docs/operations/release.md`
+  and `building.md` have the addresses.

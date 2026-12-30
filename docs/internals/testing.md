@@ -41,7 +41,7 @@ it passes.
   second try is reported as a warning. A suite that keeps needing it has a flaky test to fix or delete.
 - The `teams` group reports without failing the run, because it depends on outside servers.
 - `test:junit-team` and the runtime scenarios (`packages/runtime/test/run.mjs`) run by hand.
-- CI reaches the proxy at an address kept in a secret (`scripts/ci-proxy.mjs`). Pull requests from forks get no
+- CI reaches the proxy at the address in the `CI_PROXY_URL` secret or the `FRC_PROXY_URL` variable (`scripts/ci-proxy.mjs`). Pull requests from forks get no
   secrets, so their clones and vendor downloads can fail.
 
 ## Backups of the team repositories

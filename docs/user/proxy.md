@@ -24,7 +24,9 @@ because the server sends no CORS headers:
 Requests must come from an address in `ALLOWED_ORIGINS` or from
 `http://localhost`. The Worker stores and logs nothing.
 
-The project's instance runs at `https://frc-proxy.project516.dev`.
+A build of the site has a default proxy, the address in `FRC_PROXY_URL` when it was built. Without that variable it is
+upstream's instance, `https://frc-proxy.project516.dev`, which answers only upstream's own sites. The setup of this
+fork's site and proxy is in [hosting](../operations/hosting.md).
 
 ## Deploy your own
 
@@ -33,18 +35,19 @@ is enough for a team.
 
 1. In `packages/proxy/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the address your IDE is served
    from, for example `https://example.github.io`. Separate several with commas.
-2. In `packages/proxy/wrangler.jsonc`, change `routes` to a hostname in a zone on your
-   account, or remove `routes` and set `"workers_dev": true` to use
-   `https://frc-dev-wasm-proxy.<your subdomain>.workers.dev`.
+2. The Worker is served at `https://frc-dev-wasm-proxy.<your subdomain>.workers.dev`. To use a hostname in a zone
+   on your account instead, add
+   `"routes": [{ "pattern": "proxy.example.com", "custom_domain": true }]` and set `"workers_dev": false`.
 3. From `packages/proxy`, run `pnpm dlx wrangler@4 login`, then
    `pnpm run deploy`.
 4. Check it:
    `curl -H 'Origin: <your IDE address>' https://<your proxy>/maven/maven.revrobotics.com/com/revrobotics/frc/REVLib-java/2026.0.5/REVLib-java-2026.0.5.pom`
    prints a pom file. Without the `Origin` header it answers 403.
-5. In the IDE, set `wpilib.vendorProxy` to `https://<your proxy>`. Vendor libraries, the
+5. In the IDE, set `wpilib.vendorProxy` to `https://<your proxy>`, or build the site with
+   `FRC_PROXY_URL=https://<your proxy>` to make it the default for everyone. Vendor libraries, the
    vendor library list, git (its `/git` route) and GitHub sign-in then all go through it.
-6. The `Origin` check keeps other websites out, not scripts. Add a rate
-   limiting rule for the proxy's hostname in the Cloudflare dashboard
+6. The `Origin` check keeps other websites out, not scripts. If the proxy has a
+   hostname in your own zone, add a rate limiting rule for it in the Cloudflare dashboard
    (Security, WAF, Rate limiting rules), so a script cannot use up the daily
    requests.
 

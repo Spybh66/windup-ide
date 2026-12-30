@@ -132,8 +132,8 @@ Each one removes a workaround the lessons carry today.
 
 ## Needs the owner
 
-- The proxy Worker for vendor downloads, and the `CI_PROXY_URL` secret. The `java` and `java-browser` CI jobs
-  fail without it. It needs a Cloudflare account.
+- The steps in [hosting](hosting.md): the proxy Worker, which needs a Cloudflare account, the `FRC_PROXY_URL`
+  variable and GitHub Pages. The `java` and `java-browser` CI jobs fail without the proxy.
 - Merging the stack of open pull requests.
 - The MK5n numbers in `TunerConstants` come from a third-party summary and must be checked against the built
   robot, with module positions, encoder offsets, gains and robot mass.
