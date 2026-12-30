@@ -74,6 +74,16 @@ async function bundle(year, src, out) {
       return REPLACED[relative] ? path.join(replacements, REPLACED[relative]) : null
     }
   }
+  // In a browser on Windows a file URI's fsPath has backslashes (\\workspace\\MyRobot), which the path and fs shims
+  // take as a relative name: the project creator then refuses its own folder. The URI's path is the same text
+  // with forward slashes on every system.
+  const posixPaths = {
+    name: 'frc-dev-wasm-posix-paths',
+    transform(code, id) {
+      if (id.includes('node_modules') || !/\.fsPath\b/.test(code)) return null
+      return { code: code.replace(/\.fsPath\b/g, '.path'), map: null }
+    }
+  }
   const alias = {
     // First: fs/promises must come before fs, which would take it as its subpath
     ...Object.fromEntries(Object.entries(SEASONS[year].shims).map(([name, file]) => [name, shim(file)])),
@@ -102,7 +112,7 @@ async function bundle(year, src, out) {
     input: path.join(HERE, 'replacements', 'entry.ts'),
     platform: 'browser',
     external: ['vscode'],
-    plugins: [replace],
+    plugins: [replace, posixPaths],
     resolve: { modules: ['node_modules', path.join(HERE, 'node_modules')], alias },
     transform: { inject },
     onLog(level, log) {
