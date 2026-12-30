@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, next, resetStep, restore, start } from '../src/index.ts'
+
+const lesson = () => ({
+  id: 'hello-robot',
+  title: 'Hello robot',
+  version: 1,
+  steps: [
+    { id: 'read', title: 'Meet the robot', text: 'steps/read.md' },
+    {
+      id: 'print',
+      title: 'Print a line',
+      text: 'steps/print.md',
+      hints: ['Look at robotInit.', 'Use System.out.println.'],
+      actions: [{ type: 'open', file: 'src/main/java/frc/robot/Robot.java', line: 12 }, { type: 'simulate' }],
+      checks: [
+        { type: 'compiles' },
+        { type: 'source', file: 'src/main/java/frc/robot/Robot.java', contains: 'System.out.println' },
+        { type: 'console', contains: 'Hello robot' }
+      ]
+    },
+    {
+      id: 'drive',
+      title: 'Drive forward',
+      text: 'steps/drive.md',
+      checks: [
+        { type: 'nt', topic: '/Robot/Pose', index: 0, op: '>', value: 2, withinSeconds: 5 },
+        { type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }
+      ]
+    }
+  ]
+})
+
+test('a well formed lesson has no problems', () => {
+  assert.deepEqual(lessonProblems(lesson()), [])
+})
+
+test('problems name the place and the rule', () => {
+  const bad = lesson()
+  bad.id = 'Hello Robot'
+  bad.version = 0
+  bad.steps[1].id = 'read'
+  bad.steps[1].checks.push({ type: 'source', file: '../secrets.txt', contains: 'x' }, { type: 'nt', topic: 'Pose', op: '~', value: 1 }, { type: 'telepathy' })
+  bad.steps[2].text = '/etc/passwd'
+  bad.steps[2].actions = [{ type: 'open', file: '/abs' }, { type: 'dance' }]
+  const problems = lessonProblems(bad)
+  for (const expected of [
+    'id: must be lower case words joined by hyphens',
+    'version: must be a whole number from 1',
+    'steps[1].id: read is used twice',
+    'steps[1].checks[3]: file must be a path inside the project',
+    'steps[1].checks[4]: topic must start with /',
+    'steps[1].checks[4]: op must be one of == != > >= < <=',
+    'steps[1].checks[5]: unknown check type telepathy',
+    'steps[2].text: must name a Markdown file in the lesson folder',
+    'steps[2].actions[0]: file must be a path inside the project',
+    'steps[2].actions[1]: unknown action type dance'
+  ]) {
+    assert.ok(problems.includes(expected), `missing: ${expected}\n${problems.join('\n')}`)
+  }
+  assert.deepEqual(lessonProblems(null), ['lesson: must be an object'])
+  assert.ok(lessonProblems({ ...lesson(), steps: [] }).includes('steps: needs at least one step'))
+  assert.ok(lessonProblems({ ...lesson(), steps: [{ id: 'a', title: 'A', text: 'a.md', checks: [{ type: 'source', file: 'A.java', contains: 'x', matches: 'y' }] }] })[0].includes('exactly one of contains and matches'))
+  assert.ok(lessonProblems({ ...lesson(), steps: [{ id: 'a', title: 'A', text: 'a.md', checks: [{ type: 'source', file: 'A.java', matches: '(' }] }] })[0].includes('not a valid pattern'))
+})
+
+test('comparisons', () => {
+  assert.equal(compare(3, '>', 2), true)
+  assert.equal(compare(2, '>=', 2), true)
+  assert.equal(compare(1, '<', 2), true)
+  assert.equal(compare(true, '==', true), true)
+  assert.equal(compare('a', '!=', 'b'), true)
+  // Ordering needs numbers on both sides
+  assert.equal(compare('3', '>', 2), false)
+  assert.equal(compare(undefined, '<', 2), false)
+})
+
+test('checks without evidence fail with what to do', () => {
+  assert.match(evaluate({ type: 'compiles' }, {}).message, /Build the project/)
+  assert.match(evaluate({ type: 'junit' }, {}).message, /Run the tests/)
+  assert.match(evaluate({ type: 'console', contains: 'x' }, {}).message, /Run the simulation/)
+  assert.match(evaluate({ type: 'nt', topic: '/a', op: '==', value: 1 }, {}).message, /has not published \/a/)
+  assert.match(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [] }).message, /PWM 0 is not in use/)
+  assert.match(evaluate({ type: 'source', file: 'A.java', contains: 'x' }, { files: {} }).message, /A.java does not exist/)
+})
+
+test('each check type passes on matching evidence', () => {
+  assert.equal(evaluate({ type: 'compiles' }, { build: { ok: true } }).passed, true)
+  assert.equal(evaluate({ type: 'compiles' }, { build: { ok: false } }).passed, false)
+  assert.equal(evaluate({ type: 'junit' }, { junit: { passed: ['a'], failed: [] } }).passed, true)
+  assert.equal(evaluate({ type: 'junit' }, { junit: { passed: ['a'], failed: ['b'] } }).passed, false)
+  assert.equal(evaluate({ type: 'junit' }, { junit: { passed: [], failed: [] } }).passed, false)
+  assert.equal(evaluate({ type: 'junit', test: 'b' }, { junit: { passed: ['a'], failed: ['b'] } }).passed, false)
+  assert.equal(evaluate({ type: 'junit', test: 'a' }, { junit: { passed: ['a'], failed: ['b'] } }).passed, true)
+  const files = { 'A.java': 'void drive(double speed) { motor.set(speed); }' }
+  assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'motor.set' }, { files }).passed, true)
+  assert.equal(evaluate({ type: 'source', file: 'A.java', matches: 'void\\s+drive\\(' }, { files }).passed, true)
+  assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'Thread.sleep', absent: true }, { files }).passed, true)
+  assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'motor.set', absent: true }, { files }).passed, false)
+  assert.equal(evaluate({ type: 'console', contains: 'Hello' }, { console: 'Hello robot\n' }).passed, true)
+  assert.equal(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [{ type: 'PWM', device: '0', data: { '<speed': 0.5 } }] }).passed, true)
+})
+
+test('a NetworkTables check looks at samples over time', () => {
+  const nt = { '/Robot/Pose': [{ t: 1, value: [0.5, 0, 0] }, { t: 4, value: [2.5, 0, 0] }, { t: 9, value: [6, 0, 0] }], '/Speed': [{ t: 0.1, value: 1.5 }] }
+  const reach = (value, withinSeconds) => evaluate({ type: 'nt', topic: '/Robot/Pose', index: 0, op: '>', value, withinSeconds }, { nt })
+  assert.equal(reach(2, 5).passed, true)
+  assert.equal(reach(5, 5).passed, false)
+  assert.match(reach(5, 5).message, /within 5 s of enabling/)
+  assert.equal(reach(5).passed, true)
+  assert.equal(evaluate({ type: 'nt', topic: '/Speed', op: '==', value: 1.5 }, { nt }).passed, true)
+  // An index on a value that is not a list never matches
+  assert.equal(evaluate({ type: 'nt', topic: '/Speed', index: 0, op: '==', value: 1.5 }, { nt }).passed, false)
+})
+
+test('a learner walks through a lesson', () => {
+  const l = lesson()
+  let p = start(l)
+  assert.equal(currentStep(l, p).id, 'read')
+  // A reading step is done as shown
+  assert.equal(isStepDone(l, p), true)
+  p = next(l, p)
+  assert.equal(currentStep(l, p).id, 'print')
+  // A step with checks holds the learner until they pass
+  assert.equal(next(l, p), p)
+
+  let shown = hint(l, p)
+  assert.deepEqual(shown.hints, ['Look at robotInit.'])
+  shown = hint(l, shown.progress)
+  shown = hint(l, shown.progress)
+  assert.deepEqual(shown.hints, ['Look at robotInit.', 'Use System.out.println.'])
+  p = shown.progress
+
+  const partial = check(l, p, { build: { ok: true }, files: { 'src/main/java/frc/robot/Robot.java': 'System.out.println("Hello robot");' } })
+  assert.equal(partial.passed, false)
+  assert.deepEqual(partial.results.map((r) => r.passed), [true, true, false])
+  assert.equal(next(l, partial.progress).step, 1)
+
+  const full = check(l, p, { build: { ok: true }, files: { 'src/main/java/frc/robot/Robot.java': 'System.out.println("Hello robot");' }, console: 'Hello robot' })
+  assert.equal(full.passed, true)
+  p = next(l, full.progress)
+  assert.equal(currentStep(l, p).id, 'drive')
+  assert.equal(isComplete(l, p), false)
+  p = check(l, p, { nt: { '/Robot/Pose': [{ t: 3, value: [2.4, 0, 0] }] }, hal: [{ type: 'PWM', device: '0', data: { '<speed': 1 } }] }).progress
+  assert.equal(isComplete(l, p), true)
+  // The last step has nowhere to go
+  assert.equal(next(l, p), p)
+  assert.equal(back(p).step, 1)
+  assert.equal(back(start(l)).step, 0)
+
+  const reset = resetStep(l, back(p))
+  assert.deepEqual(reset.done, ['drive'])
+  assert.deepEqual(reset.hints, {})
+})
+
+test('stored progress survives a reload and a changed lesson', () => {
+  const l = lesson()
+  const saved = JSON.parse(JSON.stringify({ lesson: 'hello-robot', version: 1, step: 2, done: ['print'], hints: { print: 2 } }))
+  assert.deepEqual(restore(l, saved), saved)
+  // A new version drops steps that are gone and lands on the first open step
+  const changed = { ...l, version: 2, steps: [l.steps[0], l.steps[2]] }
+  assert.deepEqual(restore(changed, saved), { lesson: 'hello-robot', version: 2, step: 1, done: [], hints: {} })
+  const moved = { ...l, version: 2 }
+  assert.deepEqual(restore(moved, { ...saved, done: ['print', 'drive', 'gone', 7] }), { lesson: 'hello-robot', version: 2, step: 2, done: ['print', 'drive'], hints: { print: 2 } })
+  for (const junk of [null, 'x', {}, { lesson: 'other', done: [] }, { lesson: 'hello-robot' }]) assert.deepEqual(restore(l, junk), start(l))
+  assert.equal(restore(l, { ...saved, step: 99 }).step, 2)
+})

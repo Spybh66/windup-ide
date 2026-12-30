@@ -1,0 +1,73 @@
+import { compare, type Check } from './lesson.ts'
+
+// What the IDE collected for a check run. Each part is optional: a check whose evidence is missing fails with a
+// message that says what to do, it does not throw.
+export interface Evidence {
+  /** Result of the last build of the project. */
+  build?: { ok: boolean }
+  /** Names of the hidden tests that passed and failed. */
+  junit?: { passed: string[]; failed: string[] }
+  /** Project files by path, as text. */
+  files?: Record<string, string>
+  /** Everything the robot program printed. */
+  console?: string
+  /** NetworkTables samples by topic. `t` is seconds since the robot was enabled. */
+  nt?: Record<string, Array<{ t: number; value: unknown }>>
+  /** HAL device state, as the sim host's snapshot gives it. */
+  hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
+}
+
+export interface CheckResult {
+  passed: boolean
+  /** One plain sentence for the learner. */
+  message: string
+}
+
+const pass = (message: string): CheckResult => ({ passed: true, message })
+const fail = (message: string): CheckResult => ({ passed: false, message })
+
+export function evaluate(check: Check, evidence: Evidence): CheckResult {
+  switch (check.type) {
+    case 'compiles':
+      if (!evidence.build) return fail('Build the project to check this step.')
+      return evidence.build.ok ? pass('The project builds.') : fail('The project does not build yet. Read the first error in the terminal.')
+    case 'junit': {
+      if (!evidence.junit) return fail('Run the tests to check this step.')
+      const { passed, failed } = evidence.junit
+      if (check.test) {
+        if (passed.includes(check.test)) return pass(`Test ${check.test} passes.`)
+        return fail(failed.includes(check.test) ? `Test ${check.test} fails.` : `Test ${check.test} did not run.`)
+      }
+      if (failed.length) return fail(`${failed.length} test${failed.length === 1 ? '' : 's'} fail: ${failed.join(', ')}.`)
+      return passed.length ? pass('All tests pass.') : fail('No tests ran.')
+    }
+    case 'source': {
+      const text = evidence.files?.[check.file]
+      if (text === undefined) return fail(`${check.file} does not exist.`)
+      const found = check.contains !== undefined ? text.includes(check.contains) : new RegExp(check.matches!).test(text)
+      const wanted = !check.absent
+      const what = check.contains ?? 'the expected code'
+      if (found === wanted) return pass(wanted ? `${check.file} has ${what}.` : `${check.file} no longer has ${what}.`)
+      return fail(wanted ? `${check.file} does not have ${what} yet.` : `${check.file} still has ${what}.`)
+    }
+    case 'console':
+      if (evidence.console === undefined) return fail('Run the simulation to check this step.')
+      return evidence.console.includes(check.contains) ? pass(`The program printed "${check.contains}".`) : fail(`The program has not printed "${check.contains}".`)
+    case 'nt': {
+      const samples = evidence.nt?.[check.topic]
+      if (!samples?.length) return fail(`The robot has not published ${check.topic}. Run the simulation and enable the robot.`)
+      const inTime = check.withinSeconds === undefined ? samples : samples.filter((s) => s.t <= check.withinSeconds!)
+      const pick = (value: unknown) => (check.index === undefined ? value : Array.isArray(value) ? value[check.index] : undefined)
+      const goal = `${check.topic}${check.index === undefined ? '' : `[${check.index}]`} ${check.op} ${String(check.value)}`
+      if (inTime.some((s) => compare(pick(s.value), check.op, check.value))) return pass(`Reached ${goal}.`)
+      return fail(check.withinSeconds === undefined ? `Not reached yet: ${goal}.` : `Not reached within ${check.withinSeconds} s of enabling: ${goal}.`)
+    }
+    case 'hal': {
+      const device = evidence.hal?.find((d) => d.type === check.device && d.device === check.id)
+      const name = `${check.device} ${check.id}`
+      if (!device) return fail(`${name} is not in use. Run the simulation, and check that the code creates it.`)
+      const goal = `${name} ${check.key} ${check.op} ${String(check.value)}`
+      return compare(device.data[check.key], check.op, check.value) ? pass(`Reached ${goal}.`) : fail(`Not reached yet: ${goal}.`)
+    }
+  }
+}

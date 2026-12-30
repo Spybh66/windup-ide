@@ -57,6 +57,13 @@ the arrow keys to the two sticks of joystick 0, and takes the real Driver Statio
 e-stops, and `[` `]` `\\` held together enable. It sends the same `DriverStation` and `Joystick` bridge messages as
 the Simulation GUI. Both can be open at once, and the one that sent last wins.
 
+## Lessons
+
+`packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check
+evaluators (`compiles`, `junit`, `source`, `console`, `nt`, `hal`) and the state machine that walks a learner through
+the steps and survives a reload. It has no browser or editor imports and is tested with `node --test`. The sidebar
+that shows a lesson, the code that gathers evidence for the checks, and the lesson content are not written yet.
+
 ## Not set up yet
 
 - **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has

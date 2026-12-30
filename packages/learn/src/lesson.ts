@@ -1,0 +1,149 @@
+// The lesson format. A lesson is plain data (written as YAML, loaded as an object) so it can be checked at build
+// time and run by the engine without any browser or editor code.
+
+export type Check =
+  | { type: 'compiles' }
+  | { type: 'junit'; test?: string }
+  | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
+  | { type: 'console'; contains: string }
+  | { type: 'nt'; topic: string; op: Comparison; value: number | boolean | string; index?: number; withinSeconds?: number }
+  | { type: 'hal'; device: string; id: string; key: string; op: Comparison; value: number | boolean | string }
+
+export type Comparison = '==' | '!=' | '>' | '>=' | '<' | '<='
+const COMPARISONS: Comparison[] = ['==', '!=', '>', '>=', '<', '<=']
+
+export type StepAction =
+  | { type: 'open'; file: string; line?: number }
+  | { type: 'insert'; file: string; after: string; text: string }
+  | { type: 'simulate' }
+  | { type: 'layout'; name: string }
+
+export interface Step {
+  id: string
+  title: string
+  /** Markdown file of the step text, relative to the lesson folder. */
+  text: string
+  hints?: string[]
+  actions?: StepAction[]
+  checks?: Check[]
+}
+
+export interface Lesson {
+  id: string
+  title: string
+  version: number
+  prerequisites?: string[]
+  layout?: string
+  steps: Step[]
+}
+
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
+// Lesson files name project files. A path that leaves the project is refused.
+const isProjectPath = (value: unknown): value is string => isText(value) && !value.startsWith('/') && !value.split(/[\\/]/).includes('..')
+
+function checkProblems(check: unknown, where: string): string[] {
+  if (!isObject(check)) return [`${where}: must be an object`]
+  const problems: string[] = []
+  const need = (ok: boolean, message: string) => void (ok || problems.push(`${where}: ${message}`))
+  const scalar = (value: unknown) => ['number', 'boolean', 'string'].includes(typeof value)
+  switch (check.type) {
+    case 'compiles':
+      break
+    case 'junit':
+      need(check.test === undefined || isText(check.test), 'test must be text')
+      break
+    case 'source':
+      need(isProjectPath(check.file), 'file must be a path inside the project')
+      need(isText(check.contains) !== isText(check.matches), 'needs exactly one of contains and matches')
+      if (isText(check.matches)) {
+        try {
+          new RegExp(check.matches)
+        } catch {
+          problems.push(`${where}: matches is not a valid pattern`)
+        }
+      }
+      break
+    case 'console':
+      need(isText(check.contains), 'contains must be text')
+      break
+    case 'nt':
+      need(isText(check.topic) && check.topic.startsWith('/'), 'topic must start with /')
+      need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
+      need(scalar(check.value), 'value must be a number, a boolean or text')
+      need(check.index === undefined || (Number.isInteger(check.index) && (check.index as number) >= 0), 'index must be a whole number')
+      need(check.withinSeconds === undefined || (typeof check.withinSeconds === 'number' && check.withinSeconds > 0), 'withinSeconds must be above 0')
+      break
+    case 'hal':
+      need(isText(check.device), 'device must be text, for example PWM')
+      need(typeof check.id === 'string', 'id must be text, for example "0"')
+      need(isText(check.key), 'key must be text, for example <speed')
+      need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
+      need(scalar(check.value), 'value must be a number, a boolean or text')
+      break
+    default:
+      problems.push(`${where}: unknown check type ${String(check.type)}`)
+  }
+  return problems
+}
+
+function actionProblems(action: unknown, where: string): string[] {
+  if (!isObject(action)) return [`${where}: must be an object`]
+  switch (action.type) {
+    case 'open':
+      return isProjectPath(action.file) ? [] : [`${where}: file must be a path inside the project`]
+    case 'insert':
+      return [
+        ...(isProjectPath(action.file) ? [] : [`${where}: file must be a path inside the project`]),
+        ...(isText(action.after) ? [] : [`${where}: after must be text`]),
+        ...(typeof action.text === 'string' ? [] : [`${where}: text must be text`])
+      ]
+    case 'simulate':
+      return []
+    case 'layout':
+      return isText(action.name) ? [] : [`${where}: name must be text`]
+    default:
+      return [`${where}: unknown action type ${String(action.type)}`]
+  }
+}
+
+/** Every problem of a lesson object, as sentences that name the place. An empty list means it is valid. */
+export function lessonProblems(lesson: unknown): string[] {
+  if (!isObject(lesson)) return ['lesson: must be an object']
+  const problems: string[] = []
+  if (!isText(lesson.id) || !ID.test(lesson.id)) problems.push('id: must be lower case words joined by hyphens')
+  if (!isText(lesson.title)) problems.push('title: must be text')
+  if (!Number.isInteger(lesson.version) || (lesson.version as number) < 1) problems.push('version: must be a whole number from 1')
+  if (lesson.prerequisites !== undefined && !(Array.isArray(lesson.prerequisites) && lesson.prerequisites.every(isText))) problems.push('prerequisites: must be a list of lesson ids')
+  if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) return [...problems, 'steps: needs at least one step']
+
+  const seen = new Set<string>()
+  lesson.steps.forEach((step: unknown, index: number) => {
+    const where = `steps[${index}]`
+    if (!isObject(step)) return void problems.push(`${where}: must be an object`)
+    if (!isText(step.id) || !ID.test(step.id)) problems.push(`${where}.id: must be lower case words joined by hyphens`)
+    else if (seen.has(step.id)) problems.push(`${where}.id: ${step.id} is used twice`)
+    else seen.add(step.id)
+    if (!isText(step.title)) problems.push(`${where}.title: must be text`)
+    if (!isProjectPath(step.text) || !step.text.endsWith('.md')) problems.push(`${where}.text: must name a Markdown file in the lesson folder`)
+    if (step.hints !== undefined && !(Array.isArray(step.hints) && step.hints.every(isText))) problems.push(`${where}.hints: must be a list of text`)
+    for (const [list, check] of [
+      ['actions', actionProblems],
+      ['checks', checkProblems]
+    ] as const) {
+      const items = step[list]
+      if (items === undefined) continue
+      if (!Array.isArray(items)) problems.push(`${where}.${list}: must be a list`)
+      else items.forEach((item, i) => problems.push(...check(item, `${where}.${list}[${i}]`)))
+    }
+  })
+  return problems
+}
+
+export function compare(actual: unknown, op: Comparison, expected: number | boolean | string): boolean {
+  if (op === '==') return actual === expected
+  if (op === '!=') return actual !== expected
+  if (typeof actual !== 'number' || typeof expected !== 'number') return false
+  return op === '>' ? actual > expected : op === '>=' ? actual >= expected : op === '<' ? actual < expected : actual <= expected
+}

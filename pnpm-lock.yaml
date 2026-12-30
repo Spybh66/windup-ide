@@ -409,6 +409,8 @@ importers:
 
   packages/java-web: {}
 
+  packages/learn: {}
+
   packages/proxy: {}
 
   packages/runtime:

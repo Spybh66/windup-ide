@@ -97,6 +97,8 @@ jobs:
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:scripts
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm --filter @frc-dev-wasm/learn test
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/fileops.mjs
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/ghcli.mjs
