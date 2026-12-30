@@ -6,6 +6,7 @@
   "prerequisites": [
     "spin-a-motor"
   ],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     {
       "id": "what",

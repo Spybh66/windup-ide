@@ -124,6 +124,45 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     if (exists) void api.window.showInformationMessage('The project already has this file, so it was left as it is.')
   }
 
+  // For a learner who skipped the earlier lessons. Their own files are kept, as text, in lesson-backup.
+  async function useCheckpoint(): Promise<void> {
+    const folder = api.workspace.workspaceFolders?.[0]
+    const files = open?.entry.lesson.checkpoint ?? []
+    if (!open || !folder || !files.length) return
+    const { entry } = open
+    const nameOf = (file: string) => file.slice(file.lastIndexOf('/') + 1)
+    const choice = await api.window.showWarningMessage(
+      `Replace ${files.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
+      { modal: true, detail: 'Use this if you have not done the earlier lessons. Your own files are kept in the lesson-backup folder of the project.' },
+      'Replace'
+    )
+    if (choice !== 'Replace') return
+    await api.workspace.saveAll(false)
+    const read = (uri: vscode.Uri) =>
+      api.workspace.fs.readFile(uri).then(
+        (bytes) => new TextDecoder().decode(bytes),
+        () => undefined
+      )
+    // The project's own package and source folder win over the ones the lesson was written with
+    const first = (await projectFile(api, files[0])) ?? api.Uri.joinPath(folder.uri, files[0])
+    const home = api.Uri.joinPath(first, '..')
+    const PACKAGE = /^package\s+[\w.]+\s*;/m
+    const ownPackage = PACKAGE.exec((await read(first)) ?? '')?.[0]
+    const backup = api.Uri.joinPath(folder.uri, 'lesson-backup')
+    for (const file of files) {
+      const text = entry.checkpoint(file)
+      if (text === undefined) continue
+      const uri = api.Uri.joinPath(home, nameOf(file))
+      const old = await read(uri)
+      if (old !== undefined) {
+        await api.workspace.fs.createDirectory(backup)
+        await api.workspace.fs.writeFile(api.Uri.joinPath(backup, `${nameOf(file)}.txt`), new TextEncoder().encode(old))
+      }
+      await api.workspace.fs.writeFile(uri, new TextEncoder().encode(ownPackage ? text.replace(PACKAGE, ownPackage) : text))
+    }
+    await api.window.showTextDocument(first, { preview: false })
+  }
+
   const actionLabel = (action: StepAction): string =>
     ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
 
@@ -218,6 +257,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     }
 
     row(...(step.actions ?? []).filter(actionLabel).map((action) => button(actionLabel(action), () => act(action))))
+    if (progress.step === 0 && lesson.checkpoint?.length && api.workspace.workspaceFolders?.length) row(button("Start with this lesson's code", useCheckpoint))
 
     for (const shown of hints) {
       const element = document.createElement('div')

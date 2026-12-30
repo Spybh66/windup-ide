@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["drive-two-meters"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/FieldSim.java"],
   "steps": [
     { "id": "what", "title": "All or nothing", "text": "steps/what.md" },
     {

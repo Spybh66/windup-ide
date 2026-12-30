@@ -220,3 +220,10 @@ test('an add action must name a file in the starter folder', () => {
   assert.match(lessonProblems(withAction({ type: 'add', file: 'src/main/java/Sim.java', from: 'starter/../lesson.json' }))[0], /starter folder/)
   assert.match(lessonProblems(withAction({ type: 'add', file: '../Sim.java', from: 'starter/Sim.java' }))[0], /inside the project/)
 })
+
+test('a checkpoint must be a list of paths inside the project', () => {
+  const withCheckpoint = (checkpoint) => ({ id: 'a', title: 'A', version: 1, checkpoint, steps: [{ id: 's', title: 'S', text: 'steps/s.md' }] })
+  assert.deepEqual(lessonProblems(withCheckpoint(['src/main/java/Robot.java'])), [])
+  assert.match(lessonProblems(withCheckpoint([]))[0], /checkpoint/)
+  assert.match(lessonProblems(withCheckpoint(['../Robot.java']))[0], /checkpoint/)
+})

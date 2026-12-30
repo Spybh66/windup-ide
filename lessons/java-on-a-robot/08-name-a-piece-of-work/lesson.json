@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["run-by-itself"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     { "id": "what", "title": "The same code in two places", "text": "steps/what.md" },
     {

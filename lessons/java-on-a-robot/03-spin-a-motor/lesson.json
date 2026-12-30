@@ -6,6 +6,7 @@
   "prerequisites": [
     "count-the-loops"
   ],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     {
       "id": "what",

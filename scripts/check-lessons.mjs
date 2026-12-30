@@ -35,6 +35,8 @@ export function checkLessons(root) {
     for (const folder of folders) if (!listed.includes(folder)) problems.push(`${trackFile}: lessons does not list the folder ${folder}`)
 
     const earlier = new Set()
+    // The lesson before, whose finished code the next lesson's checkpoint must be
+    let previous
     for (const folder of listed) {
       const lessonFile = path.join(root, trackName, folder, 'lesson.json')
       const lesson = readJson(lessonFile)
@@ -52,6 +54,20 @@ export function checkLessons(root) {
         if (!earlier.has(needed)) problems.push(`${lessonFile}: prerequisite ${needed} is not an earlier lesson of this track`)
       }
       earlier.add(value.id)
+      const checkpoint = {}
+      for (const file of value.checkpoint ?? []) {
+        const stored = path.join(root, trackName, folder, 'checkpoint', file)
+        if (fs.existsSync(stored)) checkpoint[file] = fs.readFileSync(stored, 'utf8')
+        else problems.push(`${lessonFile}: checkpoint names ${file}, which the checkpoint folder does not have`)
+      }
+      if (value.checkpoint && previous) {
+        for (const step of previous.steps) {
+          for (const check of step.checks ?? []) {
+            if (check.type === 'source' && check.file in checkpoint && !evaluate(check, { files: checkpoint }).passed) problems.push(`${lessonFile}: the checkpoint fails a source check of ${previous.id}, step ${step.id}`)
+          }
+        }
+      }
+      previous = value
       for (const step of value.steps) {
         const textFile = path.join(root, trackName, folder, step.text)
         if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)

@@ -47,6 +47,11 @@ export interface Lesson {
   /** The WPILib template the lesson's project starts from, for example Timed Robot. */
   template?: string
   layout?: string
+  /**
+   * Project files as they stand when the lesson starts, kept under the lesson's checkpoint folder.
+   * A learner who skipped the earlier lessons can start from them.
+   */
+  checkpoint?: string[]
   steps: Step[]
 }
 
@@ -138,6 +143,7 @@ export function lessonProblems(lesson: unknown): string[] {
   if (!isText(lesson.id) || !ID.test(lesson.id)) problems.push('id: must be lower case words joined by hyphens')
   if (!isText(lesson.title)) problems.push('title: must be text')
   if (!Number.isInteger(lesson.version) || (lesson.version as number) < 1) problems.push('version: must be a whole number from 1')
+  if (lesson.checkpoint !== undefined && !(Array.isArray(lesson.checkpoint) && lesson.checkpoint.length > 0 && lesson.checkpoint.every(isProjectPath))) problems.push('checkpoint: must be a list of paths inside the project')
   if (lesson.prerequisites !== undefined && !(Array.isArray(lesson.prerequisites) && lesson.prerequisites.every(isText))) problems.push('prerequisites: must be a list of lesson ids')
   if (lesson.template !== undefined && !isText(lesson.template)) problems.push('template: must be text')
   if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) return [...problems, 'steps: needs at least one step']

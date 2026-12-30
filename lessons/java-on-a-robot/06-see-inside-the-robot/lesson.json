@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["decide-with-a-button"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     { "id": "what", "title": "Why robots report what they do", "text": "steps/what.md" },
     {

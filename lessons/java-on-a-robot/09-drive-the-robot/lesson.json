@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["name-a-piece-of-work"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     { "id": "what", "title": "Two wheels, one stick each way", "text": "steps/what.md" },
     {

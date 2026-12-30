@@ -14,6 +14,8 @@ lessons/
       lesson.json               the steps, their checks, hints and buttons
       steps/<step>.md           the text of each step
       solution/<project path>   the code a learner ends the lesson with
+      starter/<file>            files an `add` button copies into the project
+      checkpoint/<project path> whole files as they stand when the lesson starts
 ```
 
 A new lesson appears in the IDE once its folder is listed in `track.json`.
@@ -109,6 +111,18 @@ To find other device names and keys, start a simulation with the development bri
 `solution/` holds each file the lesson's `source` checks name, as it reads when the lesson is finished. The lesson
 checker runs every `source` check against it, so a pattern that cannot match the intended code fails in CI. The file
 need not be a whole program: the lines the lesson is about are enough.
+
+## The checkpoint folder
+
+The lessons of a track build on one project, so a learner who opens lesson 7 without lessons 1 to 6 has nothing to
+work on. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
+button on its first step. The button asks first, then replaces those files with the ones in `checkpoint/` and keeps
+the learner's own in the project's `lesson-backup` folder.
+
+Unlike a solution, a checkpoint file is a whole file that must build. Its `package` line is swapped for the
+project's own. The lesson checker runs the `source` checks of the lesson before against it, so a checkpoint cannot
+drift from where that lesson ends. When a lesson changes what its learner ends with, update the checkpoint of the
+lesson after it, and of every later lesson that still has that code.
 
 ## Before you open a pull request
 

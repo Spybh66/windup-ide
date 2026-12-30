@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["drive-the-robot"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     { "id": "what", "title": "Where is the robot?", "text": "steps/what.md" },
     {

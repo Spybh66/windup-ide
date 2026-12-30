@@ -4,6 +4,7 @@
   "version": 1,
   "template": "Timed Robot",
   "prerequisites": ["drive-with-a-stick"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     { "id": "what", "title": "Code that chooses", "text": "steps/what.md" },
     {

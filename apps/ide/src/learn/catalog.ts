@@ -4,6 +4,7 @@ import { lessonProblems, type Lesson } from '@frc-dev-wasm/learn'
 const lessonFiles = import.meta.glob<Lesson>('../../../../lessons/*/*/lesson.json', { eager: true, import: 'default' })
 const trackFiles = import.meta.glob<{ id: string; title: string; lessons: string[] }>('../../../../lessons/*/track.json', { eager: true, import: 'default' })
 const stepFiles = import.meta.glob<string>('../../../../lessons/*/*/steps/*.md', { eager: true, query: '?raw', import: 'default' })
+const checkpointFiles = import.meta.glob<string>('../../../../lessons/*/*/checkpoint/**', { eager: true, query: '?raw', import: 'default' })
 const starterFiles = import.meta.glob<string>('../../../../lessons/*/*/starter/**', { eager: true, query: '?raw', import: 'default' })
 
 export interface CatalogLesson {
@@ -13,6 +14,8 @@ export interface CatalogLesson {
   text(stepId: string): string
   /** The contents of a file in the lesson's starter folder, named as `starter/...`. */
   starter(from: string): string | undefined
+  /** The contents of a project file as it stands when the lesson starts. */
+  checkpoint(file: string): string | undefined
 }
 
 /** Every valid lesson, in track order. */
@@ -28,7 +31,8 @@ export function catalog(): CatalogLesson[] {
         lesson,
         track: track.title,
         text: (stepId) => stepFiles[dir + (lesson.steps.find((step) => step.id === stepId)?.text ?? '')] ?? '',
-        starter: (from) => starterFiles[dir + from]
+        starter: (from) => starterFiles[dir + from],
+        checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`]
       })
     }
   }
