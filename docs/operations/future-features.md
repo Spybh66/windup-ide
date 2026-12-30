@@ -113,7 +113,6 @@ Each one removes a workaround the lessons carry today.
 
 ## Team use
 
-- Rename the product. The page still says "FRC Dev WASM".
 - A landing page with the team's tracks, colours and this season's robot model.
 - Deploy to a real robot from the browser. Whether this is possible is not known.
 

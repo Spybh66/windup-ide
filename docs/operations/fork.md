@@ -34,6 +34,22 @@ git push --force origin upstream-sync
 
 After a merge, check that every file in `tools/advantagescope/patches` still applies (`pnpm build:advantagescope`).
 
+## Name
+
+The product is called Windup IDE. The name is written in these upstream files, so a merge can conflict there:
+
+- `apps/ide/index.html`, `apps/ide/src/setup.ts` (window title, product name) and `apps/ide/src/frc/extension.ts`
+  (Get Started, Clear Site Data)
+- `apps/ide/src/frc/terminal/builtins.ts`, `ghcli.ts` and `pty.ts` (the shell's greeting and help)
+- `apps/ide/src/copilot/extension.ts` and `tools.ts` (what Copilot is told)
+- the tests that look for it: `smoke`, `terminal`, `gh`, `junit`, `junitTeam` and `wpilib2027` in `apps/ide/tests`
+- `README.md`
+
+Everything else keeps upstream's name on purpose. Storage keys, the browser's file store, command ids, the
+`frc-dev-wasm` publisher, the `frcDevWasm` globals and the package names are identifiers: a changed storage key
+loses users' projects. The About dialog and the README name FRC Dev WASM and Project516 as what this is based on,
+and must keep doing so. `apps/about` is upstream's own site, which this fork does not deploy.
+
 ## Working without the full build
 
 `pnpm build:all` needs bash, tar, python3, a C linker, emsdk and Rust, and does not run on Windows outside WSL.
@@ -124,5 +140,3 @@ simulated classes, so that lesson's checks are `source` and `compiles`.
   `CI_PROXY_URL` secret. Without the secret the test browsers go to upstream's proxy, which answers only upstream's
   own pages, so both suites fail and the required `ci` job with them. This is so on unmodified master too. The other
   suites and `checks` pass. See `docs/user/proxy.md` for the Worker, then add its address as the secret.
-- **Name.** The interface still says "FRC Dev WASM". Storage keys use the same name and must not change, or users
-  lose their projects.

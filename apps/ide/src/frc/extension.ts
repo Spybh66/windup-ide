@@ -114,7 +114,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         {
           id: 'wpilib.gettingStarted',
           title: 'Get Started with FRC',
-          description: `Create a robot project, build it, and run it in simulation.\nFRC Dev WASM ${__APP_VERSION__}`,
+          description: `Create a robot project, build it, and run it in simulation.\nWindup IDE ${__APP_VERSION__}`,
           steps: [
             {
               id: 'create',
@@ -170,11 +170,11 @@ async function clearAllCaches(api: typeof vscode, host: FrcHost, services: FrcSe
 
 async function clearSiteData(api: typeof vscode, services: FrcServices): Promise<void> {
   const choice = await api.window.showWarningMessage(
-    'Delete all FRC Dev WASM data in this browser?',
+    'Delete all Windup IDE data in this browser?',
     {
       modal: true,
       detail:
-        'Deletes every robot project in the workspace, Git data, saved credentials, settings and caches, then reloads. This cannot be undone. Use WPILib: Export Project as Zip or push to Git first to keep a project. Folders opened from disk are not changed. Close other FRC Dev WASM tabs first.'
+        'Deletes every robot project in the workspace, Git data, saved credentials, settings and caches, then reloads. This cannot be undone. Use WPILib: Export Project as Zip or push to Git first to keep a project. Folders opened from disk are not changed. Close other Windup IDE tabs first.'
     },
     'Delete Everything'
   )

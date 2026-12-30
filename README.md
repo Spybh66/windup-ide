@@ -1,4 +1,7 @@
-# frc-dev-wasm
+# Windup IDE
+
+FRC Team 3467 Windham Windup's fork of [FRC Dev WASM](https://github.com/Project516/frc-dev-wasm) by Project516,
+which does most of the work described here. [This fork](docs/operations/fork.md) says what the team adds.
 
 An FRC robot code development environment that runs in the browser. Edit a
 WPILib Java project in a VS Code workbench, compile it with javac, and run it
