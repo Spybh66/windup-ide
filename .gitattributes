@@ -1,0 +1,2 @@
+# Patches are applied with git apply, which rejects CRLF line endings.
+*.patch text eol=lf

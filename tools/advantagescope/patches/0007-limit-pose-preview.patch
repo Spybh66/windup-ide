@@ -1,0 +1,59 @@
+Write out only the first 20 poses in a source list preview, and skip previews while the list is not displayed. Formatting every pose on every frame made a 1000 element array cost about 96 ms per frame.
+
+--- a/src/hub/SourceList.ts
++++ b/src/hub/SourceList.ts
+@@ -32,6 +32,9 @@ import { Units } from "../shared/units";
+ import { createUUID, formatNumber, jsonCopy } from "../shared/util";
+ 
+ export default class SourceList {
++  /** The most poses to write out in a preview. Formatting each one costs about 0.1 ms per frame. */
++  private static readonly POSE_PREVIEW_LIMIT = 20;
++
+   private DRAG_THRESHOLD_PX = 5;
+ 
+   static typePromptCallbacks: { [key: string]: (state: SourceListItemState) => void } = {};
+@@ -278,8 +281,10 @@ export default class SourceList {
+         this.updateAllItems();
+       }
+ 
+-      // Update value previews
+-      this.updateAllPreviews();
++      // Update value previews, unless the list is not displayed (inactive tab)
++      if (this.ROOT.getClientRects().length > 0) {
++        this.updateAllPreviews();
++      }
+ 
+       window.requestAnimationFrame(periodic);
+     };
+@@ -1107,6 +1112,7 @@ export default class SourceList {
+                 );
+ 
+               let poseStrings: string[] = [];
++              let poseCount: number | null = null;
+               if (typeConfig?.previewType === "ModuleVelocities") {
+                 let moduleVelocities = grabModuleVelocities(window.log, state.logKey, time, undefined, this.UUID);
+                 moduleVelocities.forEach((state) => {
+@@ -1135,7 +1141,8 @@ export default class SourceList {
+                   this.UUID,
+                   numberRotationUnits
+                 );
+-                poseStrings = poses.map((annotatedPose) => {
++                poseCount = poses.length;
++                poseStrings = poses.slice(0, SourceList.POSE_PREVIEW_LIMIT).map((annotatedPose) => {
+                   switch (typeConfig?.previewType) {
+                     case "Rotation2d": {
+                       return t("sourceList.previews.rotation2d", {
+@@ -1197,9 +1204,10 @@ export default class SourceList {
+               } else if (poseStrings.length === 0) {
+                 text = t("sourceList.noValues");
+               } else {
+-                let countText = t("sourceList.values", { count: poseStrings.length });
+-                let arrayText =
+-                  "[" + poseStrings.map((str) => "(" + str + ")").join(t("sourceList.arrayListSeparator")) + "]";
++                let countText = t("sourceList.values", { count: poseCount ?? poseStrings.length });
++                let arrayItems = poseStrings.map((str) => "(" + str + ")");
++                if (poseCount !== null && poseCount > poseStrings.length) arrayItems.push("...");
++                let arrayText = "[" + arrayItems.join(t("sourceList.arrayListSeparator")) + "]";
+                 // The array flows in the interface direction so that a single pose and an
+                 // array of poses are read in the same order
+                 text = t("sourceList.arraySummary", {
