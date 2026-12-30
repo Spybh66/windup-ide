@@ -3,7 +3,7 @@ import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vsc
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
 import { FUEL_SETTING } from '../fieldfuel'
-import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
+import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isEditable, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
 import { KEYS_NOTE, OPERATOR_NOTE, renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
@@ -24,11 +24,6 @@ export const DS_COMMANDS = [
 ]
 
 const KEYBOARD_HELP = `Keyboard driving: ${KEYS_NOTE} ${OPERATOR_NOTE}`
-
-function isEditable(target: EventTarget | null): boolean {
-  const element = target as { tagName?: string; isContentEditable?: boolean } | null
-  return !!element && (element.isContentEditable === true || element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT')
-}
 
 // Tool pages (AdvantageScope, the Simulation GUI) are same-origin frames that keep the keyboard focus
 function sameOriginWindows(root: Window): Window[] {

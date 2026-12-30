@@ -322,3 +322,9 @@ export class DsKeys {
     this.held.clear()
   }
 }
+
+/** Whether keys pressed in an element are text for it. The code editor is a plain element with an edit context. */
+export function isEditable(target: unknown): boolean {
+  const element = target as { tagName?: string; isContentEditable?: boolean; editContext?: unknown } | null
+  return !!element && (element.isContentEditable === true || !!element.editContext || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName ?? ''))
+}

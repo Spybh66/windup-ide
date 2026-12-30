@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Battery, DISABLED, DRIVER_KEYS, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, formatElapsed, gamepadMessage, povBits, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
+import { Battery, DISABLED, DRIVER_KEYS, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, formatElapsed, gamepadMessage, isEditable, povBits, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -205,4 +205,9 @@ test('the battery browns out below 6.75 V and recovers above 7.25 V', () => {
   assert.deepEqual([battery.lowest, battery.brownouts], [12, 0])
   battery.clear()
   assert.equal(battery.lowest, undefined)
+})
+
+test('keys typed into a text box or the code editor are not for the robot', () => {
+  for (const element of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }, { tagName: 'DIV', editContext: {} }]) assert.equal(isEditable(element), true)
+  for (const element of [null, { tagName: 'BUTTON' }, { tagName: 'DIV', isContentEditable: false, editContext: null }]) assert.equal(isEditable(element), false)
 })
