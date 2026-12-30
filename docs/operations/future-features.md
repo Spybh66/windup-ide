@@ -4,7 +4,7 @@ Features that are wanted and not built. Each entry says what the gap is, where t
 like, so a session can pick one up without the history. Nothing here is started unless the entry says so.
 
 Read `docs/operations/fork.md` first for how this fork is laid out, and `lessons/README.md` for the lesson format.
-Work goes on a branch stacked on the newest open pull request of `Spybh66/windup-ide`. Pull requests target the
+Work goes on a branch stacked on the newest open pull request of `WHS-FRC-3467/windup-ide`. Pull requests target the
 fork, never upstream. Commits follow Conventional Commits. `pnpm lint`, `pnpm check-lessons`, the learn tests and
 `tsc --noEmit` must pass.
 
@@ -132,8 +132,8 @@ Each one removes a workaround the lessons carry today.
 
 ## Needs the owner
 
-- The steps in [hosting](hosting.md): the proxy Worker, which needs a Cloudflare account, the `FRC_PROXY_URL`
-  variable and GitHub Pages. The `java` and `java-browser` CI jobs fail without the proxy.
+- The steps in [hosting](hosting.md): the two Cloudflare secrets and the first deploy of the proxy and the site. The
+  `java` and `java-browser` CI jobs fail without the proxy.
 - Merging the stack of open pull requests.
 - The MK5n numbers in `TunerConstants` come from a third-party summary and must be checked against the built
   robot, with module positions, encoder offsets, gains and robot mass.

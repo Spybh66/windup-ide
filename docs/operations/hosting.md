@@ -1,90 +1,120 @@
 # Hosting
 
-The site is served by GitHub Pages at <https://spybh66.github.io/windup-ide/>. `.github/workflows/deploy.yml` builds
-and publishes it on every push to `master`. Git, GitHub sign-in and some vendor library downloads go through a small
-Cloudflare Worker, the proxy in `packages/proxy`, because those servers refuse requests from a web page.
+The site and its proxy are two Workers on the team's Cloudflare account, on the free plan. GitHub Actions deploys them
+from `master`.
+
+| Worker | Address | Source | Workflow |
+| --- | --- | --- | --- |
+| `windup-ide` | <https://windup-ide.team3467.workers.dev/> | `hosting/site-worker`, which serves `apps/ide/dist` | `deploy.yml`, on every push |
+| `windup-ide-proxy` | <https://windup-ide-proxy.team3467.workers.dev> | `packages/proxy` | `deploy-proxy.yml`, when the proxy changes |
+
+Git, GitHub sign-in and some vendor library downloads go through the proxy, because those servers refuse requests from
+a web page.
 
 | Setting | Where | What it does |
 | --- | --- | --- |
-| `FRC_PROXY_URL` | repository variable | the proxy's address: the site's default for `wpilib.vendorProxy`, and what CI uses |
-| `CI_PROXY_URL` | repository secret, optional | another address for CI alone. It wins over `FRC_PROXY_URL` there |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secrets | let both workflows deploy |
 | `ALLOWED_ORIGINS` | `packages/proxy/wrangler.jsonc` | the sites the proxy answers. `http://localhost` always works, for development and CI |
+| `FRC_PROXY_URL` | repository variable, optional | another proxy address for the site's default and for CI. The workflows have the address above |
+| `CI_PROXY_URL` | repository secret, optional | another address for CI alone. It wins over `FRC_PROXY_URL` there |
 
 ## Set it up once
 
-You need a Cloudflare account (the free plan is enough), Node, and admin rights on the repository. Run the
-commands in a checkout that has this file, from its `packages/proxy` folder. They use `npx`, which comes with Node. The `gh` commands do the same as the settings page named beside them.
+You need admin rights on the repository and the two values. The dashboard repository, `WHS-FRC-3467/windup-dashboard`,
+has secrets with the same names, but GitHub never shows a secret's value again, so it cannot be copied from there.
 
-1. **Sign in to Cloudflare.** A browser window opens and asks you to allow Wrangler.
+1. **Get the values.** The account ID is in the Cloudflare dashboard, on the Workers & Pages page. For the token, use
+   the saved copy of the dashboard's token, or create one under My Profile, API Tokens, with the template **Edit
+   Cloudflare Workers**, for the team's account. The token must be allowed to edit Workers scripts. The dashboard's
+   token deploys a Worker to the same account, so it has that permission unless it was limited to one Worker.
 
-   ```sh
-   cd packages/proxy
-   npx wrangler@4 login
-   ```
-
-   Check: `npx wrangler@4 whoami` shows your account.
-
-2. **Deploy the Worker**, from the same folder. A new account is asked to choose a workers.dev subdomain first.
-
-   ```sh
-   npx wrangler@4 deploy
-   ```
-
-   Check: it ends with an address like `https://frc-dev-wasm-proxy.<your subdomain>.workers.dev`. Copy it.
-
-3. **Check the Worker.** In PowerShell write `curl.exe`. A new subdomain can take a few minutes to answer.
+2. **Add the two secrets** on the repository's
+   [Actions secrets page](https://github.com/WHS-FRC-3467/windup-ide/settings/secrets/actions), New repository secret.
+   Or, as an owner of the organization, make them organization secrets that this repository may read. With the GitHub
+   CLI, each command asks for the value, so it does not end up in the shell's history:
 
    ```sh
-   curl -i -H "Origin: https://spybh66.github.io" https://<your proxy>/maven/maven.revrobotics.com/com/revrobotics/frc/REVLib-java/2026.0.5/REVLib-java-2026.0.5.pom
+   gh secret set CLOUDFLARE_API_TOKEN --repo WHS-FRC-3467/windup-ide
+   gh secret set CLOUDFLARE_ACCOUNT_ID --repo WHS-FRC-3467/windup-ide
    ```
 
-   Check: status 200 and an XML file. Without the `-H` part the status is 403.
+   Check: `gh secret list --repo WHS-FRC-3467/windup-ide` lists both. It does not list organization secrets.
 
-4. **Give the repository the address**, with `https://` and no path. In the settings this is
-   [Secrets and variables, Actions, Variables](https://github.com/Spybh66/windup-ide/settings/variables/actions),
-   New repository variable.
+3. **Deploy the proxy.** Merging to `master` starts the
+   [Deploy proxy workflow](https://github.com/WHS-FRC-3467/windup-ide/actions/workflows/deploy-proxy.yml) when the
+   proxy changed. If it failed or did not start, choose Run workflow on `master`.
+
+   Check: this prints status 200 and an XML file. Without the `-H` part the status is 403. In PowerShell write
+   `curl.exe`. A new address can take a few minutes to answer.
 
    ```sh
-   gh variable set FRC_PROXY_URL --repo Spybh66/windup-ide --body "https://<your proxy>"
+   curl -i -H "Origin: https://windup-ide.team3467.workers.dev" https://windup-ide-proxy.team3467.workers.dev/maven/maven.revrobotics.com/com/revrobotics/frc/REVLib-java/2026.0.5/REVLib-java-2026.0.5.pom
    ```
 
-   Check: `gh variable list --repo Spybh66/windup-ide` lists it. After the next CI run, the `java` and `java-browser`
-   suites can download vendor libraries. They need no secret unless CI should use another address: then add
-   `CI_PROXY_URL` on the [Secrets tab](https://github.com/Spybh66/windup-ide/settings/secrets/actions).
+4. **Deploy the site.** Merging to `master` starts the
+   [Deploy workflow](https://github.com/WHS-FRC-3467/windup-ide/actions/workflows/deploy.yml), and Run workflow does
+   too. It stops at once when a secret is missing. The first build has no cache and takes the longest.
 
-5. **Turn on GitHub Pages.** On the [Pages settings page](https://github.com/Spybh66/windup-ide/settings/pages), under
-   Build and deployment, set Source to **GitHub Actions**.
+   Check: the run is green. Its last step reads a range of a jar from the live site, which this does by hand:
 
-   Check: `gh api repos/Spybh66/windup-ide/pages --jq .build_type` prints `workflow`.
+   ```sh
+   curl -s -D - -o part.bin -H "Range: bytes=0-99" https://windup-ide.team3467.workers.dev/runtime/2027/frcdevwasm-shim.jar
+   curl -sI https://windup-ide.team3467.workers.dev/runtime/2027/frcdevwasm-shim.jar
+   ```
 
-6. **Publish.** Push to `master`, or open the [Deploy workflow](https://github.com/Spybh66/windup-ide/actions/workflows/deploy.yml)
-   and choose Run workflow on `master`. The first build has no cache and takes the longest.
+   The first prints status 206 and `Content-Range: bytes 0-99/<size>`, and `part.bin` has 100 bytes. The second prints
+   a `Content-Length` with the same size. Then create a project on the site, build it and simulate it, add a vendor
+   library, and clone a repository with **Git: Clone**.
 
-   Check: the run is green and has no warning about `FRC_PROXY_URL`. Then, on the site, create a project, build it and
-   simulate it. Open Settings and search for `vendorProxy`: the default is your address. Clone a repository with
-   **Git: Clone**, which uses the proxy.
+## Deploy by hand
 
-## Keeping it up
+From a computer with Node, in a checkout of `master`. `npx` comes with Node. Sign in once with
+`npx wrangler@4 login`, and pick the team's account when a command asks for one.
 
-- The Worker does not follow the repository. Run step 2 again after a change to `packages/proxy`, also one that comes
-  with an upstream merge, such as a new vendor host. To let GitHub do it, add the secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID` to an environment named `cloudflare`, and start the Deploy proxy workflow by hand.
-- A new proxy address needs step 4 and a new deploy, because it is written into the build.
-- To move the site to another address, change `ALLOWED_ORIGINS` and deploy the Worker, then change the address in
-  `apps/ide/index.html`, `README.md` and this folder. The workflow takes the base path from the Pages settings.
-  Projects stay in browser storage at the old address, so ask people to push or export them first.
+The proxy, from `packages/proxy`:
 
-## What GitHub Pages means for the site
+```sh
+npx wrangler@4 deploy
+```
 
-- **All Pages sites of one account share one browser origin.** `https://spybh66.github.io/windup-ide/` and every
-  other `https://spybh66.github.io/...` site can read each other's browser storage. That holds the users' projects and
-  a saved GitHub token. Publish only pages you trust on that account, or give this site an origin of its own: a custom
-  domain, or an organization that has no other Pages site.
-- **Headers.** Pages cannot set COOP or COEP. The site does not need them: java-web uses no `SharedArrayBuffer`.
-- **Range requests.** java-web reads jars with HTTP Range. Pages answers them for `.jar` files, which it does not
-  compress. See [runtime](../internals/runtime.md).
-- **Size.** Pages allows 1 GB for a site and 100 MB for a file in the repository. The build is about 440 MB, and its
-  largest file is 21 MB. Pages also has a soft limit of 100 GB of traffic a month.
+The site needs a finished build in `apps/ide/dist`. A build takes a Linux toolchain ([building](building.md)), so take
+the one that CI made: the artifact `site` of the latest Deploy run, which GitHub keeps for one day.
+
+```sh
+gh run download <run id> --repo WHS-FRC-3467/windup-ide --name site --dir apps/ide/dist
+cd hosting/site-worker
+npx wrangler@4 deploy
+```
+
+`npx wrangler@4 dev` in the same folder serves that build at `http://localhost:8787` without an account.
+
+## How the site is served
+
+- **Only jars run the Worker.** Cloudflare's static assets [ignore the Range
+  header](https://github.com/cloudflare/workers-sdk/issues/8967) and answer HEAD without a size. java-web needs both
+  for jars ([runtime](../internals/runtime.md)), so `run_worker_first` in `hosting/site-worker/wrangler.jsonc` sends
+  `/runtime/*.jar`, and a settings file the language server reads, to the script. A request for a file that does not exist reaches it too, and gets status 404.
+- **Requests are limited per account.** Static files are
+  [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). Requests that
+  run a Worker share the free plan's
+  [100,000 a day](https://developers.cloudflare.com/workers/platform/limits/) with the proxy and the team's dashboard.
+  Measured on a local copy: turning on Java language support takes about 900 requests the first time and about 200 on
+  each later page load, because browsers keep the released jars for a day. The whole `test:2027` suite, three projects
+  built and simulated without a browser cache, takes about 480.
+  At the limit jars get an error until midnight UTC, so projects do not build, and the dashboard stops as well. The
+  usage is on the Workers & Pages page of the Cloudflare dashboard.
+- **Size.** Workers allow 20,000 files of at most 25 MiB each on the free plan. The build has about 2,500 files and its
+  largest is 21 MB, an AdvantageScope field model. The largest jar is 6 MB, which the script holds in memory while it
+  cuts a range from it.
+- **Headers** are in `apps/ide/public/_headers`. Vite's hashed files are cached for good and every other file is
+  revalidated on each use, so a deploy shows up on the next page load. The headers of jars come from the script,
+  because `_headers` does not apply to it. The site needs no COOP or COEP: java-web uses no `SharedArrayBuffer`.
+- **Its own origin.** Browser storage at this address, with users' projects and a saved GitHub token, is not shared
+  with the team's other sites. Projects stay at the address they were made at. Before a move to another address, ask
+  people to push or export them.
 - **GitHub sign-in** uses upstream's GitHub OAuth App (`CLIENT_ID` in `apps/ide/src/git/auth.ts`), so GitHub shows
   upstream's app name when a user signs in, and sign-in stops if upstream removes the app. It is a device sign-in and
   has no callback address. To use your own, register an OAuth App with device flow enabled and replace the ID.
+
+To change an address, edit the `name` in the Worker's `wrangler.jsonc`, `ALLOWED_ORIGINS`, both workflows and `ci.yml`,
+`apps/ide/index.html`, `README.md` and this folder.

@@ -34,8 +34,8 @@ You need a Cloudflare account. The free Workers plan (100,000 requests a day)
 is enough for a team.
 
 1. In `packages/proxy/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the address your IDE is served
-   from, for example `https://example.github.io`. Separate several with commas.
-2. The Worker is served at `https://frc-dev-wasm-proxy.<your subdomain>.workers.dev`. To use a hostname in a zone
+   from, for example `https://ide.example.com`. Separate several with commas.
+2. The Worker is served at `https://windup-ide-proxy.<your subdomain>.workers.dev`. To use a hostname in a zone
    on your account instead, add
    `"routes": [{ "pattern": "proxy.example.com", "custom_domain": true }]` and set `"workers_dev": false`.
 3. From `packages/proxy`, run `pnpm dlx wrangler@4 login`, then

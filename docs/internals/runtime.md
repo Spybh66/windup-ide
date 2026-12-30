@@ -16,11 +16,13 @@ java-web traps:
   `pnpm --filter @frc-dev-wasm/ide test:2027`. Report a failure java-web causes upstream with a minimal Java
   reproducer.
 - The JDK image is cut into small `.pack` files that are read whole, so hosts can compress them. Classpath jars are
-  read with HTTP Range and keep the `.jar` type: hosts such as GitHub Pages compress other types and then apply Range
-  to the compressed bytes.
+  read with HTTP Range and keep the `.jar` type: many hosts compress other types and then apply Range to the compressed
+  bytes.
 - `jdk.localedata` is left out to save 26 MB, so other locales format as English.
-- It needs HTTP Range support from the server. Vite's dev and preview servers have it. `python -m http.server`
-  does not.
+- It needs two things from the server for jars. HEAD must give the size in `Content-Length`: without it the jar counts
+  as empty. Range must give status 206 and the exact `Content-Range`, uncompressed: on status 200 it keeps the whole
+  jar instead, which works but downloads more. Vite's dev and preview servers do both. Cloudflare's static assets do
+  neither, so `hosting/site-worker` answers for them.
 
 ## Compiling
 

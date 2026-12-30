@@ -132,16 +132,17 @@ simulated classes, so that lesson's checks are `source` and `compiles`.
 
 ## Hosting and the proxy
 
-[Hosting](hosting.md) has the owner's steps: the Cloudflare Worker, the `FRC_PROXY_URL` variable and GitHub Pages. Until
-they are done, the Deploy workflow fails before it builds, and the `java` and `java-browser` suites fail because
-upstream's proxy answers only upstream's own pages. The required `ci` job fails with them.
+[Hosting](hosting.md) has the owner's steps: two Cloudflare secrets and the first deploy. Until they are done, the
+Deploy workflow fails before it builds, and the `java` and `java-browser` suites fail because there is no proxy to
+answer them. The required `ci` job fails with them. `hosting/site-worker` and `apps/ide/public/_headers` are ours.
 
 Upstream files edited for this:
 
-- `.github/workflows/deploy.yml` deploys on a push to `master` instead of a release, and reads the base path and the
-  proxy. `ci.yml` takes the proxy from `FRC_PROXY_URL` when there is no `CI_PROXY_URL` secret. The nightly job of
-  `ci.yml`, `deploy-about.yml` and pushes in `deploy-proxy.yml` run only in upstream's repository.
-- `packages/proxy/wrangler.jsonc` has this site's address and no custom domain. Keep ours when a merge conflicts.
+- `.github/workflows/deploy.yml` deploys on a push to `master` instead of a release, to Cloudflare, and sets the proxy.
+  `ci.yml` uses the team's proxy when there is no `CI_PROXY_URL` secret or `FRC_PROXY_URL` variable. The nightly job of
+  `ci.yml` and `deploy-about.yml` run only in upstream's repository. `scripts/ci-changes.sh` runs no suites for
+  `hosting`, whose test is in `test:scripts`.
+- `packages/proxy/wrangler.jsonc` has this fork's name and site address and no custom domain. Keep ours when a merge conflicts.
 - `apps/ide/vite.config.ts`, `apps/ide/src/appVersion.d.ts`, `apps/ide/src/frc/extension.ts`, `scripts/ci-proxy.mjs`,
   `scripts/fetch-deps.mjs`, `packages/runtime/test/scenarios.ts` and the suites `copilot`, `gh` and `gitBrowser` take
   the default proxy from `scripts/proxy-url.ts`.

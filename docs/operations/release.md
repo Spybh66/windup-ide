@@ -13,7 +13,7 @@ A release does not deploy: the site follows `master`.
 ## Site
 
 Every push to `master` runs `.github/workflows/deploy.yml`, which builds the site with `pnpm build:all`, runs
-`scripts/check-dist.sh`, and publishes `apps/ide/dist` to GitHub Pages. It can also be run by hand from the Actions
+`scripts/check-dist.sh`, and deploys `apps/ide/dist` with the Worker in `hosting/site-worker` to Cloudflare. It can also be run by hand from the Actions
 tab. The setup is in [hosting](hosting.md).
 
 ## Nightly
@@ -23,8 +23,8 @@ Help: About (`FRC_DEV_CHANNEL`). The nightly asks search engines not to index it
 
 ## Proxy
 
-`.github/workflows/deploy-proxy.yml` deploys the proxy Worker when its code changes on `master` of upstream. In this
-fork it only runs by hand, see [hosting](hosting.md).
+`.github/workflows/deploy-proxy.yml` deploys the proxy Worker when its code changes on `master`. It can also be run by
+hand, see [hosting](hosting.md).
 
 `.github/workflows/proxy-allowlist.yml` runs `packages/proxy/update-allowlist.mjs` each day, in upstream only: this
 fork gets the new hosts with the upstream merge. When the vendor
