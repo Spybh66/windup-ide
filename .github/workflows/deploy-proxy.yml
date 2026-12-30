@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   deploy:
+    # A fork deploys from a computer (docs/operations/hosting.md), or starts this by hand once it has the secrets
+    if: github.repository == 'Project516/frc-dev-wasm' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Holds the Cloudflare secrets and deploys only from master
     environment: cloudflare

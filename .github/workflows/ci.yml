@@ -178,7 +178,7 @@ jobs:
           GIT_JOBS: 4
           # Help: About and Get Started of the nightly say so
           FRC_DEV_CHANNEL: ${{ github.event_name == 'push' && 'nightly' || '' }}
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
@@ -215,7 +215,7 @@ jobs:
 
   # Publishes this build of master to the R2 bucket behind frcdev-nightly.project516.dev
   nightly:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.repository == 'Project516/frc-dev-wasm'
     needs: build
     runs-on: ubuntu-latest
     # Holds the R2 key and runs only on master
@@ -309,7 +309,7 @@ jobs:
           WPIGUI_JOBS: 4
           TERMINAL_JOBS: 4
           GIT_JOBS: 4
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
@@ -339,7 +339,7 @@ jobs:
           bash scripts/ci-suites.sh "$GROUP"
         env:
           GROUP: ${{ matrix.group }}
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
           TEST_REPOS: ${{ runner.temp }}/test-repos
           NODE_OPTIONS: --import ${{ github.workspace }}/scripts/ci-proxy.mjs
       - if: failure() || steps.suites.outcome == 'failure' || steps.suites.outputs.retried == 'true'

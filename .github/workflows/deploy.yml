@@ -1,8 +1,9 @@
 name: Deploy
 
+# Builds the site and publishes it on GitHub Pages. docs/operations/hosting.md has the one-time setup.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +17,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: read
+      # configure-pages reads the site's address
+      pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,6 +30,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Fails here, before the long build, when Pages is not enabled for the repository
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: vars.FRC_PROXY_URL == ''
+        run: echo "::warning::The repository variable FRC_PROXY_URL is not set. The site uses upstream's proxy, which refuses other sites, so git, GitHub sign-in and some vendor libraries will not work."
       - run: pnpm install --frozen-lockfile
 
       # Toolchains, sources and the separately built tools. The build scripts skip or
@@ -45,7 +55,11 @@ jobs:
           WPIGUI_JOBS: 4
           TERMINAL_JOBS: 4
           GIT_JOBS: 4
-          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL }}
+          # /windup-ide/ for a project site, / with a custom domain
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # The proxy the site uses by default
+          FRC_PROXY_URL: ${{ vars.FRC_PROXY_URL }}
+          CI_PROXY_URL: ${{ secrets.CI_PROXY_URL || vars.FRC_PROXY_URL }}
           # fetch-deps lists files through GitHub's API, whose limit without a token runners share
           GITHUB_TOKEN: ${{ github.token }}
       - run: bash scripts/check-dist.sh
