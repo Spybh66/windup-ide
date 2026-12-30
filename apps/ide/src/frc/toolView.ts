@@ -5,6 +5,8 @@ import {
   SimpleEditorPane,
   registerEditorPane
 } from '@codingame/monaco-vscode-workbench-service-override/common'
+import { EditorActivation } from '@codingame/monaco-vscode-api/vscode/vs/platform/editor/common/editor'
+import { GroupDirection } from '@codingame/monaco-vscode-api/vscode/vs/workbench/services/editor/common/editorGroupsService'
 import { forwardKeys } from './toolKeys'
 
 // The workbench detaches a pane's DOM whenever another editor is shown, which reloads an
@@ -22,7 +24,9 @@ export class FrameInput extends SimpleEditorInput {
 
   constructor(
     readonly key: string,
-    name: string
+    name: string,
+    /** The least size the page works at. In a smaller tab the page is drawn at this size and scaled down. */
+    private readonly least = { width: 0, height: 0 }
   ) {
     super(undefined)
     this.setName(name)
@@ -51,7 +55,9 @@ export class FrameInput extends SimpleEditorInput {
       const box = `${left} ${top} ${width} ${height}`
       if (box !== last) {
         last = box
-        style.cssText = `position:fixed;z-index:1;border:0;left:${left}px;top:${top}px;width:${width}px;height:${height}px`
+        const scale = Math.min(1, width / this.least.width, height / this.least.height)
+        const fit = scale > 0 && scale < 1 ? `width:${width / scale}px;height:${height / scale}px;transform-origin:0 0;transform:scale(${scale})` : `width:${width}px;height:${height}px`
+        style.cssText = `position:fixed;z-index:1;border:0;left:${left}px;top:${top}px;${fit}`
       }
       frameId = requestAnimationFrame(follow)
     }
@@ -104,14 +110,30 @@ class FramePane extends SimpleEditorPane {
 
 registerEditorPane('frc-frame-pane', 'WPILib Tool', FramePane, [FrameInput])
 
-// Shows the tab for key, creating its input the first time. An open tab keeps its page.
-export async function openFrame(key: string, create: () => FrameInput): Promise<FrameInput> {
+// Without PRESERVE the group of the new tab becomes the active one, and the next tool would open over it
+const ASIDE = { pinned: true, preserveFocus: true, activation: EditorActivation.PRESERVE }
+
+// Where a tab goes so that it does not cover the editor in use: its own group when another one holds editors too,
+// else an empty group, else another group or a new one on the right. An open tab is moved there.
+function groupBeside(input: FrameInput): IEditorGroup {
+  const service = StandaloneServices.get(IEditorGroupsService)
+  const home = service.groups.find((group) => group.contains(input))
+  const others = service.groups.filter((group) => group !== (home ?? service.activeGroup))
+  if (home && (home.count === 1 || others.some((group) => group.count > 0))) return home
+  const target = others.find((group) => group.count === 0) ?? others[0] ?? service.addGroup(home ?? service.activeGroup, GroupDirection.RIGHT)
+  if (home) home.moveEditor(input, target, ASIDE)
+  return target
+}
+
+// Shows the tab for key, creating its input the first time. An open tab keeps its page. With `beside`, the tab goes
+// next to the editor in use, which keeps the focus.
+export async function openFrame(key: string, create: () => FrameInput, beside = false): Promise<FrameInput> {
   let input = inputs.get(key)
   if (!input) {
     input = create()
     inputs.set(key, input)
   }
-  await StandaloneServices.get(IEditorService).openEditor(input, { pinned: true })
+  await StandaloneServices.get(IEditorService).openEditor(input, beside ? ASIDE : { pinned: true }, beside ? groupBeside(input) : undefined)
   return input
 }
 

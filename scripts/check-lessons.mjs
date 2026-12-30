@@ -31,7 +31,7 @@ export function checkLessons(root) {
     if (typeof title !== 'string' || !title.trim()) problems.push(`${trackFile}: title must be text`)
     const listed = Array.isArray(lessons) && lessons.every((l) => typeof l === 'string') ? lessons : []
     if (listed.length === 0) problems.push(`${trackFile}: lessons must list at least one lesson folder`)
-    const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'shared').map((entry) => entry.name)
+    const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory() && !['shared', 'layouts'].includes(entry.name)).map((entry) => entry.name)
     for (const folder of folders) if (!listed.includes(folder)) problems.push(`${trackFile}: lessons does not list the folder ${folder}`)
 
     const earlier = new Set()
@@ -75,6 +75,13 @@ export function checkLessons(root) {
         else if (!fs.readFileSync(textFile, 'utf8').startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
         for (const action of step.actions ?? []) {
           if (action.type === 'add' && !fs.existsSync(path.join(root, trackName, folder, action.from))) problems.push(`${lessonFile}: step ${step.id} adds ${action.from}, which is missing`)
+          if (action.type === 'layout') {
+            const layoutFile = path.join(root, trackName, 'layouts', `${action.name}.json`)
+            const layout = readJson(layoutFile)
+            if (layout.problem) problems.push(`${lessonFile}: step ${step.id} opens the layout ${action.name}, and ${layoutFile} ${layout.problem}`)
+            // The state AdvantageScope Lite saves and restores
+            else if (!Array.isArray(layout.value?.tabs?.tabs) || typeof layout.value.sidebar !== 'object') problems.push(`${layoutFile}: is not an AdvantageScope layout`)
+          }
         }
         for (const check of step.checks ?? []) {
           if (check.type !== 'source') continue

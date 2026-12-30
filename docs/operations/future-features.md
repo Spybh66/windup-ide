@@ -10,32 +10,16 @@ fork, never upstream. Commits follow Conventional Commits. `pnpm lint`, `pnpm ch
 
 ## Suggested first
 
-1. A lesson action that opens AdvantageScope on the right tab.
-2. Two gamepads from the keyboard.
-
-Each removes a workaround the lessons carry today.
+Two gamepads from the keyboard. It removes a workaround the lessons carry today.
 
 ## Lesson panel
 
-### A lesson action that opens AdvantageScope
+### Lessons that use the newer checks and buttons
 
-- Gap: the `layout` action does nothing (`apps/ide/src/learn/index.ts`, the action switch near line 134) and has no
-  button. A learner has to set `wpilib.simView` to `both`, pick the tab, drag the field and choose the robot model
-  by hand. The lessons that send the learner to AdvantageScope describe all of that in words.
-- Where: the host can already send `load-layout` to the embedded AdvantageScope
-  (`tools/advantagescope/patches/0008-*.patch`). The lesson format has `layout{name}` in
-  `packages/learn/src/lesson.ts`.
-- Done: a step can carry `{"type": "layout", "name": "kitbot-field"}`, the panel shows a button for it, and the
-  button opens AdvantageScope beside the simulator with a stored layout: a 3D field with the KitBot model on
-  `Odometry/EstimatedPose`, a swerve tab on `SwerveStates/Measured`, and a line graph. Layout files live with the
-  track. The KitBot lessons that mention AdvantageScope use it.
-
-### Show the answer as a diff
-
-- Gap: a learner who is stuck has hints and nothing else. The panel already knows the answer: the next lesson's
-  checkpoint (`index.ts`, near line 94).
-- Done: after two failed checks a "Compare with the answer" button opens the editor's diff view between the
-  learner's file and the answer.
+- Gap: no lesson has a `question` check, a `layout` button, or an `nt` check with `field`, `latest` or `forSeconds`.
+  `lessons/README.md` does not describe them. `docs/operations/fork.md` does.
+- Done: the KitBot track has a layout file, the lessons that describe AdvantageScope in words have its button, and the
+  checks that could not say "back to zero" use `latest`.
 
 ### Progress for mentors
 

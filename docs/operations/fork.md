@@ -49,6 +49,20 @@ The setting `wpilib.simView` picks what opens when a simulation starts: `simgui`
 On first use the IDE sets AdvantageScope's coordinate system to the field centre, which is what WPILib 2027 uses.
 The default stays `simgui` until the Driver Station panel can enable the robot without the Simulation GUI.
 
+AdvantageScope Lite shows nothing but a notice in a frame below 800 by 400 pixels, so its tab draws the page at that size
+and scales it down.
+
+A lesson step opens it beside the simulator with `{"type": "layout", "name": "kitbot-field"}`. The name is a file in the
+track's `layouts` folder, `lessons/<track>/layouts/kitbot-field.json`, and it replaces the tabs AdvantageScope has open.
+The file is the state AdvantageScope Lite saves for itself. To make one, arrange the tabs in the IDE, then run this in
+the browser's console and save what it copies:
+
+```js
+copy(localStorage.getItem(Object.keys(localStorage).find((key) => /^AdvantageScopeLite\/.*\/state$/.test(key))))
+```
+
+The key carries AdvantageScope's version. Open every layout again after AdvantageScope is updated.
+
 ## Driver Station
 
 `apps/ide/src/driverstation` adds Driver Station commands (enable teleop, autonomous or test, disable, emergency

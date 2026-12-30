@@ -14,7 +14,7 @@ import { offerStoredProjects, openRobotProject, suggestRobotProject } from './pr
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcServicesFactory } from './services'
 import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
-import { showAdvantageScope } from './advantageScopeView'
+import { showAdvantageScope, showAdvantageScopeLayout } from './advantageScopeView'
 import { DS_COMMANDS, registerDriverStation } from '../driverstation'
 import { ABOUT_COMMANDS, registerAbout } from './about'
 import { startDevBridge } from '../devbridge'
@@ -270,7 +270,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerDriverStation(api)
   registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
-  registerLearn(api, { build: () => services.build(), test: (tests) => services.test({ tests }), simulate: () => services.simulate() })
+  registerLearn(api, { build: () => services.build(), test: (tests) => services.test({ tests }), simulate: () => services.simulate(), showLayout: showAdvantageScopeLayout })
   startDevBridge(api, {
     build: () => services.build(),
     test: (tests) => services.test({ tests }),

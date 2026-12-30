@@ -136,7 +136,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     }
     if (action.type === 'enable') return void (await api.commands.executeCommand(action.mode === 'teleop' ? 'wpilib.ds.enableTeleop' : 'wpilib.ds.enableAutonomous'))
     if (action.type === 'keyboard') return void (await api.commands.executeCommand('wpilib.ds.toggleKeyboard', true))
-    if (action.type === 'layout') return
+    if (action.type === 'layout') {
+      const layout = open?.entry.layout(action.name)
+      if (!layout) return void api.window.showWarningMessage('This lesson is missing the layout it should open.')
+      return host.showLayout(layout)
+    }
     if (action.type === 'add') return void (await addFile(action))
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
@@ -215,7 +219,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   const actionLabel = (action: StepAction): string =>
-    ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
+    ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: 'Open AdvantageScope' })[action.type]
 
   // Progress lives in this browser's storage. A file carries it to another browser or computer.
   function saveProgress(): void {
@@ -362,7 +366,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       if (children.length) root.append(element)
     }
 
-    row(...(step.actions ?? []).filter(actionLabel).map((action) => button(actionLabel(action), () => act(action))))
+    row(...(step.actions ?? []).map((action) => button(actionLabel(action), () => act(action))))
     if (progress.step === 0 && lesson.checkpoint?.length && api.workspace.workspaceFolders?.length) row(button("Start with this lesson's code", useCheckpoint))
 
     for (const [index, item] of (step.checks ?? []).entries()) {

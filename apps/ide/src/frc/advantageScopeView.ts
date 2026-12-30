@@ -23,7 +23,8 @@ window.addEventListener('message', (event) => {
 
 class ScopeInput extends FrameInput {
   constructor() {
-    super(KEY, 'AdvantageScope')
+    // AdvantageScope Lite shows only "Not enough space" below this size
+    super(KEY, 'AdvantageScope', { width: 800, height: 400 })
     this.frame.src = SCOPE_URL
   }
 }
@@ -32,20 +33,30 @@ function post(target: Window, message: ScopeHostMessage): void {
   target.postMessage(message, window.location.origin)
 }
 
+const firstRun = (target: Window) => post(target, hostMessage('default-preferences', { preferences: FIRST_RUN_PREFERENCES }))
+
+function onceReady(target: Window, run: () => void): void {
+  if (ready.has(target)) return run()
+  whenReady.set(target, [...(whenReady.get(target) ?? []), run])
+}
+
 /** Opens the AdvantageScope tab for a simulation that is about to start, and connects it to the robot. */
 export async function showAdvantageScope(): Promise<void> {
   const input = await openFrame(KEY, () => new ScopeInput())
   const target = input.frame.contentWindow
   if (!target) return
-  const firstRun = () => post(target, hostMessage('default-preferences', { preferences: FIRST_RUN_PREFERENCES }))
-  if (ready.has(target)) {
-    firstRun()
-    // A page that is already up connects again, which also starts a fresh log for the new run
-    post(target, hostMessage('connect'))
-    return
-  }
-  // A page that is still loading connects by itself once it is up
-  const waiting = whenReady.get(target) ?? []
-  whenReady.set(target, waiting)
-  waiting.push(firstRun)
+  // A page that is already up connects again, which also starts a fresh log for the new run. One that is still
+  // loading connects by itself once it is up.
+  if (ready.has(target)) post(target, hostMessage('connect'))
+  onceReady(target, () => firstRun(target))
+}
+
+/** Opens the AdvantageScope tab beside the editor in use and replaces its tabs with a layout. */
+export async function showAdvantageScopeLayout(layout: object): Promise<void> {
+  const target = (await openFrame(KEY, () => new ScopeInput(), true)).frame.contentWindow
+  if (!target) return
+  onceReady(target, () => {
+    firstRun(target)
+    post(target, hostMessage('load-layout', { state: layout }))
+  })
 }

@@ -350,6 +350,16 @@ test('the fields of a question are validated', () => {
   assert.match(problems(question, question), /asks the same question twice/)
 })
 
+test('a layout action names a layout file', () => {
+  const problems = (name) => {
+    const l = lesson()
+    l.steps[1].actions = [{ type: 'layout', name }]
+    return lessonProblems(l).join('\n')
+  }
+  assert.equal(problems('kitbot-field'), '')
+  for (const bad of [undefined, '', '../kitbot-field', 'kitbot-field.json']) assert.match(problems(bad), /name must be lower case words joined by hyphens/)
+})
+
 test('one line of text is rendered without a paragraph, and escaped', () => {
   assert.equal(renderInline('Use `a<b>` **now** <img>'), 'Use <code>a&lt;b&gt;</code> <strong>now</strong> &lt;img&gt;')
 })

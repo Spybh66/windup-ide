@@ -7,6 +7,8 @@ const stepFiles = import.meta.glob<string>('../../../../lessons/*/*/steps/*.md',
 const checkpointFiles = import.meta.glob<string>('../../../../lessons/*/*/checkpoint/**', { eager: true, query: '?raw', import: 'default' })
 // Files every lesson of a track starts with, kept once under the track's shared folder
 const sharedFiles = import.meta.glob<string>('../../../../lessons/*/shared/**', { eager: true, query: '?raw', import: 'default' })
+// AdvantageScope layouts, for the layout action
+const layoutFiles = import.meta.glob<object>('../../../../lessons/*/layouts/*.json', { eager: true, import: 'default' })
 const starterFiles = import.meta.glob<string>('../../../../lessons/*/*/starter/**', { eager: true, query: '?raw', import: 'default' })
 
 export interface CatalogLesson {
@@ -20,6 +22,8 @@ export interface CatalogLesson {
   checkpoint(file: string): string | undefined
   /** Whether a checkpoint file comes from the track's shared folder: code handed to the learner, the same in every lesson. */
   shared(file: string): boolean
+  /** An AdvantageScope layout of the track. */
+  layout(name: string): object | undefined
 }
 
 /** Every valid lesson, in track order. */
@@ -37,7 +41,8 @@ export function catalog(): CatalogLesson[] {
         text: (stepId) => stepFiles[dir + (lesson.steps.find((step) => step.id === stepId)?.text ?? '')] ?? '',
         starter: (from) => starterFiles[dir + from],
         checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`] ?? sharedFiles[`${trackDir}shared/${file}`],
-        shared: (file) => checkpointFiles[`${dir}checkpoint/${file}`] === undefined && sharedFiles[`${trackDir}shared/${file}`] !== undefined
+        shared: (file) => checkpointFiles[`${dir}checkpoint/${file}`] === undefined && sharedFiles[`${trackDir}shared/${file}`] !== undefined,
+        layout: (name) => layoutFiles[`${trackDir}layouts/${name}.json`]
       })
     }
   }

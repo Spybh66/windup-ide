@@ -46,6 +46,7 @@ export type StepAction =
   | { type: 'enable'; mode: 'teleop' | 'autonomous' }
   // Turns on keyboard driving, so the keyboard stands in for a gamepad
   | { type: 'keyboard' }
+  // Opens AdvantageScope with a layout file of the track, named without .json
   | { type: 'layout'; name: string }
 
 export interface Step {
@@ -164,7 +165,7 @@ function actionProblems(action: unknown, where: string): string[] {
     case 'enable':
       return action.mode === 'teleop' || action.mode === 'autonomous' ? [] : [`${where}: mode must be teleop or autonomous`]
     case 'layout':
-      return isText(action.name) ? [] : [`${where}: name must be text`]
+      return isText(action.name) && ID.test(action.name) ? [] : [`${where}: name must be lower case words joined by hyphens`]
     default:
       return [`${where}: unknown action type ${String(action.type)}`]
   }

@@ -63,3 +63,14 @@ test('source checks must pass on the solution', () => {
   assert.match(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int b'), 't/01-a/solution/A.java': 'int a = 1;' }))[0], /step a has a source check that fails on the solution/)
   assert.match(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int a') }))[0], /which the solution folder does not have/)
 })
+
+test('a layout action must name an AdvantageScope layout of the track', () => {
+  const files = {
+    't/track.json': { id: 't', title: 'T', lessons: ['01-a'] },
+    't/01-a/steps/a.md': '# A\n',
+    't/01-a/lesson.json': lesson('a', { steps: [{ id: 'a', title: 'A', text: 'steps/a.md', actions: [{ type: 'layout', name: 'field' }] }] })
+  }
+  assert.deepEqual(checkLessons(tree({ ...files, 't/layouts/field.json': { sidebar: { width: 300, expanded: [] }, tabs: { selected: 0, tabs: [] } } })), [])
+  assert.match(checkLessons(tree(files))[0], /opens the layout field, and .*field\.json is missing/)
+  assert.match(checkLessons(tree({ ...files, 't/layouts/field.json': { tabs: [] } }))[0], /field\.json: is not an AdvantageScope layout/)
+})

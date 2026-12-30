@@ -94,6 +94,8 @@ export interface LearnHost {
   test(tests?: string[]): Promise<boolean>
   /** Builds and starts the simulation without asking which extensions to run. */
   simulate(): Promise<boolean>
+  /** Shows AdvantageScope beside the editor in use, with a layout. */
+  showLayout(layout: object): Promise<void>
 }
 
 export async function gather(
