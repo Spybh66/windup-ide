@@ -102,6 +102,7 @@ To find other device names and keys, start a simulation with the development bri
 | `enable` | Enable teleop, or Enable autonomous | enables the robot in `mode` (`teleop` or `autonomous`) |
 | `keyboard` | Use the keyboard as a gamepad | turns on keyboard driving |
 | `insert` | Add the code for me | adds `text` on the line after the first place `after` is found in `file` |
+| `add` | Add the file for me | copies `from` (a file under the lesson's `starter/` folder) to `file` in the project, unless the project already has it |
 
 ## The solution folder
 

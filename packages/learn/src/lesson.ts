@@ -21,6 +21,8 @@ const COMPARISONS: Comparison[] = ['==', '!=', '>', '>=', '<', '<=']
 export type StepAction =
   | { type: 'open'; file: string; line?: number }
   | { type: 'insert'; file: string; after: string; text: string }
+  // Copies a file from the lesson's starter folder into the project, unless the project already has it
+  | { type: 'add'; file: string; from: string }
   | { type: 'simulate' }
   | { type: 'enable'; mode: 'teleop' | 'autonomous' }
   // Turns on keyboard driving, so the keyboard stands in for a gamepad
@@ -111,6 +113,11 @@ function actionProblems(action: unknown, where: string): string[] {
         ...(isProjectPath(action.file) ? [] : [`${where}: file must be a path inside the project`]),
         ...(isText(action.after) ? [] : [`${where}: after must be text`]),
         ...(typeof action.text === 'string' ? [] : [`${where}: text must be text`])
+      ]
+    case 'add':
+      return [
+        ...(isProjectPath(action.file) ? [] : [`${where}: file must be a path inside the project`]),
+        ...(isText(action.from) && /^starter\/[\w.-]+(\/[\w.-]+)*$/.test(action.from) && !action.from.includes('..') ? [] : [`${where}: from must name a file in the lesson's starter folder`])
       ]
     case 'simulate':
     case 'keyboard':

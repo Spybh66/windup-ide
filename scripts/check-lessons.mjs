@@ -56,6 +56,9 @@ export function checkLessons(root) {
         const textFile = path.join(root, trackName, folder, step.text)
         if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)
         else if (!fs.readFileSync(textFile, 'utf8').startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
+        for (const action of step.actions ?? []) {
+          if (action.type === 'add' && !fs.existsSync(path.join(root, trackName, folder, action.from))) problems.push(`${lessonFile}: step ${step.id} adds ${action.from}, which is missing`)
+        }
         for (const check of step.checks ?? []) {
           if (check.type !== 'source') continue
           const solution = path.join(root, trackName, folder, 'solution', check.file)

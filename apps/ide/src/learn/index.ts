@@ -94,6 +94,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     if (action.type === 'enable') return void (await api.commands.executeCommand(action.mode === 'teleop' ? 'wpilib.ds.enableTeleop' : 'wpilib.ds.enableAutonomous'))
     if (action.type === 'keyboard') return void (await api.commands.executeCommand('wpilib.ds.toggleKeyboard', true))
     if (action.type === 'layout') return
+    if (action.type === 'add') return void (await addFile(action))
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
     const editor = await api.window.showTextDocument(uri, { preview: false })
@@ -107,8 +108,24 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     await editor.edit((edit) => edit.insert(new api.Position(line + 1, 0), `${action.text}\n`))
   }
 
+  // Never replaces a file: the learner may have changed it since it was added
+  async function addFile(action: Extract<StepAction, { type: 'add' }>): Promise<void> {
+    const folder = api.workspace.workspaceFolders?.[0]
+    const text = open?.entry.starter(action.from)
+    if (!folder) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
+    if (text === undefined) return void api.window.showWarningMessage('This lesson is missing the file it should add.')
+    const uri = api.Uri.joinPath(folder.uri, action.file)
+    const exists = await api.workspace.fs.stat(uri).then(
+      () => true,
+      () => false
+    )
+    if (!exists) await api.workspace.fs.writeFile(uri, new TextEncoder().encode(text))
+    await api.window.showTextDocument(uri, { preview: false })
+    if (exists) void api.window.showInformationMessage('The project already has this file, so it was left as it is.')
+  }
+
   const actionLabel = (action: StepAction): string =>
-    ({ open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
+    ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
 
   function renderList(): void {
     if (!body) return

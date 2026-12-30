@@ -212,3 +212,11 @@ test('lessonState tells a new lesson from a started and a finished one', () => {
   assert.equal(lessonState(lesson, { ...start(lesson), step: 1, done: ['do'] }), 'started')
   assert.equal(lessonState(lesson, { ...start(lesson), step: 2, done: ['do'] }), 'done')
 })
+
+test('an add action must name a file in the starter folder', () => {
+  const withAction = (action) => ({ id: 'a', title: 'A', version: 1, steps: [{ id: 's', title: 'S', text: 'steps/s.md', actions: [action] }] })
+  assert.deepEqual(lessonProblems(withAction({ type: 'add', file: 'src/main/java/Sim.java', from: 'starter/Sim.java' })), [])
+  assert.match(lessonProblems(withAction({ type: 'add', file: 'src/main/java/Sim.java', from: 'solution/Sim.java' }))[0], /starter folder/)
+  assert.match(lessonProblems(withAction({ type: 'add', file: 'src/main/java/Sim.java', from: 'starter/../lesson.json' }))[0], /starter folder/)
+  assert.match(lessonProblems(withAction({ type: 'add', file: '../Sim.java', from: 'starter/Sim.java' }))[0], /inside the project/)
+})

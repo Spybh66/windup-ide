@@ -1,0 +1,39 @@
+{
+  "id": "see-it-on-the-field",
+  "title": "Classes: put the robot on a field",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["drive-the-robot"],
+  "steps": [
+    { "id": "what", "title": "Where is the robot?", "text": "steps/what.md" },
+    {
+      "id": "add",
+      "title": "Add a second file",
+      "text": "steps/add.md",
+      "hints": ["Select Add the file for me. A new file named FieldSim.java opens next to Robot.java."],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/FieldSim.java", "from": "starter/FieldSim.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/FieldSim.java", "matches": "public\\s+class\\s+FieldSim", "label": "the project has the FieldSim class" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use your new class",
+      "text": "steps/use.md",
+      "hints": [
+        "The object line goes in Robot.java with the motors: `FieldSim field = new FieldSim();`",
+        "The update line goes inside `robotPeriodic`: `field.update(left.getThrottle(), right.getThrottle());`",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold W for a second, then Check."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }, { "type": "enable", "mode": "teleop" }, { "type": "keyboard" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "PWMSparkMax\\s+right\\s*=\\s*new\\s+PWMSparkMax\\(\\s*2\\s*\\)\\s*;", "label": "the drive motors from the last lesson are still there" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "FieldSim\\s+field\\s*=\\s*new\\s+FieldSim\\(\\s*\\)\\s*;", "label": "a FieldSim object named field is made" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "field\\s*\\.\\s*update\\(\\s*left\\s*\\.\\s*getThrottle\\(\\s*\\)\\s*,\\s*right\\s*\\.\\s*getThrottle\\(\\s*\\)\\s*\\)\\s*;", "label": "the field is updated with both motors' throttles" },
+        { "type": "nt", "topic": "/Telemetry/Robot/X", "op": ">", "value": 3, "label": "the robot drove at least a meter down the field" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}
