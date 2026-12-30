@@ -1,0 +1,144 @@
+{
+  "id": "run-by-itself",
+  "title": "Autonomous: run for two seconds",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "see-inside-the-robot"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "A robot with no driver",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "timer",
+      "title": "Make a timer",
+      "text": "steps/timer.md",
+      "hints": [
+        "The `import` line is `import org.wpilib.system.Timer;`",
+        "The timer line goes with the motor and the gamepad: `Timer timer = new Timer();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "PWMSparkMax\\s+motor\\s*=\\s*new\\s+PWMSparkMax\\(\\s*0\\s*\\)\\s*;",
+          "label": "the motor from the earlier lessons is still there"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "import\\s+org\\.wpilib\\.system\\.Timer\\s*;",
+          "label": "Robot.java imports Timer"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Timer\\s+timer\\s*=\\s*new\\s+Timer\\(\\s*\\)\\s*;",
+          "label": "a Timer object named timer is made"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start the clock when autonomous starts",
+      "text": "steps/start.md",
+      "hints": [
+        "Find `public void autonomousStart() {`. Delete the lines between its `{` and its `}`.",
+        "Put `timer.restart();` there in their place."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "autonomousStart\\(\\s*\\)\\s*\\{\\s*timer\\s*\\.\\s*restart\\(\\s*\\)\\s*;\\s*\\}",
+          "label": "the autonomousStart method restarts the timer and does nothing else"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run, then stop",
+      "text": "steps/run.md",
+      "hints": [
+        "Find `public void autonomousPeriodic() {` and delete the `switch` block inside it, down to its closing `}`.",
+        "The condition is `timer.get() < 2.0`. The two blocks are the same as in the button lesson.",
+        "Select Simulate, then Enable autonomous, and wait three seconds before you select Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "if\\s*\\(\\s*timer\\s*\\.\\s*get\\(\\s*\\)\\s*<\\s*2(\\.0)?\\s*\\)",
+          "label": "the code asks if the timer is under 2 seconds"
+        },
+        {
+          "type": "hal",
+          "device": "DriverStation",
+          "id": "",
+          "key": ">robotMode",
+          "op": "==",
+          "value": 1,
+          "label": "the robot is in autonomous"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": ">",
+          "value": 1600,
+          "sinceEnable": true,
+          "label": "the motor ran by itself"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": "==",
+          "value": 1500,
+          "label": "the motor stopped by itself after two seconds"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

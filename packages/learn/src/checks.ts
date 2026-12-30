@@ -80,8 +80,9 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     }
     case 'hal': {
       const device = evidence.hal?.find((d) => d.type === check.device && d.device === check.id)
-      const name = `${check.device} ${check.id}`
-      if (!device) return fail(`${name} is not in use. Run the simulation, and check that the code creates it.`)
+      const name = `${check.device} ${check.id}`.trim()
+      if (!evidence.hal?.length) return fail('The simulation is not running. Select Simulate first.')
+      if (!device) return fail(`${name} is not in use. Check that the code creates it.`)
       const goal = `${name} ${check.key} ${check.op} ${String(check.value)}`
       const values = check.sinceEnable ? [...(evidence.halSeen?.[halKey(check)] ?? []), device.data[check.key]] : [device.data[check.key]]
       return values.some((value) => compare(value, check.op, check.value)) ? pass(`Reached ${goal}.`) : fail(`Not reached yet: ${goal}.`)

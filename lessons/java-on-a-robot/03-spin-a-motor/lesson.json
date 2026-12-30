@@ -96,7 +96,7 @@
           "type": "source",
           "file": "src/main/java/first/robot/Robot.java",
           "matches": "motor\\s*\\.\\s*setThrottle\\(\\s*speed\\s*\\)\\s*;",
-          "label": "teleopPeriodic sets the motor's throttle to speed"
+          "label": "the teleopPeriodic method sets the motor's throttle to speed"
         },
         {
           "type": "hal",

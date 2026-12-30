@@ -82,7 +82,7 @@ test('checks without evidence fail with what to do', () => {
   assert.match(evaluate({ type: 'junit' }, {}).message, /Run the tests/)
   assert.match(evaluate({ type: 'console', contains: 'x' }, {}).message, /Run the simulation/)
   assert.match(evaluate({ type: 'nt', topic: '/a', op: '==', value: 1 }, {}).message, /has not published \/a/)
-  assert.match(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [] }).message, /PWM 0 is not in use/)
+  assert.match(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [{ type: 'DIO', device: '1', data: {} }] }).message, /PWM 0 is not in use/)
   assert.match(evaluate({ type: 'source', file: 'A.java', contains: 'x' }, { files: {} }).message, /A.java does not exist/)
 })
 
@@ -173,7 +173,8 @@ test('a label replaces the wording of a check, but not an instruction', () => {
   const hal = (raw) => [{ type: 'PWM', device: '0', data: { '<raw': raw } }]
   assert.deepEqual(evaluate(check, { hal: hal(1752) }), { passed: true, message: 'The motor is turning forward.' })
   assert.deepEqual(evaluate(check, { hal: hal(1500) }), { passed: false, message: 'Not yet: the motor is turning forward.' })
-  assert.match(evaluate(check, { hal: [] }).message, /PWM 0 is not in use/)
+  assert.match(evaluate(check, { hal: [] }).message, /simulation is not running/)
+  assert.match(evaluate(check, { hal: [{ type: 'DIO', device: '1', data: {} }] }).message, /^PWM 0 is not in use/)
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'x', label: 'the code uses x' }, { files: { 'A.java': 'y' } }).message, 'Not yet: the code uses x.')
   assert.match(evaluate({ type: 'console', contains: 'x', label: 'the robot printed x' }, {}).message, /Run the simulation/)
   assert.ok(lessonProblems({ id: 'a', title: 'A', version: 1, steps: [{ id: 'a', title: 'A', text: 'a.md', checks: [{ type: 'compiles', label: 3 }] }] })[0].includes('label must be text'))
