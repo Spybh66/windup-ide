@@ -61,7 +61,7 @@ number stands below. Give a step with a live drawing a `simulate` button.
 The parts of `robot-3d` are `launcher`, `intake`, `feeder`, `launcher-motor`, `feeder-motor`, `hopper`, `frame`, `gyro`,
 and for each of `front-left`, `front-right`, `back-left` and `back-right` a `-wheel`, `-drive-motor`, `-steer-motor` and
 `-encoder`. Ports and lines come from the learner's own project, so a part can say that its port is not in the code yet.
-The model is a simplified one of boxes and cylinders, and says so.
+The model is FIRST's 2026 KitBot on a simplified swerve drive, and says so.
 
 ## Words that point at something
 

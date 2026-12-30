@@ -1,5 +1,6 @@
-// The KitBot's fuel mechanism from its side, with the front on the right. Simplified, and not to scale. A roller with
-// positive volts turns clockwise here. No browser imports, so Node tests can load it.
+// The KitBot's fuel mechanism from its side, with the front on the right. The rollers, the ramp and the hopper's floor
+// stand where they do in FIRST's CAD model, at 280 for each meter. Fuel is drawn smaller than it is, because the real
+// one is squeezed on its way. No browser imports, so Node tests can load it.
 
 export interface Point {
   x: number
@@ -9,18 +10,24 @@ export interface Point {
 export interface Roller extends Point {
   radius: number
   motor: 'launcher' | 'feeder'
+  /** Which way positive volts turn it: 1 is clockwise in the drawing. Gears turn the launcher and the feeder the other way. */
+  turns: 1 | -1
 }
 
 export const SIZE = { width: 240, height: 168 }
 export const FLOOR = 150
-export const FUEL_RADIUS = 7
+export const FUEL_RADIUS = 10
 
-/** One motor turns the launcher roller and the intake roller. */
-export const ROLLERS: Record<'launcher' | 'intake' | 'feeder', Roller> = {
-  launcher: { x: 206, y: 64, radius: 15, motor: 'launcher' },
-  intake: { x: 206, y: 116, radius: 13, motor: 'launcher' },
-  feeder: { x: 160, y: 98, radius: 15, motor: 'feeder' }
+/** One motor turns the launcher roller and both intake rollers. */
+export const ROLLERS: Record<'launcher' | 'feeder' | 'intake' | 'upperIntake', Roller> = {
+  launcher: { x: 136, y: 30, radius: 14, motor: 'launcher', turns: -1 },
+  feeder: { x: 128, y: 63, radius: 11, motor: 'feeder', turns: -1 },
+  intake: { x: 181, y: 105, radius: 10, motor: 'launcher', turns: 1 },
+  upperIntake: { x: 170, y: 86, radius: 10, motor: 'launcher', turns: 1 }
 }
+
+/** Where the hopper's floor is at its back and at its front. Fuel rolls down it to the feeder. */
+export const HOPPER: readonly [Point, Point] = [{ x: 13, y: 72 }, { x: 135, y: 111 }]
 
 /** Points on a circle around a roller, for fuel that rolls along it. Degrees clockwise from its right side. */
 function around({ x, y, radius }: Roller, from: number, to: number): Point[] {
@@ -31,15 +38,18 @@ function around({ x, y, radius }: Roller, from: number, to: number): Point[] {
 }
 
 const { launcher, intake, feeder } = ROLLERS
-// From the floor under the intake roller, up between it and the feeder, and over the feeder
-const IN: Point[] = [{ x: 252, y: FLOOR - FUEL_RADIUS }, { x: 224, y: FLOOR - FUEL_RADIUS }, ...around(intake, 90, 180), ...around(feeder, 0, -90)]
-// Over the feeder, up the launcher's back, and off it toward the front
-const OUT: Point[] = [{ x: feeder.x, y: feeder.y - feeder.radius - FUEL_RADIUS }, { x: 175, y: 75 }, ...around(launcher, 180, 208), { x: 219, y: -8 }]
-const SLOTS: Point[] = [122, 106, 90].map((x) => ({ x, y: 96 - 1.5 - FUEL_RADIUS }))
+// From the floor under the intake roller, up the ramp, and under the feeder into the hopper
+const IN: Point[] = [{ x: 252, y: FLOOR - FUEL_RADIUS }, { x: 207, y: FLOOR - FUEL_RADIUS }, ...around(intake, 116, 135), ...around(feeder, 60, 100)]
+// Under the feeder, up between it and the upper intake roller, and out between the launcher and the hood
+const OUT: Point[] = [...around(feeder, 100, -10), ...around(launcher, 40, -10), { x: 166, y: 8 }, { x: 176, y: -14 }]
+const SLOTS: Point[] = [104, 82, 60].map((x) => {
+  const [back, front] = HOPPER
+  return { x, y: back.y + ((x - back.x) / (front.x - back.x)) * (front.y - back.y) - 1.5 - FUEL_RADIUS }
+})
 
 export interface Flow {
   path: Point[]
-  /** Which way each motor turns at a time: 1 is clockwise in the drawing, as with positive volts. */
+  /** Which way each motor turns at a time: 1 as with positive volts. */
   launcher: 1 | -1
   feeder(time: number): 1 | -1
   /** Seconds before the first fuel moves. */

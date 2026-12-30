@@ -81,7 +81,7 @@ test('rollers turn the way the fuel that touches them goes', () => {
         touched++
         // Clockwise on a screen, the surface at x, y moves toward -y, x
         const turns = roller.motor === 'launcher' ? flow.launcher : flow.feeder(FLOW_SECONDS)
-        assert.ok(turns * (-y * (to.x - from.x) + x * (to.y - from.y)) > 0, `${name}: ${roller.motor} turns against the fuel`)
+        assert.ok(turns * roller.turns * (-y * (to.x - from.x) + x * (to.y - from.y)) > 0, `${name}: ${roller.motor} turns against the fuel`)
       }
     }
     assert.ok(touched > 20, name)

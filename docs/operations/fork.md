@@ -200,10 +200,13 @@ the rollers from the topics in `fieldfuel/topics.ts`, and `fuelFlow` in `fieldfu
 fuel, for the field and for the drawing.
 
 `robot3d.ts` draws the KitBot with plain WebGL (`scene.ts`), because no 3D library is installed. `solid.ts` has the shapes,
-the camera and the picking, and `partCode.ts` finds a part through the Robot Map's reader. `kitbotModel.ts` is the
-model: a real one from CAD can take its place by filling in the same `RobotModel`, with a mesh for each part name.
+the camera and the picking, and `partCode.ts` finds a part through the Robot Map's reader. `kitbotModel.ts` names
+the parts and has the simplified swerve drive. The rest of the robot is `kitbot.bin`, which
+`node scripts/build-kitbot-model.mjs` makes from the 2026 KitBot that comes with AdvantageScope, so it needs the built
+runtime or a path to that `model.glb`. FIRST's CAD has a tank drive, which is left out like its bumpers and screws. The file is
+in git, so the build does not need the original.
 
-`kitbotSide.ts` has the rollers and the ways fuel takes past them, and a test keeps every roller turning the way the
+`kitbotSide.ts` has the rollers, at the places they have in the model, and the ways fuel takes past them, and a test keeps every roller turning the way the
 fuel on it goes. Videos are files in a lesson's `media` folder. The catalog bundles only their addresses, and
 `check-lessons` limits their size to `MAX_VIDEO_BYTES`.
 

@@ -8,8 +8,8 @@ type Name = keyof typeof FLOWS
 const TURNS_PER_SECOND = 0.8
 
 const SAYS: Record<Name, string> = {
-  intake: 'Intake: the intake roller pulls fuel in off the floor, and the feeder turns backward to carry it up into the hopper.',
-  launch: 'Launch: at first the feeder turns backward and holds the fuel, while the launcher gets up to speed. Then the feeder turns forward and pushes fuel into the launcher.',
+  intake: 'Intake: the intake rollers pull fuel in off the floor and up the ramp, and the feeder turns backward to carry it on into the hopper.',
+  launch: 'Launch: at first the feeder turns backward and holds the fuel, while the launcher gets up to speed. Then the feeder turns forward and pushes fuel up into the launcher.',
   eject: 'Eject: both motors turn the opposite way from intake, so fuel goes out the way it came in.'
 }
 

@@ -1,8 +1,9 @@
 import { KITBOT_PARTS, type KitbotPart, type Visual } from '@frc-dev-wasm/learn'
 import { button, every, html, say, says, slider } from './kit'
-import { KITBOT, type ModelPart } from './kitbotModel.ts'
+import modelFile from './kitbot.bin?url'
+import { KITBOT, readModel, type ModelPart } from './kitbotModel.ts'
 import { partCode, type PartCode } from './partCode.ts'
-import { createScene, type Color } from './scene'
+import { createScene, type Color, type Scene } from './scene'
 import { camera, pick } from './solid.ts'
 import type { Drawing } from './index'
 import type { World } from './world'
@@ -36,11 +37,11 @@ function themeColors(box: HTMLElement): Record<keyof typeof THEME, Color> {
 /** The KitBot to turn around. A part that is chosen says what it does, its port and its line of code. */
 export function robot3d(box: HTMLElement, { words: options }: Visual, world: World): Drawing {
   const parts = KITBOT_PARTS.map((id) => KITBOT.parts[id])
-  const meshes = parts.map((part) => part.mesh)
+  let meshes = parts.map((part) => part.mesh)
   const canvas = html('canvas')
   Object.assign(canvas, SIZE)
   canvas.setAttribute('aria-hidden', 'true')
-  const scene = createScene(canvas, meshes)
+  let scene: Scene | undefined
   const view = { turn: 35, tilt: 25, aspect: SIZE.width / SIZE.height }
   let chosen = KITBOT_PARTS.indexOf((options.part ?? 'feeder') as KitbotPart)
   let hovered = -1
@@ -113,9 +114,21 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
 
   const turn = slider('Turn', { min: -180, max: 180, step: 5, value: view.turn, unit: '\u00B0' }, (value) => ((view.turn = value), draw()))
   const tilt = slider('Tilt', { min: 0, max: 85, step: 5, value: view.tilt, unit: '\u00B0' }, (value) => ((view.tilt = value), draw()))
-  const noPicture = html('p', 'lesson-note', 'This browser cannot draw the model. The list below still names every part.')
-  const picture = html('div', '', ...(scene ? [canvas] : [noPicture]))
-  canvas.addEventListener('webglcontextlost', () => picture.replaceChildren(noPicture))
+  const picture = html('div', '', canvas)
+  const noPicture = (why: string) => picture.replaceChildren(html('p', 'lesson-note', `${why} The list below still names every part.`))
+  canvas.addEventListener('webglcontextlost', () => noPicture('This browser stopped drawing the model.'))
+  let disposed = false
+  const load = async () => {
+    const response = await fetch(modelFile)
+    if (!response.ok) throw new Error(`${response.status}`)
+    const shapes = readModel(await response.arrayBuffer())
+    if (disposed) return
+    meshes = KITBOT_PARTS.map((id, i) => [...(shapes[id] ?? []), ...parts[i].mesh])
+    scene = createScene(canvas, meshes)
+    if (scene) draw()
+    else noPicture('This browser cannot draw the model.')
+  }
+  load().catch(() => disposed || noPicture('The model could not be loaded.'))
   box.append(picture, html('div', 'visual-row', turn, tilt), html('div', 'visual-row', html('label', '', 'Part', list)), words, port, html('div', 'visual-row', open), html('p', 'lesson-note', KITBOT.note))
   choose(chosen)
 
@@ -139,6 +152,7 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
     },
     choose: (part) => choose(indexOf(part)),
     dispose() {
+      disposed = true
       latest = Infinity
       window.clearTimeout(timer)
       stopCode()

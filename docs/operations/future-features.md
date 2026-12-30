@@ -28,12 +28,6 @@ need is built.
 - Gap: no lesson holds a visual, a video or a word that points at code. [lesson-visuals.md](lesson-visuals.md) has the
   format and the lessons that could use each one. `lessons/README.md` does not mention them yet.
 
-### A real 3D model
-
-- Gap: `robot-3d` draws a KitBot of boxes and cylinders. Only the wheels stand where the lessons' code puts them.
-- Idea: load a model exported from CAD, with a mesh for each part name in `KITBOT_PARTS`. The licence of the published
-  KitBot CAD has to allow it, and the file has to stay small enough for a school network.
-
 ### Progress for mentors
 
 - Gap: progress lives in one browser's storage and can be saved to a file by hand.

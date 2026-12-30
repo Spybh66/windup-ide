@@ -1,11 +1,16 @@
 // The 3D model of the lesson visuals: its solids, its camera, and where its parts are in the code.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { KITBOT_PARTS } from '@frc-dev-wasm/learn'
 import { readProject } from '../src/robotmap/project.ts'
-import { KITBOT } from '../src/visuals/kitbotModel.ts'
+import { KITBOT, readModel } from '../src/visuals/kitbotModel.ts'
 import { partCode } from '../src/visuals/partCode.ts'
+import { ROLLERS } from '../src/visuals/kitbotSide.ts'
 import { box, camera, cylinder, normals, pick, project } from '../src/visuals/solid.ts'
+
+const file = await readFile(new URL('../src/visuals/kitbot.bin', import.meta.url))
+const shapes = readModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))
 
 test('every triangle of a solid faces out', () => {
   for (const solid of [box([1, 2, 3], [1, 2, 4]), ...['x', 'y', 'z'].map((axis) => cylinder([1, 2, 3], axis, 1, 2))]) {
@@ -33,7 +38,9 @@ test('the camera turns around the robot', () => {
 
 test('every part has a shape, and the whole robot stays in the picture', () => {
   assert.deepEqual(Object.keys(KITBOT.parts).sort(), [...KITBOT_PARTS].sort())
-  for (const { name, does, mesh } of Object.values(KITBOT.parts)) {
+  assert.ok(file.length < 250_000)
+  for (const [id, { name, does, mesh: solid }] of Object.entries(KITBOT.parts)) {
+    const mesh = [...(shapes[id] ?? []), ...solid]
     assert.ok(name && does && mesh.length && mesh.length % 9 === 0 && mesh.every(Number.isFinite), name)
     for (let turn = -180; turn < 180; turn += 45) {
       for (const tilt of [0, 25, 85]) {
@@ -42,6 +49,19 @@ test('every part has a shape, and the whole robot stays in the picture', () => {
       }
     }
   }
+})
+
+test('the drawing from the side has the rollers where the model has them', () => {
+  for (const [part, rollers] of [['launcher', [ROLLERS.launcher]], ['feeder', [ROLLERS.feeder]], ['intake', [ROLLERS.intake, ROLLERS.upperIntake]]]) {
+    const [x, z] = [0, 2].map((axis) => {
+      const all = shapes[part].filter((_, i) => i % 3 === axis)
+      return (all.reduce((low, v) => Math.min(low, v)) + all.reduce((high, v) => Math.max(high, v))) / 2
+    })
+    const middle = (axis) => rollers.reduce((sum, roller) => sum + roller[axis], 0) / rollers.length
+    assert.ok(Math.abs(middle('x') - (100 + x * 280)) < 2 && Math.abs(middle('y') - (150 - z * 280)) < 2, part)
+  }
+  // The launcher motor is on the robot's left and the feeder motor on its right
+  assert.ok(shapes['launcher-motor'][1] > 0 && shapes['feeder-motor'][1] < 0)
 })
 
 const PORTS = ['Ports.java', 'package r; public class Ports {\n  public static final int LAUNCHER = 15;\n}']
