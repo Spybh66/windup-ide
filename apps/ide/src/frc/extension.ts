@@ -24,6 +24,7 @@ import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
 import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
+import { MAP_COMMANDS, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
 import { realGitFolder } from '../workspace'
@@ -54,7 +55,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         { command: 'wpilib.openRobotProject', title: 'Open Robot Project', category: CATEGORY },
         { command: 'wpilib.stopSimulation', title: 'Stop Robot Simulation', category: CATEGORY },
         { command: 'wpilib.openSimGui', title: 'Open Simulation GUI', category: CATEGORY },
-        ...DS_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
+        ...DS_COMMANDS, ...MAP_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
         { command: 'wpilib.copyLink', title: 'Copy Link to This Project', category: CATEGORY },
@@ -105,7 +106,8 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
       // One project per window: a clone goes into the browser workspace and opens in place
       configurationDefaults: ownGit ? undefined : { 'git.defaultCloneDirectory': '/workspace', 'git.openAfterClone': 'always' },
       colors: ownGit ? gitContributions.colors : undefined,
-      viewsWelcome: ownGit ? gitContributions.viewsWelcome : undefined,
+      views: { explorer: [MAP_VIEW] },
+      viewsWelcome: [MAP_WELCOME, ...((ownGit && gitContributions.viewsWelcome) || [])],
       walkthroughs: [
         {
           id: 'wpilib.gettingStarted',
@@ -274,6 +276,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
 
   registerDriverStation(api)
   registerFieldFuel(api)
+  registerRobotMap(api)
   registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api, {

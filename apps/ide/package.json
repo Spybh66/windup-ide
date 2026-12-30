@@ -15,6 +15,7 @@
     "test:sim-view": "node tests/simView.mjs",
     "test:project-link": "node tests/projectLink.mjs",
     "test:field-fuel": "node tests/fieldFuel.mjs",
+    "test:robot-map": "node tests/robotMap.mjs",
     "test:compiler-help": "node tests/compilerHelp.mjs",
     "test:driver-station": "node tests/driverStation.mjs",
     "test:learn-catalog": "node tests/learnCatalog.mjs",

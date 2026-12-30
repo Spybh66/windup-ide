@@ -94,6 +94,15 @@ before the program reports a pose, because the server takes the robot's clock fr
 It leaves out a lot: pieces pass through each other, the robot drives through a hub, and the count, the hopper's size
 and the launch angle are plausible numbers, not measured ones.
 
+## Robot Map
+
+`apps/ide/src/robotmap` reads a project's Java source with a small reader of its own. The Java language server would be
+exact, but it is off by default and needs over a gigabyte of memory. The reader has no types beyond the project's own
+classes. When it is not sure it leaves a thing out. `KINDS` in `map.ts` lists the devices it knows.
+
+A vendor's or WPILib's rename makes entries disappear and breaks nothing else, so look at the map after an update of
+WPILib, with the examples it ships.
+
 ## Lessons
 
 `packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check
