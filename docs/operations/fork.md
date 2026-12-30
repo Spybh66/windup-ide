@@ -49,6 +49,14 @@ The setting `wpilib.simView` picks what opens when a simulation starts: `simgui`
 On first use the IDE sets AdvantageScope's coordinate system to the field centre, which is what WPILib 2027 uses.
 The default stays `simgui` until the Driver Station panel can enable the robot without the Simulation GUI.
 
+## Driver Station
+
+`apps/ide/src/driverstation` adds Driver Station commands (enable teleop, autonomous or test, disable, emergency
+stop) and a status bar item that shows the robot state while a simulation runs. Keyboard driving maps W A S D and
+the arrow keys to the two sticks of joystick 0, and takes the real Driver Station keys: Enter disables, Space
+e-stops, and `[` `]` `\\` held together enable. It sends the same `DriverStation` and `Joystick` bridge messages as
+the Simulation GUI. Both can be open at once, and the one that sent last wins.
+
 ## Not set up yet
 
 - **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has

@@ -1,0 +1,80 @@
+// The Driver Station's state rules, its bridge messages and keyboard driving.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce } from '../src/driverstation/core.ts'
+
+test('enable, disable and e-stop follow the real Driver Station', () => {
+  const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
+  assert.deepEqual(teleop, { mode: 'teleoperated', enabled: true, estopped: false })
+  assert.equal(reduce(teleop, { type: 'disable' }).enabled, false)
+  const stopped = reduce(teleop, { type: 'estop' })
+  assert.deepEqual(stopped, { mode: 'teleoperated', enabled: false, estopped: true })
+  // An e-stop holds until the robot program restarts
+  assert.deepEqual(reduce(stopped, { type: 'enable', mode: 'autonomous' }), stopped)
+  assert.deepEqual(reduce(stopped, { type: 'reset' }), DISABLED)
+})
+
+test('the DriverStation message attaches the station and carries the mode', () => {
+  const auto = reduce(DISABLED, { type: 'enable', mode: 'autonomous' })
+  assert.deepEqual(dsMessage(auto), {
+    type: 'DriverStation',
+    device: '',
+    data: { '>ds': true, '>robotMode': 1, '>enabled': true, '>estop': false, '>new_data': true }
+  })
+  assert.equal(dsMessage(reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })).data['>robotMode'], 2)
+  assert.equal(dsMessage(reduce(DISABLED, { type: 'enable', mode: 'test' })).data['>robotMode'], 3)
+  assert.equal(dsMessage(DISABLED).data['>enabled'], false)
+})
+
+test('the status line names the state', () => {
+  assert.equal(describe(DISABLED), 'Disabled')
+  assert.equal(describe(reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })), 'Teleop')
+  assert.equal(describe(reduce(DISABLED, { type: 'estop' })), 'E-Stopped')
+})
+
+test('held keys become gamepad axes and buttons', () => {
+  const stick = new KeyboardJoystick()
+  assert.deepEqual(stick.message().data['>axes'], [0, 0, 0, 0, 0, 0])
+  assert.equal(stick.set('KeyW', true), true)
+  // A key that repeats while held changes nothing
+  assert.equal(stick.set('KeyW', true), false)
+  stick.set('KeyD', true)
+  stick.set('ArrowLeft', true)
+  stick.set('KeyE', true)
+  stick.set('KeyJ', true)
+  const message = stick.message(2)
+  assert.equal(message.type, 'Joystick')
+  assert.equal(message.device, '2')
+  // Forward on a stick is negative Y
+  assert.deepEqual(message.data['>axes'], [1, -1, 0, 1, -1, 0])
+  assert.deepEqual(message.data['>buttons'], [true, false, false, false, false, false])
+  assert.deepEqual(message.data['>povs'], [0])
+  // Opposite keys cancel
+  stick.set('KeyS', true)
+  assert.equal(stick.message().data['>axes'][1], 0)
+  assert.equal(stick.clear(), true)
+  assert.deepEqual(stick.message().data['>axes'], [0, 0, 0, 0, 0, 0])
+  assert.equal(stick.clear(), false)
+})
+
+test('keys that are not driving keys are left alone', () => {
+  const stick = new KeyboardJoystick()
+  assert.equal(isDriveKey('KeyZ'), false)
+  assert.equal(stick.set('KeyZ', true), false)
+  assert.equal(isDriveKey('Enter'), false)
+})
+
+test('Driver Station keys: Enter disables, Space e-stops, the three brackets enable', () => {
+  const keys = new DsKeys()
+  assert.equal(keys.set('Enter', true), 'disable')
+  assert.equal(keys.set('Enter', true), undefined)
+  keys.set('Enter', false)
+  assert.equal(keys.set('Space', true), 'estop')
+  assert.equal(keys.set('BracketLeft', true), undefined)
+  assert.equal(keys.set('BracketRight', true), undefined)
+  assert.equal(keys.set('Backslash', true), 'enable')
+  keys.set('Backslash', false)
+  assert.equal(keys.set('Backslash', true), 'enable')
+  keys.clear()
+  assert.equal(keys.set('Backslash', true), undefined)
+})

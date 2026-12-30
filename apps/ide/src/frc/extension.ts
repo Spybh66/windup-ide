@@ -15,6 +15,7 @@ import { NotRobotProject, type FrcHost, type FrcServices, type FrcServicesFactor
 import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
 import { showAdvantageScope } from './advantageScopeView'
+import { DS_COMMANDS, registerDriverStation } from '../driverstation'
 import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
@@ -47,6 +48,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         { command: 'wpilib.openRobotProject', title: 'Open Robot Project', category: CATEGORY },
         { command: 'wpilib.stopSimulation', title: 'Stop Robot Simulation', category: CATEGORY },
         { command: 'wpilib.openSimGui', title: 'Open Simulation GUI', category: CATEGORY },
+        ...DS_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
         { command: 'wpilib.importZip', title: 'Import Project from Zip', category: CATEGORY },
@@ -257,6 +259,8 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   if (vscodeWpilib) registerVscodeWpilib(vscodeWpilib, host, services, gitHandle)
   registerVscodeJava(api, services, host.log).catch((error: unknown) => host.log(`Java language support did not start: ${String(error)}\n`))
   registerCopilot(gitHandle, createAgentTerminal(api, services, gitHandle)).catch((error: unknown) => host.log(`GitHub Copilot did not start: ${String(error)}\n`))
+
+  registerDriverStation(api)
 
   const status = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 100)
   status.text = '$(circuit-board) WPILib'
