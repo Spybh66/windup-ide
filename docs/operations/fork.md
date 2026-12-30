@@ -61,8 +61,12 @@ the Simulation GUI. Both can be open at once, and the one that sent last wins.
 
 `packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check
 evaluators (`compiles`, `junit`, `source`, `console`, `nt`, `hal`) and the state machine that walks a learner through
-the steps and survives a reload. It has no browser or editor imports and is tested with `node --test`. The sidebar
-that shows a lesson, the code that gathers evidence for the checks, and the lesson content are not written yet.
+the steps and survives a reload. It has no browser or editor imports and is tested with `node --test`. Lessons live under `lessons/<track>/<folder>/`: a `lesson.json`, and one Markdown file for each step. A track's
+`track.json` gives the order. `pnpm check-lessons` validates all of them, and CI runs it through `test:scripts`.
+Lesson files are JSON, not YAML, so the checker needs no parser dependency.
+
+The sidebar that shows a lesson and the code that gathers evidence for the checks are not written yet. The one
+lesson so far, `hello-robot`, has not been walked through in a built IDE.
 
 ## Not set up yet
 

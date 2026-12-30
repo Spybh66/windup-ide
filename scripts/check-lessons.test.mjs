@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { checkLessons } from './check-lessons.mjs'
+
+function tree(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lessons-'))
+  for (const [file, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+    fs.writeFileSync(path.join(root, file), typeof content === 'string' ? content : JSON.stringify(content))
+  }
+  return root
+}
+const lesson = (id, extra = {}) => ({ id, title: id, version: 1, steps: [{ id: 'a', title: 'A', text: 'steps/a.md' }], ...extra })
+
+test('the lessons of this repository are valid', () => {
+  assert.deepEqual(checkLessons(path.resolve(import.meta.dirname, '..', 'lessons')), [])
+})
+
+test('a valid tree has no problems', () => {
+  const root = tree({
+    't/track.json': { id: 't', title: 'T', lessons: ['01-a', '02-b'] },
+    't/01-a/lesson.json': lesson('a'),
+    't/01-a/steps/a.md': '# A\n',
+    't/02-b/lesson.json': lesson('b', { prerequisites: ['a'] }),
+    't/02-b/steps/a.md': '# B\n'
+  })
+  assert.deepEqual(checkLessons(root), [])
+})
+
+test('problems name the file', () => {
+  const root = tree({
+    't/track.json': { id: 'other', title: 'T', lessons: ['01-a', '02-b', '03-c'] },
+    't/01-a/lesson.json': lesson('a', { prerequisites: ['b'] }),
+    't/01-a/steps/a.md': 'no heading\n',
+    't/02-b/lesson.json': lesson('a'),
+    't/03-c/lesson.json': '{ broken',
+    't/04-d/lesson.json': lesson('d'),
+    'u/readme.txt': 'no track file'
+  })
+  const problems = checkLessons(root).map((p) => p.replace(root, '').replaceAll('\\', '/'))
+  for (const expected of [
+    '/t/track.json: id must be the folder name t',
+    '/t/track.json: lessons does not list the folder 04-d',
+    '/t/01-a/lesson.json: prerequisite b is not an earlier lesson of this track',
+    '/t/01-a/steps/a.md: must start with a "# " heading',
+    '/t/02-b/lesson.json: id a is also used by',
+    '/t/02-b/lesson.json: step a names steps/a.md, which is missing',
+    '/t/03-c/lesson.json: is not valid JSON',
+    '/u/track.json: is missing'
+  ]) {
+    assert.ok(problems.some((p) => p.startsWith(expected)), `missing: ${expected}\n${problems.join('\n')}`)
+  }
+  assert.match(checkLessons(path.join(root, 'none'))[0], /has no tracks/)
+})

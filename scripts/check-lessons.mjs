@@ -1,0 +1,70 @@
+// Checks every lesson under lessons/: the track file, each lesson.json against the lesson format, and that every
+// file a lesson names is there. Run by CI, and by `pnpm check-lessons`.
+import fs from 'node:fs'
+import path from 'node:path'
+import { lessonProblems } from '../packages/learn/src/index.ts'
+
+const readJson = (file) => {
+  try {
+    return { value: JSON.parse(fs.readFileSync(file, 'utf8')) }
+  } catch (error) {
+    return { problem: fs.existsSync(file) ? `is not valid JSON: ${error.message}` : 'is missing' }
+  }
+}
+
+/** Every problem under a lessons folder, each with the file it is in. */
+export function checkLessons(root) {
+  const problems = []
+  const ids = new Map()
+  const tracks = fs.existsSync(root) ? fs.readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()) : []
+  if (tracks.length === 0) problems.push(`${root}: has no tracks`)
+  for (const { name: trackName } of tracks) {
+    const trackFile = path.join(root, trackName, 'track.json')
+    const track = readJson(trackFile)
+    if (track.problem) {
+      problems.push(`${trackFile}: ${track.problem}`)
+      continue
+    }
+    const { id, title, lessons } = track.value ?? {}
+    if (id !== trackName) problems.push(`${trackFile}: id must be the folder name ${trackName}`)
+    if (typeof title !== 'string' || !title.trim()) problems.push(`${trackFile}: title must be text`)
+    const listed = Array.isArray(lessons) && lessons.every((l) => typeof l === 'string') ? lessons : []
+    if (listed.length === 0) problems.push(`${trackFile}: lessons must list at least one lesson folder`)
+    const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+    for (const folder of folders) if (!listed.includes(folder)) problems.push(`${trackFile}: lessons does not list the folder ${folder}`)
+
+    const earlier = new Set()
+    for (const folder of listed) {
+      const lessonFile = path.join(root, trackName, folder, 'lesson.json')
+      const lesson = readJson(lessonFile)
+      if (lesson.problem) {
+        problems.push(`${lessonFile}: ${lesson.problem}`)
+        continue
+      }
+      const found = lessonProblems(lesson.value)
+      problems.push(...found.map((problem) => `${lessonFile}: ${problem}`))
+      if (found.length) continue
+      const value = lesson.value
+      if (ids.has(value.id)) problems.push(`${lessonFile}: id ${value.id} is also used by ${ids.get(value.id)}`)
+      ids.set(value.id, lessonFile)
+      for (const needed of value.prerequisites ?? []) {
+        if (!earlier.has(needed)) problems.push(`${lessonFile}: prerequisite ${needed} is not an earlier lesson of this track`)
+      }
+      earlier.add(value.id)
+      for (const step of value.steps) {
+        const textFile = path.join(root, trackName, folder, step.text)
+        if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)
+        else if (!fs.readFileSync(textFile, 'utf8').startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
+      }
+    }
+  }
+  return problems
+}
+
+if (import.meta.filename === path.resolve(process.argv[1] ?? '')) {
+  const root = path.resolve(import.meta.dirname, '..', 'lessons')
+  const problems = checkLessons(root)
+  for (const problem of problems) console.error(path.relative(path.dirname(root), problem))
+  console.log(problems.length ? `${problems.length} lesson problem${problems.length === 1 ? '' : 's'}` : 'lessons are valid')
+  process.exit(problems.length ? 1 : 0)
+}

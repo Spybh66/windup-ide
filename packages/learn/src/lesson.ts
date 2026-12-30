@@ -33,6 +33,8 @@ export interface Lesson {
   title: string
   version: number
   prerequisites?: string[]
+  /** The WPILib template the lesson's project starts from, for example Timed Robot. */
+  template?: string
   layout?: string
   steps: Step[]
 }
@@ -116,6 +118,7 @@ export function lessonProblems(lesson: unknown): string[] {
   if (!isText(lesson.title)) problems.push('title: must be text')
   if (!Number.isInteger(lesson.version) || (lesson.version as number) < 1) problems.push('version: must be a whole number from 1')
   if (lesson.prerequisites !== undefined && !(Array.isArray(lesson.prerequisites) && lesson.prerequisites.every(isText))) problems.push('prerequisites: must be a list of lesson ids')
+  if (lesson.template !== undefined && !isText(lesson.template)) problems.push('template: must be text')
   if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) return [...problems, 'steps: needs at least one step']
 
   const seen = new Set<string>()
