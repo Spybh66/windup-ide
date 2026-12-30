@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce } from '../src/driverstation/core.ts'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, isDriveKey, reduce } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -79,4 +79,19 @@ test('Driver Station keys: Enter disables, Space e-stops, the three brackets ena
   assert.equal(keys.set('Backslash', true), 'enable')
   keys.clear()
   assert.equal(keys.set('Backslash', true), undefined)
+})
+
+test('the station is sent only when one was picked', () => {
+  assert.equal('>station' in dsMessage(DISABLED).data, false)
+  const data = dsMessage(DISABLED, 'blue2').data
+  assert.equal(data['>station'], 'blue2')
+  // The robot applies a message when it reads new_data, so that key stays last
+  assert.equal(Object.keys(data).at(-1), '>new_data')
+})
+
+test('elapsed time reads as minutes and seconds', () => {
+  assert.equal(formatElapsed(0), '0:00')
+  assert.equal(formatElapsed(7.9), '0:07')
+  assert.equal(formatElapsed(75), '1:15')
+  assert.equal(formatElapsed(-3), '0:00')
 })

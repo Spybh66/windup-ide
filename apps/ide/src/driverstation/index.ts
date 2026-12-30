@@ -1,12 +1,15 @@
 import type * as vscode from 'vscode'
+import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce, type DsState, type RobotMode } from './core'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce, type DsState, type RobotMode, type Station } from './core'
+import { renderDsPanel } from './panel'
 
-// A small Driver Station for the running simulation: enable, disable, e-stop and keyboard driving, without the
-// Simulation GUI. It talks to the robot program through the sim host, as the Simulation GUI does.
+// A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
+// alliance station and keyboard driving, without the Simulation GUI. It talks to the robot program through the sim host, as the Simulation GUI does.
 
 const CATEGORY = 'WPILib'
+const VIEW_ID = 'wpilib.ds.view'
 
 export const DS_COMMANDS = [
   { command: 'wpilib.ds.show', title: 'Driver Station', category: CATEGORY },
@@ -48,6 +51,9 @@ export function registerDriverStation(api: typeof vscode): void {
   let state: DsState = DISABLED
   let lastMode: RobotMode = 'teleoperated'
   let keyboard = false
+  let station: Station | undefined
+  let enabledAt: number | undefined
+  const listeners = new Set<() => void>()
   const joystick = new KeyboardJoystick()
   const keys = new DsKeys()
 
@@ -59,6 +65,7 @@ export function registerDriverStation(api: typeof vscode): void {
     item.backgroundColor = state.estopped ? new api.ThemeColor('statusBarItem.errorBackground') : state.enabled ? new api.ThemeColor('statusBarItem.warningBackground') : undefined
     if (host.status() === 'stopped') item.hide()
     else item.show()
+    for (const listener of listeners) listener()
   }
 
   const apply = (action: Parameters<typeof reduce>[1]) => {
@@ -66,9 +73,11 @@ export function registerDriverStation(api: typeof vscode): void {
       void api.window.showInformationMessage('Start a simulation first: the Driver Station controls a running robot program.')
       return
     }
+    const was = state.enabled
     state = reduce(state, action)
     if (state.enabled) lastMode = state.mode
-    host.send(dsMessage(state))
+    if (state.enabled !== was) enabledAt = state.enabled ? performance.now() : undefined
+    host.send(dsMessage(state, station))
     render()
   }
   const sendJoystick = () => {
@@ -125,6 +134,7 @@ export function registerDriverStation(api: typeof vscode): void {
     // A new robot program starts disabled, and an e-stop ends with the program
     if (status !== 'running') {
       state = DISABLED
+      enabledAt = undefined
       joystick.clear()
       keys.clear()
     }
@@ -138,20 +148,40 @@ export function registerDriverStation(api: typeof vscode): void {
   api.commands.registerCommand('wpilib.ds.estop', () => apply({ type: 'estop' }))
   // A caller such as a lesson passes true or false to set it; the command palette passes nothing and toggles
   api.commands.registerCommand('wpilib.ds.toggleKeyboard', (on?: unknown) => setKeyboard(typeof on === 'boolean' ? on : !keyboard))
-  api.commands.registerCommand('wpilib.ds.show', async () => {
-    const picked = await api.window.showQuickPick(
-      [
-        { label: '$(play) Enable Teleop', command: 'wpilib.ds.enableTeleop' },
-        { label: '$(play) Enable Autonomous', command: 'wpilib.ds.enableAutonomous' },
-        { label: '$(play) Enable Test', command: 'wpilib.ds.enableTest' },
-        { label: '$(debug-stop) Disable', command: 'wpilib.ds.disable' },
-        { label: '$(error) Emergency Stop', command: 'wpilib.ds.estop' },
-        { label: `$(keyboard) Keyboard Driving: turn ${keyboard ? 'off' : 'on'}`, command: 'wpilib.ds.toggleKeyboard' }
-      ],
-      { placeHolder: `Driver Station: ${describe(state)}` }
-    )
-    if (picked) await api.commands.executeCommand(picked.command)
+  registerCustomView({
+    id: VIEW_ID,
+    name: 'Driver Station',
+    location: ViewContainerLocation.Panel,
+    renderBody: (container) =>
+      renderDsPanel(container, {
+        state: () => state,
+        mode: () => lastMode,
+        running: () => host.status() === 'running',
+        keyboard: () => keyboard,
+        station: () => station,
+        enabledSeconds: () => (enabledAt === undefined ? undefined : (performance.now() - enabledAt) / 1000),
+        // As on the real Driver Station, changing the mode disables the robot
+        selectMode(mode) {
+          if (state.enabled) apply({ type: 'disable' })
+          lastMode = mode
+          render()
+        },
+        enable: () => apply({ type: 'enable', mode: lastMode }),
+        disable: () => apply({ type: 'disable' }),
+        estop: () => apply({ type: 'estop' }),
+        setKeyboard,
+        setStation(next) {
+          station = next
+          if (host.status() === 'running') host.send(dsMessage(state, station))
+          render()
+        },
+        onChange(listener) {
+          listeners.add(listener)
+          return { dispose: () => listeners.delete(listener) }
+        }
+      })
   })
+  api.commands.registerCommand('wpilib.ds.show', () => api.commands.executeCommand(`${VIEW_ID}.focus`))
 
   render()
 }

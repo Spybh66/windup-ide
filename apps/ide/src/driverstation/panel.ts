@@ -1,0 +1,149 @@
+import { STATIONS, describe, formatElapsed, type DsState, type RobotMode, type Station } from './core'
+
+// The Driver Station panel: the controls a driver has at a match, drawn with the workbench's own colors.
+// It holds no state of its own. Everything it shows comes from the model, and every button calls the model.
+
+export interface DsPanelModel {
+  state(): DsState
+  /** The mode Enable starts. */
+  mode(): RobotMode
+  /** True while a robot program runs. */
+  running(): boolean
+  keyboard(): boolean
+  station(): Station | undefined
+  /** Seconds since the robot was enabled, or undefined while it is disabled. */
+  enabledSeconds(): number | undefined
+  selectMode(mode: RobotMode): void
+  enable(): void
+  disable(): void
+  estop(): void
+  setKeyboard(on: boolean): void
+  setStation(station: Station): void
+  onChange(listener: () => void): { dispose(): void }
+}
+
+const STYLE = `
+.ds-panel { display: flex; flex-wrap: wrap; gap: 18px 28px; padding: 12px 16px; align-items: flex-start; overflow: auto; height: 100%; box-sizing: border-box; }
+.ds-panel .ds-group { display: flex; flex-direction: column; gap: 6px; }
+.ds-panel .ds-label { color: var(--vscode-descriptionForeground); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; }
+.ds-panel .ds-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ds-panel button, .ds-panel select { font: inherit; border: 1px solid var(--vscode-button-border, transparent); border-radius: 3px; padding: 5px 12px; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
+.ds-panel select { background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); border-color: var(--vscode-dropdown-border); }
+.ds-panel button.selected { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.ds-panel button:disabled { opacity: 0.5; cursor: default; }
+.ds-panel button.ds-enable, .ds-panel button.ds-disable, .ds-panel button.ds-estop { font-weight: 600; min-width: 92px; padding: 9px 14px; color: var(--vscode-button-foreground); }
+.ds-panel button.ds-enable { background: var(--vscode-charts-green); }
+.ds-panel button.ds-disable { background: var(--vscode-charts-red); }
+.ds-panel button.ds-estop { background: var(--vscode-statusBarItem-errorBackground); color: var(--vscode-statusBarItem-errorForeground); }
+.ds-panel .ds-status { font-size: 1.25em; font-weight: 600; }
+.ds-panel .ds-status.enabled { color: var(--vscode-charts-green); }
+.ds-panel .ds-status.estopped { color: var(--vscode-charts-red); }
+.ds-panel .ds-note { color: var(--vscode-descriptionForeground); max-width: 46ch; line-height: 1.4; }
+.ds-panel label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+`
+
+const MODES: Array<{ mode: RobotMode; label: string }> = [
+  { mode: 'teleoperated', label: 'Teleop' },
+  { mode: 'autonomous', label: 'Autonomous' },
+  { mode: 'test', label: 'Test' }
+]
+const STATION_LABELS: Record<Station, string> = { red1: 'Red 1', red2: 'Red 2', red3: 'Red 3', blue1: 'Blue 1', blue2: 'Blue 2', blue3: 'Blue 3' }
+export const KEYS_NOTE =
+  'W A S D is the left stick, the arrow keys the right stick, Q and E the triggers, J K U I the A B X Y buttons. Enter disables and Space e-stops. Keys typed into an editor are left alone.'
+
+function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag)
+  if (className) element.className = className
+  if (text !== undefined) element.textContent = text
+  return element
+}
+
+/** Draws the panel into a container and keeps it in step with the model until disposed. */
+export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { dispose(): void } {
+  const style = make('style')
+  style.textContent = STYLE
+  const root = make('div', 'ds-panel')
+  container.append(style, root)
+
+  const group = (label: string, ...children: HTMLElement[]) => {
+    const element = make('div', 'ds-group')
+    element.append(make('div', 'ds-label', label), ...children)
+    root.append(element)
+    return element
+  }
+  const row = (...children: HTMLElement[]) => {
+    const element = make('div', 'ds-row')
+    element.append(...children)
+    return element
+  }
+
+  const status = make('div', 'ds-status')
+  const time = make('div', 'ds-note')
+  group('Robot', status, time)
+
+  const modeButtons = MODES.map(({ mode, label }) => {
+    const button = make('button', undefined, label)
+    button.addEventListener('click', () => model.selectMode(mode))
+    return { mode, button }
+  })
+  group('Mode', row(...modeButtons.map((m) => m.button)))
+
+  const enable = make('button', 'ds-enable', 'Enable')
+  enable.addEventListener('click', () => model.enable())
+  const disable = make('button', 'ds-disable', 'Disable')
+  disable.addEventListener('click', () => model.disable())
+  const estop = make('button', 'ds-estop', 'E-Stop')
+  estop.title = 'Stops the robot until the robot program is started again'
+  estop.addEventListener('click', () => model.estop())
+  group('Control', row(enable, disable, estop))
+
+  const station = make('select')
+  station.setAttribute('aria-label', 'Alliance station')
+  station.append(new Option('Not set', ''), ...STATIONS.map((value) => new Option(STATION_LABELS[value], value)))
+  station.addEventListener('change', () => {
+    if (station.value) model.setStation(station.value as Station)
+  })
+  group('Alliance station', station)
+
+  const keyboard = make('input')
+  keyboard.type = 'checkbox'
+  keyboard.addEventListener('change', () => model.setKeyboard(keyboard.checked))
+  const keyboardLabel = make('label')
+  keyboardLabel.append(keyboard, 'Use the keyboard as a gamepad')
+  group('Gamepad', keyboardLabel, make('div', 'ds-note', KEYS_NOTE))
+
+  const update = () => {
+    const state = model.state()
+    const running = model.running()
+    status.textContent = running ? describe(state) : 'No robot program running'
+    status.className = `ds-status${state.estopped ? ' estopped' : state.enabled ? ' enabled' : ''}`
+    const seconds = model.enabledSeconds()
+    time.textContent = !running ? 'Start a simulation to use the controls.' : seconds === undefined ? 'Not enabled' : `Enabled for ${formatElapsed(seconds)}`
+    for (const { mode, button } of modeButtons) {
+      button.classList.toggle('selected', model.mode() === mode)
+      button.setAttribute('aria-pressed', String(model.mode() === mode))
+      button.disabled = !running
+    }
+    enable.disabled = !running || state.enabled || state.estopped
+    disable.disabled = !running || !state.enabled
+    estop.disabled = !running || state.estopped
+    station.disabled = !running
+    station.value = model.station() ?? ''
+    keyboard.checked = model.keyboard()
+  }
+  update()
+  const subscription = model.onChange(update)
+  // The clock moves without any change in the model
+  const tick = window.setInterval(() => {
+    if (model.enabledSeconds() !== undefined) update()
+  }, 500)
+
+  return {
+    dispose() {
+      subscription.dispose()
+      window.clearInterval(tick)
+      style.remove()
+      root.remove()
+    }
+  }
+}

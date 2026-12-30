@@ -34,13 +34,33 @@ export function reduce(state: DsState, action: { type: 'enable'; mode: RobotMode
   }
 }
 
-/** The DriverStation message for a state. `>ds` attaches the Driver Station, without it the robot stays disabled. */
-export function dsMessage(state: DsState): DsMessage {
+/** Where the driver stands: the robot code reads its alliance and position from this. */
+export const STATIONS = ['red1', 'red2', 'red3', 'blue1', 'blue2', 'blue3'] as const
+export type Station = (typeof STATIONS)[number]
+
+/**
+ * The DriverStation message for a state. `>ds` attaches the Driver Station, without it the robot stays disabled.
+ * The station is sent only when given, so the robot program's own default stands until the user picks one.
+ */
+export function dsMessage(state: DsState, station?: Station): DsMessage {
   return {
     type: 'DriverStation',
     device: '',
-    data: { '>ds': true, '>robotMode': MODE_NUMBER[state.mode], '>enabled': state.enabled, '>estop': state.estopped, '>new_data': true }
+    data: {
+      '>ds': true,
+      '>robotMode': MODE_NUMBER[state.mode],
+      '>enabled': state.enabled,
+      '>estop': state.estopped,
+      ...(station ? { '>station': station } : {}),
+      '>new_data': true
+    }
   }
+}
+
+/** Time since enabling as the panel shows it: 7 is 0:07, 75 is 1:15. */
+export function formatElapsed(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }
 
 /** One line for the status bar. */
