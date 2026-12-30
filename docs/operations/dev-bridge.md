@@ -41,6 +41,7 @@ pnpm dev-bridge call nt.get '{"name":"/SmartDashboard/Speed"}'
 | `sim.send` | `message` | sends a bridge message to the robot program |
 | `nt.topics` | `filter` | NetworkTables topic names and types |
 | `nt.get` | `name` | a topic's latest value |
+| `nt.set` | `name`, `type`, `value` | publishes a value as a dashboard would, so the robot program reads it |
 
 ## How it works, and its limits
 

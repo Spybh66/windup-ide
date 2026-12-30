@@ -5,7 +5,7 @@
 //   node scripts/dev-bridge.mjs call <method> [json]     run one method in the page and print the result
 //
 // Methods: ping, fs.list, fs.read, fs.write, fs.delete, vscode.command, vscode.commands, console.tail, build, test, config.get, config.set,
-// sim.start, sim.stop, sim.status, sim.snapshot, sim.send, nt.topics, nt.get. See docs/operations/dev-bridge.md.
+// sim.start, sim.stop, sim.status, sim.snapshot, sim.send, nt.topics, nt.get, nt.set. See docs/operations/dev-bridge.md.
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'

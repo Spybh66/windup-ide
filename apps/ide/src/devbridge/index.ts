@@ -75,6 +75,13 @@ function handlers(api: typeof vscode, tools: BridgeTools): BridgeHandlers {
       const topic = need(ntServer(), 'the NetworkTables server').getTopics().find((t) => t.name === name)
       if (!topic) throw new Error(`no topic ${name}`)
       return { name: topic.name, type: topic.type, value: jsonValue(topic.value) }
+    },
+    // Publishes a value as a dashboard would, so the robot program reads it
+    'nt.set': (params) => {
+      const type = stringParam(params, 'type')
+      const value = params.value
+      if (!(typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string')) throw new Error('parameter value must be a number, a boolean or text')
+      need(ntServer(), 'the NetworkTables server').publish(stringParam(params, 'name'), type, value)
     }
   }
 }
