@@ -38,23 +38,41 @@ on this computer or another one.
 The file holds progress only. Your code lives in the project: push it to a Git host or download the project to
 move it.
 
-## The first track
+## The tracks
 
-"Java from zero, on a robot" assumes no programming background. Its twelve lessons go from printing a line to a
-robot that drives to a mark and stops on it:
+"Java from zero, on a robot" assumes no programming background. Its two lessons change a robot program for the
+first time:
 
 1. Hello, robot
 2. Variables: count the loops
-3. Objects: spin a motor
-4. Input: drive with a stick
-5. Decisions: run while a button is held
-6. Telemetry: see inside the robot
-7. Autonomous: run for two seconds
-8. Methods: name a piece of work
-9. Arithmetic: drive the robot
-10. Classes: put the robot on a field
-11. Return values: drive exactly two meters
-12. Proportional control: slow down to stop
+
+"Program the 2026 KitBot" follows it. Its twelve lessons build the whole program for the 2026 KitBot, laid out the
+way a competition team lays out its code: a class for each mechanism, Commands v3, a hardware layer with a
+simulated version, and AdvantageKit logging. It works on a project made from the **Command v3 Robot** template.
+
+1. Meet the 2026 KitBot
+2. Constants: give every number a name
+3. Interfaces: the hardware layer
+4. Commands: a mechanism and its first command
+5. Triggers: bind a button
+6. Lambdas: drive with the sticks
+7. Logging: see the robot on the field
+8. Sequences: a command with steps
+9. Autonomous: a routine with no driver
+10. Return values: drive a set distance
+11. Proportional control: slow down to stop
+12. Real motors: from the simulator to the robot
+
+The first KitBot lesson starts by selecting **Start with this lesson's code**, which swaps the template's example
+robot for the start of the KitBot program and adds the AdvantageKit library to the project. The first build after
+that downloads AdvantageKit, so it needs a connection.
+
+The KitBot lessons drive with one controller: the left stick and the right stick drive, the left bumper runs the
+intake, the right bumper launches, and the bottom face button ejects. With keyboard driving on, those are W and S,
+the arrow keys, O, P and J.
+
+The last lesson shows the classes a real robot with Kraken X60 motors would add. It is for reading: that code is
+not built or checked in the browser.
 
 ## Writing lessons
 

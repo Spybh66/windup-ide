@@ -1,0 +1,137 @@
+{
+  "id": "a-mechanism-and-its-first-command",
+  "title": "Commands: a mechanism and its first command",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "the-hardware-layer"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Mechanisms and commands",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "add",
+      "title": "The Fuel mechanism",
+      "text": "steps/add.md",
+      "hints": [
+        "Select both Add the file for me buttons. Fuel.java and FuelConstants.java appear in the folder subsystems/fuel."
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "from": "starter/Fuel.java"
+        },
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "from": "starter/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "class\\s+Fuel\\s+implements\\s+Mechanism",
+          "label": "the project has the Fuel mechanism"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "INTAKE_LAUNCHER_VOLTS\\s*=",
+          "label": "the project has the fuel constants"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "lambda",
+      "title": "Code you hand to someone else",
+      "text": "steps/lambda.md"
+    },
+    {
+      "id": "intake",
+      "title": "Write the intake command",
+      "text": "steps/intake.md",
+      "hints": [
+        "The method goes in Fuel.java, after the `}` that ends `stop` and before the last `}` of the file.",
+        "Count the brackets on the line `})`. The `}` ends the lambda block and the `)` ends `this.run(`.",
+        "The three lines inside the lambda are `launcher.setVolts(FuelConstants.INTAKE_LAUNCHER_VOLTS);`, `feeder.setVolts(FuelConstants.INTAKE_FEEDER_VOLTS);` and `c.park();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+intake\\(\\s*\\)",
+          "label": "Fuel has a method named intake that gives back a Command"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*setVolts\\(\\s*FuelConstants\\s*\\.\\s*INTAKE_LAUNCHER_VOLTS\\s*\\)\\s*;",
+          "label": "the command starts the launcher roller"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "feeder\\s*\\.\\s*setVolts\\(\\s*FuelConstants\\s*\\.\\s*INTAKE_FEEDER_VOLTS\\s*\\)\\s*;",
+          "label": "the command starts the feeder roller"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\w+\\s*\\.\\s*park\\(\\s*\\)\\s*;",
+          "label": "the command parks"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\.\\s*named\\(\\s*\"Intake\"\\s*\\)",
+          "label": "the command is named Intake"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "Park, cancel, name",
+      "text": "steps/parts.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

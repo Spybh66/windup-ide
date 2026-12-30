@@ -1,0 +1,113 @@
+{
+  "id": "the-hardware-layer",
+  "title": "Interfaces: the hardware layer",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "constants-and-ports"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "why",
+      "title": "Why the code does not talk to motors directly",
+      "text": "steps/why.md"
+    },
+    {
+      "id": "interface",
+      "title": "An interface: a list of promises",
+      "text": "steps/interface.md",
+      "hints": [
+        "Select Add the file for me. A file named RollerIO.java opens, in the new folder subsystems/fuel."
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+          "from": "starter/RollerIO.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+          "matches": "public\\s+interface\\s+RollerIO",
+          "label": "the project has the RollerIO interface"
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "title": "Inputs: what the hardware reports",
+      "text": "steps/inputs.md",
+      "hints": [
+        "The new line goes in RollerIO.java, inside `class RollerInputs {`, after the `volts` line.",
+        "The line is `public double currentAmps = 0.0;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIO.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+          "matches": "public\\s+double\\s+currentAmps\\s*=\\s*0(\\.0)?\\s*;",
+          "label": "the inputs have currentAmps"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "sim",
+      "title": "A simulated roller",
+      "text": "steps/sim.md",
+      "hints": [
+        "Select Add the file for me first. The new line goes in RollerIOSim.java, in `updateInputs`, after `inputs.volts = volts;`.",
+        "The line is `inputs.currentAmps = sim.getMotorCurrent();`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+          "from": "starter/RollerIOSim.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+          "matches": "class\\s+RollerIOSim\\s+implements\\s+RollerIO",
+          "label": "the project has the simulated roller"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+          "matches": "inputs\\s*\\.\\s*currentAmps\\s*=\\s*sim\\s*\\.\\s*getMotorCurrent\\(\\s*\\)\\s*;",
+          "label": "the simulated roller reports its current"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -2,5 +2,5 @@
   "id": "java-on-a-robot",
   "title": "Java from zero, on a robot",
   "summary": "Learn Java by making a simulated robot do things. No programming experience needed.",
-  "lessons": ["01-hello-robot", "02-count-the-loops", "03-spin-a-motor", "04-drive-with-a-stick", "05-decide-with-a-button", "06-see-inside-the-robot", "07-run-by-itself", "08-name-a-piece-of-work", "09-drive-the-robot", "10-see-it-on-the-field", "11-drive-two-meters", "12-slow-down-to-stop"]
+  "lessons": ["01-hello-robot", "02-count-the-loops"]
 }

@@ -24,17 +24,17 @@ A new lesson appears in the IDE once its folder is listed in `track.json`.
 
 ```json
 {
-  "id": "spin-a-motor",
-  "title": "Objects: spin a motor",
+  "id": "count-the-loops",
+  "title": "Variables: count the loops",
   "version": 1,
   "template": "Timed Robot",
-  "prerequisites": ["count-the-loops"],
+  "prerequisites": ["hello-robot"],
   "steps": [
-    { "id": "what", "title": "What a motor controller is", "text": "steps/what.md" },
+    { "id": "why", "title": "Why a robot needs memory", "text": "steps/why.md" },
     {
-      "id": "create",
-      "title": "Make a motor object",
-      "text": "steps/create.md",
+      "id": "declare",
+      "title": "Make a variable",
+      "text": "steps/declare.md",
       "hints": ["The first hint.", "A stronger hint."],
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
       "checks": [{ "type": "compiles" }]
@@ -43,7 +43,7 @@ A new lesson appears in the IDE once its folder is listed in `track.json`.
 }
 ```
 
-- `id` is lowercase words joined by hyphens. It is the lesson's address (`?lesson=spin-a-motor`) and the key of the
+- `id` is lowercase words joined by hyphens. It is the lesson's address (`?lesson=count-the-loops`) and the key of the
   learner's stored progress, so do not change it once learners have used the lesson.
 - Raise `version` when steps are added, removed or reordered. Learners keep the steps they passed and are put on
   the first step they have not.
@@ -89,6 +89,11 @@ Useful values:
 - A PWM motor controller on port 0 is `"device": "PWM", "id": "0", "key": "<raw"`. The value is 1500 when stopped,
   above 1500 forward and below it backward: about 2000 is full forward and about 1000 full backward.
 - `Telemetry.log("Intake/Running", value)` arrives as the topic `/Telemetry/Intake/Running`.
+- AdvantageKit publishes an input under its mechanism's name with the first letter of the field in upper case:
+  `leftVolts` of the inputs logged as `Drive` is `/AdvantageKit/Drive/LeftVolts`. An output from
+  `Logger.recordOutput("Drive/DistanceMeters", value)` is `/AdvantageKit/RealOutputs/Drive/DistanceMeters`.
+- An `nt` check passes when the value met the condition at any moment since the robot was enabled. It cannot tell
+  that a motor is stopped at the end, because the motor was also stopped at the start.
 
 To find other device names and keys, start a simulation with the development bridge connected and run
 `pnpm dev-bridge call sim.snapshot` (see [docs/operations/dev-bridge.md](../docs/operations/dev-bridge.md)).
@@ -115,7 +120,7 @@ need not be a whole program: the lines the lesson is about are enough.
 ## The checkpoint folder
 
 The lessons of a track build on one project, so a learner who opens lesson 7 without lessons 1 to 6 has nothing to
-work on. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
+work on. The `kitbot-2026` track is an example with many files: each of its checkpoints holds the whole project. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
 button on its first step. The button asks first, then replaces those files with the ones in `checkpoint/` and keeps
 the learner's own in the project's `lesson-backup` folder.
 

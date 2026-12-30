@@ -1,0 +1,113 @@
+{
+  "id": "meet-the-kitbot",
+  "title": "Meet the 2026 KitBot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "Meet the KitBot",
+      "text": "steps/start.md",
+      "hints": [
+        "The project must come from the Command v3 Robot template. Its Robot.java sits in the folder src/main/java/first/robot.",
+        "Select Start with this lesson's code under this text, then Replace. Robot.java then has the line `public class Robot extends LoggedRobot {`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "class\\s+Robot\\s+extends\\s+LoggedRobot",
+          "label": "Robot.java is the start of the KitBot program"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "class\\s+RobotContainer",
+          "label": "the project has the RobotContainer class"
+        }
+      ]
+    },
+    {
+      "id": "robot",
+      "title": "What is on the robot",
+      "text": "steps/robot.md"
+    },
+    {
+      "id": "class",
+      "title": "Read Robot.java",
+      "text": "steps/class.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ]
+    },
+    {
+      "id": "object",
+      "title": "Classes and objects",
+      "text": "steps/object.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "title": "Run the scheduler every loop",
+      "text": "steps/scheduler.md",
+      "hints": [
+        "Find `public void robotPeriodic() {` in Robot.java. The new line goes under the comment, before the `}`.",
+        "The line is `Scheduler.getDefault().run();`. Check both pairs of round brackets, the two dots and the semicolon."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Scheduler\\s*\\.\\s*getDefault\\(\\s*\\)\\s*\\.\\s*run\\(\\s*\\)\\s*;",
+          "label": "robotPeriodic runs the scheduler"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "simulate",
+      "title": "Start the simulator",
+      "text": "steps/simulate.md",
+      "actions": [
+        {
+          "type": "simulate"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

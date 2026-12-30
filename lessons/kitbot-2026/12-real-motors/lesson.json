@@ -1,0 +1,125 @@
+{
+  "id": "real-motors",
+  "title": "Real motors: from the simulator to the robot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "slow-down-to-stop"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/subsystems/drive/Drive.java",
+    "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIO.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIOSim.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "From the simulator to the robot",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "mode",
+      "title": "Real or simulated?",
+      "text": "steps/mode.md",
+      "hints": [
+        "Nothing has to be typed on this step. Constants.java should still have the `CURRENT_MODE` line it came with."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Constants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Constants.java",
+          "matches": "CURRENT_MODE\\s*=\\s*RobotBase\\s*\\.\\s*isReal\\(\\s*\\)\\s*\\?\\s*Mode\\s*\\.\\s*REAL\\s*:\\s*Mode\\s*\\.\\s*SIM\\s*;",
+          "label": "the program knows whether it is on a real robot"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "The place that chooses",
+      "text": "steps/switch.md",
+      "hints": [
+        "Nothing has to be typed on this step. FuelConstants.java and DriveConstants.java should each have a `get` method with a `case SIM ->` line and a `case REAL ->` line.",
+        "If a file has lost them, go back to the first step and select Start with this lesson's code."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "switch\\s*\\(\\s*Constants\\s*\\.\\s*CURRENT_MODE\\s*\\)",
+          "label": "the fuel mechanism is built by the mode"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "case\\s+SIM\\s*->\\s*new\\s+Fuel\\(\\s*new\\s+RollerIOSim\\(",
+          "label": "the simulator gets simulated rollers"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "case\\s+REAL\\s*->",
+          "label": "a real robot has a line of its own for the fuel mechanism"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+          "matches": "case\\s+SIM\\s*->\\s*new\\s+Drive\\(\\s*new\\s+DriveIOSim\\(",
+          "label": "the simulator gets a simulated drivetrain"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+          "matches": "case\\s+REAL\\s*->",
+          "label": "a real robot has a line of its own for the drive"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "talonfx",
+      "title": "A roller on a real motor",
+      "text": "steps/talonfx.md"
+    },
+    {
+      "id": "drive",
+      "title": "The drive on real motors",
+      "text": "steps/drive.md"
+    },
+    {
+      "id": "recap",
+      "title": "What you built",
+      "text": "steps/recap.md"
+    }
+  ]
+}

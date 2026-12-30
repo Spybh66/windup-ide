@@ -1,0 +1,121 @@
+{
+  "id": "constants-and-ports",
+  "title": "Constants: give every number a name",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "meet-the-kitbot"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "why",
+      "title": "Why numbers get names",
+      "text": "steps/why.md"
+    },
+    {
+      "id": "constants",
+      "title": "A class of constants",
+      "text": "steps/constants.md",
+      "hints": [
+        "Select Add the file for me first. The new line goes inside the class, after the `LOOP_PERIOD_SECONDS` line and before the last `}`.",
+        "The line is `public static final int DRIVER_PORT = 0;`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/Constants.java",
+          "from": "starter/Constants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Constants.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+LOOP_PERIOD_SECONDS\\s*=\\s*0\\.02\\s*;",
+          "label": "the project has the Constants class"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Constants.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+DRIVER_PORT\\s*=\\s*0\\s*;",
+          "label": "DRIVER_PORT is a constant with the value 0"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use a constant",
+      "text": "steps/use.md",
+      "hints": [
+        "The line to change is in Robot.java, inside the `public Robot() {` block.",
+        "It becomes `super(Constants.LOOP_PERIOD_SECONDS);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "super\\(\\s*Constants\\s*\\.\\s*LOOP_PERIOD_SECONDS\\s*\\)\\s*;",
+          "label": "Robot uses the constant for the loop time"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "title": "Motor IDs",
+      "text": "steps/ports.md",
+      "hints": [
+        "Select Add the file for me first. The two new lines go after the `RIGHT_FOLLOWER` line, before the last `}`.",
+        "The lines are `public static final int LAUNCHER = 5;` and `public static final int FEEDER = 6;`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/Ports.java",
+          "from": "starter/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+LAUNCHER\\s*=\\s*5\\s*;",
+          "label": "LAUNCHER is 5"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+FEEDER\\s*=\\s*6\\s*;",
+          "label": "FEEDER is 6"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

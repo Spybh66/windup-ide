@@ -1,0 +1,140 @@
+{
+  "id": "slow-down-to-stop",
+  "title": "Proportional control: slow down to stop",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "drive-a-distance"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/subsystems/drive/Drive.java",
+    "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIO.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIOSim.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Slow down before you get there",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "constants",
+      "title": "Two numbers to tune",
+      "text": "steps/constants.md",
+      "hints": [
+        "The lines go in DriveConstants.java, after the `TURN_SCALING` line.",
+        "The lines are `public static final double DISTANCE_KP = 6.0;` and `public static final double DISTANCE_TOLERANCE = 0.05;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+DISTANCE_KP\\s*=",
+          "label": "DISTANCE_KP is a constant of the drive"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+DISTANCE_TOLERANCE\\s*=",
+          "label": "DISTANCE_TOLERANCE is a constant of the drive"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "title": "Write the proportional loop",
+      "text": "steps/control.md",
+      "hints": [
+        "Only `driveDistance` in Drive.java changes. Its first line, `double target = ...`, stays.",
+        "The error is worked out twice: `double error = target - getDistanceMeters();` before the loop, and `error = target - getDistanceMeters();` as the last line inside it.",
+        "The loop starts `while (Math.abs(error) > DriveConstants.DISTANCE_TOLERANCE) {` and the voltage is `Math.clamp(error * DriveConstants.DISTANCE_KP, -6.0, 6.0)`.",
+        "To test: Simulate, Enable autonomous, wait about eight seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
+          "matches": "double\\s+error\\s*=\\s*target\\s*-\\s*getDistanceMeters\\(\\s*\\)\\s*;",
+          "label": "the command works out the error"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
+          "matches": "Math\\s*\\.\\s*abs\\(\\s*error\\s*\\)\\s*>\\s*DriveConstants\\s*\\.\\s*DISTANCE_TOLERANCE",
+          "label": "the loop runs until the error is inside the tolerance"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
+          "matches": "error\\s*\\*\\s*DriveConstants\\s*\\.\\s*DISTANCE_KP",
+          "label": "the voltage is the error times kP"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/DistanceMeters",
+          "op": ">",
+          "value": 0.9,
+          "label": "the robot drove to the mark"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "label": "the robot settled on the mark and went on to launch"
+        }
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "Tune it",
+      "text": "steps/tune.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/DriveConstants.java"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

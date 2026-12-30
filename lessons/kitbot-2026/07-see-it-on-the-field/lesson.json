@@ -1,0 +1,122 @@
+{
+  "id": "see-it-on-the-field",
+  "title": "Logging: see the robot on the field",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "drive-with-sticks"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/subsystems/drive/Drive.java",
+    "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIO.java",
+    "src/main/java/first/robot/subsystems/drive/DriveIOSim.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "build.gradle",
+    "vendordeps/AdvantageKit.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Where is the robot?",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "odometry",
+      "title": "The odometry object",
+      "text": "steps/odometry.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
+        }
+      ]
+    },
+    {
+      "id": "pose",
+      "title": "Log an output",
+      "text": "steps/pose.md",
+      "hints": [
+        "The line goes in Drive.java, inside `periodic`, after the line that starts with `odometry.update(`.",
+        "The line is `Logger.recordOutput(DriveConstants.NAME + \"/Pose\", odometry.getPose());`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*DriveConstants\\s*\\.\\s*NAME\\s*\\+\\s*\"/Pose\"\\s*,\\s*odometry\\s*\\.\\s*getPose\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the drive logs its pose"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Log the distance driven",
+      "text": "steps/distance.md",
+      "hints": [
+        "The statement goes in `periodic`, after the `\"/Pose\"` line. It may be on one line or two.",
+        "The value is `(inputs.leftPositionMeters + inputs.rightPositionMeters) / 2.0`, with the round brackets.",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold W for two seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*DriveConstants\\s*\\.\\s*NAME\\s*\\+\\s*\"/DistanceMeters\"\\s*,",
+          "label": "the drive logs the distance driven"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/DistanceMeters",
+          "op": ">",
+          "value": 1,
+          "label": "the logged distance went past 1 meter"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "See it in AdvantageScope",
+      "text": "steps/scope.md"
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

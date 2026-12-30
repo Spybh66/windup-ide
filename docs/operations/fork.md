@@ -83,10 +83,20 @@ What the checks look at:
 | `hal` | the simulation host's device snapshot |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
-All twelve lessons have been walked through in a locally served IDE with a 2027 Timed Robot project: every step and
-check, the simulation and the Driver Station enable. Lessons 3 to 5 and 7 to 9 use `hal` checks, which read the simulated PWM
-port, and `see-inside-the-robot` uses `nt` checks, which read NetworkTables. From lesson 4 on, the keys were sent by
-script, not pressed. The `junit` check has not run in an IDE, because no lesson uses it yet.
+There are two tracks. `java-on-a-robot` has two lessons on a Timed Robot project, which use `source`, `compiles`
+and `console` checks. `kitbot-2026` has twelve lessons on a Command v3 Robot project. They build the 2026 KitBot
+program with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the topics
+AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check, so neither runs in an IDE
+through a lesson.
+
+The finished KitBot program has been built and driven in a locally served IDE: the sticks, the three fuel
+commands and the autonomous routine, with the keys sent by script. The twelve lessons themselves, their
+checkpoints and their `nt` checks have not been walked through in an IDE yet. The last lesson lists Phoenix 6
+code for Kraken X60 motors as text only: Phoenix 6 has not been built in the browser.
+
+The checkpoint of every KitBot lesson holds the whole project as it stands when the lesson starts, with
+`build.gradle` and `vendordeps/AdvantageKit.json`. It also empties the template's `ExampleAuto.java` and
+`ExampleTeleop.java`, which read fields the KitBot's `Robot` class does not have.
 
 ## Not set up yet
 

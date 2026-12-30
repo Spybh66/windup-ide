@@ -1,0 +1,19 @@
+{
+  "id": "kitbot-2026",
+  "title": "Program the 2026 KitBot",
+  "summary": "Write the whole program for the 2026 KitBot the way a competition team does: mechanisms, commands, logging and an autonomous routine.",
+  "lessons": [
+    "01-meet-the-kitbot",
+    "02-constants-and-ports",
+    "03-the-hardware-layer",
+    "04-a-mechanism-and-its-first-command",
+    "05-bind-a-button",
+    "06-drive-with-sticks",
+    "07-see-it-on-the-field",
+    "08-a-command-with-steps",
+    "09-an-autonomous-routine",
+    "10-drive-a-distance",
+    "11-slow-down-to-stop",
+    "12-real-motors"
+  ]
+}
