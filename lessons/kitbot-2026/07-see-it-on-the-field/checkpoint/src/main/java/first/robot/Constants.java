@@ -19,4 +19,10 @@ public final class Constants {
 
   /** The driver's controller is plugged into port 0 of the Driver Station. */
   public static final int DRIVER_PORT = 0;
+
+  /** Full stick gives this share of the robot's top speed. Lower numbers make the robot gentler to drive. */
+  public static final double DRIVE_SCALING = 0.5;
+
+  /** Full stick gives this share of the robot's top turning speed. */
+  public static final double TURN_SCALING = 0.5;
 }

@@ -11,18 +11,55 @@
     "src/main/java/first/robot/RobotContainer.java",
     "src/main/java/first/robot/Constants.java",
     "src/main/java/first/robot/Ports.java",
-    "src/main/java/first/robot/subsystems/drive/Drive.java",
-    "src/main/java/first/robot/subsystems/drive/DriveConstants.java",
-    "src/main/java/first/robot/subsystems/drive/DriveIO.java",
-    "src/main/java/first/robot/subsystems/drive/DriveIOSim.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
     "src/main/java/first/robot/subsystems/fuel/Fuel.java",
     "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
     "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
     "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
     "src/main/java/first/robot/ExampleAuto.java",
     "src/main/java/first/robot/ExampleTeleop.java",
-    "build.gradle",
-    "vendordeps/AdvantageKit.json"
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
   ],
   "steps": [
     {
@@ -31,36 +68,55 @@
       "text": "steps/what.md"
     },
     {
-      "id": "odometry",
-      "title": "The odometry object",
-      "text": "steps/odometry.md",
-      "actions": [
-        {
-          "type": "open",
-          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
-        }
-      ]
+      "id": "inputs",
+      "title": "Inputs and outputs",
+      "text": "steps/inputs.md"
     },
     {
-      "id": "pose",
-      "title": "Log an output",
-      "text": "steps/pose.md",
+      "id": "log",
+      "title": "Log the pose",
+      "text": "steps/log.md",
       "hints": [
-        "The line goes in Drive.java, inside `periodic`, after the line that starts with `odometry.update(`.",
-        "The line is `Logger.recordOutput(DriveConstants.NAME + \"/Pose\", odometry.getPose());`"
+        "Robot.java needs two imports, the method `logPose`, and the call `logPose();` inside `robotPeriodic`.",
+        "The method goes after the `}` that ends `robotPeriodic` and before the last `}` of the file.",
+        "The first line of the method is `Pose2d pose = GlobalPoseEstimator.getInstance().getEstimatedPose();`. The other three each start with `Logger.recordOutput(`."
       ],
       "actions": [
         {
           "type": "open",
-          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
+          "file": "src/main/java/first/robot/Robot.java"
         }
       ],
       "checks": [
         {
           "type": "source",
-          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
-          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*DriveConstants\\s*\\.\\s*NAME\\s*\\+\\s*\"/Pose\"\\s*,\\s*odometry\\s*\\.\\s*getPose\\(\\s*\\)\\s*\\)\\s*;",
-          "label": "the drive logs its pose"
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Pose2d\\s+pose\\s*=\\s*GlobalPoseEstimator\\s*\\.\\s*getInstance\\(\\s*\\)\\s*\\.\\s*getEstimatedPose\\(\\s*\\)\\s*;",
+          "label": "Robot asks the drive code for the pose"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Drive/XMeters\"\\s*,\\s*pose\\s*\\.\\s*getX\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "x is logged as Drive/XMeters"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Drive/YMeters\"\\s*,\\s*pose\\s*\\.\\s*getY\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "y is logged as Drive/YMeters"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Drive/HeadingDegrees\"\\s*,\\s*pose\\s*\\.\\s*getRotation\\(\\s*\\)\\s*\\.\\s*getDegrees\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the heading is logged as Drive/HeadingDegrees"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "run\\(\\s*\\)\\s*;\\s*logPose\\(\\s*\\)\\s*;",
+          "label": "robotPeriodic calls logPose after the scheduler runs"
         },
         {
           "type": "compiles"
@@ -68,19 +124,15 @@
       ]
     },
     {
-      "id": "distance",
-      "title": "Log the distance driven",
-      "text": "steps/distance.md",
+      "id": "drive",
+      "title": "Watch the numbers change",
+      "text": "steps/drive.md",
       "hints": [
-        "The statement goes in `periodic`, after the `\"/Pose\"` line. It may be on one line or two.",
-        "The value is `(inputs.leftPositionMeters + inputs.rightPositionMeters) / 2.0`, with the round brackets.",
-        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold W for two seconds, then Check."
+        "Select Simulate first, so the robot starts from the middle of the field, then Enable teleop and Use the keyboard as a gamepad.",
+        "Click this text so the keys go to the robot. Hold W for a full second, then A for a full second, then the left arrow for a full second.",
+        "If a check says the robot has not published a value, the name in `Logger.recordOutput` is not the one this lesson gives."
       ],
       "actions": [
-        {
-          "type": "open",
-          "file": "src/main/java/first/robot/subsystems/drive/Drive.java"
-        },
         {
           "type": "simulate"
         },
@@ -94,17 +146,25 @@
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "src/main/java/first/robot/subsystems/drive/Drive.java",
-          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*DriveConstants\\s*\\.\\s*NAME\\s*\\+\\s*\"/DistanceMeters\"\\s*,",
-          "label": "the drive logs the distance driven"
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 1.5,
+          "label": "x went up while the robot drove forward"
         },
         {
           "type": "nt",
-          "topic": "/AdvantageKit/RealOutputs/Drive/DistanceMeters",
+          "topic": "/AdvantageKit/RealOutputs/Drive/YMeters",
           "op": ">",
           "value": 1,
-          "label": "the logged distance went past 1 meter"
+          "label": "y went up while the robot slid to the left"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/HeadingDegrees",
+          "op": ">",
+          "value": 45,
+          "label": "the heading went up while the robot turned counterclockwise"
         }
       ]
     },
@@ -112,6 +172,23 @@
       "id": "scope",
       "title": "See it in AdvantageScope",
       "text": "steps/scope.md"
+    },
+    {
+      "id": "notice",
+      "title": "Something is awkward",
+      "text": "steps/notice.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ]
     },
     {
       "id": "recap",

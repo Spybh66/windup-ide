@@ -9,10 +9,51 @@
   "checkpoint": [
     "src/main/java/first/robot/Robot.java",
     "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
     "src/main/java/first/robot/ExampleAuto.java",
     "src/main/java/first/robot/ExampleTeleop.java",
-    "build.gradle",
-    "vendordeps/AdvantageKit.json"
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
   ],
   "steps": [
     {
@@ -25,23 +66,16 @@
       "title": "A class of constants",
       "text": "steps/constants.md",
       "hints": [
-        "Select Add the file for me first. The new line goes inside the class, after the `LOOP_PERIOD_SECONDS` line and before the last `}`.",
+        "The new lines go in Constants.java, after the `LOOP_PERIOD_SECONDS` line and before the last `}`.",
         "The line is `public static final int DRIVER_PORT = 0;`"
       ],
       "actions": [
         {
-          "type": "add",
-          "file": "src/main/java/first/robot/Constants.java",
-          "from": "starter/Constants.java"
+          "type": "open",
+          "file": "src/main/java/first/robot/Constants.java"
         }
       ],
       "checks": [
-        {
-          "type": "source",
-          "file": "src/main/java/first/robot/Constants.java",
-          "matches": "public\\s+static\\s+final\\s+double\\s+LOOP_PERIOD_SECONDS\\s*=\\s*0\\.02\\s*;",
-          "label": "the project has the Constants class"
-        },
         {
           "type": "source",
           "file": "src/main/java/first/robot/Constants.java",
@@ -84,8 +118,8 @@
       "title": "Motor IDs",
       "text": "steps/ports.md",
       "hints": [
-        "Select Add the file for me first. The two new lines go after the `RIGHT_FOLLOWER` line, before the last `}`.",
-        "The lines are `public static final int LAUNCHER = 5;` and `public static final int FEEDER = 6;`"
+        "Select Add the file for me first. The new line goes after the `LAUNCHER` line, before the last `}`.",
+        "The line is `public static final int FEEDER = 16;`"
       ],
       "actions": [
         {
@@ -98,14 +132,14 @@
         {
           "type": "source",
           "file": "src/main/java/first/robot/Ports.java",
-          "matches": "public\\s+static\\s+final\\s+int\\s+LAUNCHER\\s*=\\s*5\\s*;",
-          "label": "LAUNCHER is 5"
+          "matches": "public\\s+static\\s+final\\s+int\\s+LAUNCHER\\s*=\\s*15\\s*;",
+          "label": "the project has the Ports class"
         },
         {
           "type": "source",
           "file": "src/main/java/first/robot/Ports.java",
-          "matches": "public\\s+static\\s+final\\s+int\\s+FEEDER\\s*=\\s*6\\s*;",
-          "label": "FEEDER is 6"
+          "matches": "public\\s+static\\s+final\\s+int\\s+FEEDER\\s*=\\s*16\\s*;",
+          "label": "FEEDER is 16"
         },
         {
           "type": "compiles"

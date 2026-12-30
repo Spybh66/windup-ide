@@ -1,16 +1,14 @@
 # A class of constants
 
-Select **Add the file for me**. A file named `Constants.java` appears next to `Robot.java` and opens.
-
-Look at this line in it:
+`Constants.java` came with the project. It is open in the editor. Look at this line:
 
 ```java
 public static final double LOOP_PERIOD_SECONDS = 0.02;
 ```
 
-It is a variable declaration, like `int loops = 0;`, with a few more words:
+It is a variable declaration with a few more words:
 
-- `double` is the type for a number with a decimal point. `int` only holds whole numbers.
+- `double` is the type for a number with a decimal point.
 - `final` means the value can never be changed after this line.
 - `static` means the value belongs to the class itself. No object has to be made to use it.
 - `public` means code in any other file may read it.
@@ -18,11 +16,16 @@ It is a variable declaration, like `int loops = 0;`, with a few more words:
 The name is in capital letters with `_` between the words. That is how Java programmers write the name of a
 constant, so a reader can tell one at a glance.
 
-Your turn. The driver's controller plugs into port 0. Add this line at the end of the class, before the last `}`:
+Your turn. The driver's controller plugs into port 0. Add these two lines at the end of the class, before the
+last `}`:
 
 ```java
+/** The driver's controller is plugged into port 0 of the Driver Station. */
 public static final int DRIVER_PORT = 0;
 ```
 
+The first line is a comment that says what the constant is for. A comment that starts with `/**` belongs to the
+line under it.
+
 The file also has `Mode` and `CURRENT_MODE`. They record whether the code is running on a real robot or in the
-simulator. A later lesson uses them.
+simulator. The last lesson of this track comes back to them.

@@ -15,10 +15,50 @@
     "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
     "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
     "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
     "src/main/java/first/robot/ExampleAuto.java",
     "src/main/java/first/robot/ExampleTeleop.java",
-    "build.gradle",
-    "vendordeps/AdvantageKit.json"
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
   ],
   "steps": [
     {
@@ -31,8 +71,8 @@
       "title": "Build the mechanism",
       "text": "steps/build.md",
       "hints": [
-        "The two `import` lines go in RobotContainer.java, after the `package first.robot;` line and before the comment above the class.",
-        "The variable goes right after `public class RobotContainer {`: `private final Fuel fuel = FuelConstants.get();`"
+        "The two `import` lines go in RobotContainer.java, after the `package first.robot;` line and above the two imports that are there.",
+        "The variable goes under the `drive` line: `private final Fuel fuel = FuelConstants.get();`"
       ],
       "actions": [
         {
@@ -129,13 +169,6 @@
           "op": "<",
           "value": -11,
           "label": "the feeder roller carried fuel toward the hopper"
-        },
-        {
-          "type": "nt",
-          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
-          "op": "==",
-          "value": 0,
-          "label": "the launcher roller is stopped when the bumper is not held"
         }
       ]
     },

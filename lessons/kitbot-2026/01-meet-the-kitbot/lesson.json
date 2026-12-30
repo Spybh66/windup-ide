@@ -1,15 +1,56 @@
 {
   "id": "meet-the-kitbot",
-  "title": "Meet the 2026 KitBot",
+  "title": "Meet the swerve KitBot",
   "version": 1,
   "template": "Command v3 Robot",
   "checkpoint": [
     "src/main/java/first/robot/Robot.java",
     "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
     "src/main/java/first/robot/ExampleAuto.java",
     "src/main/java/first/robot/ExampleTeleop.java",
-    "build.gradle",
-    "vendordeps/AdvantageKit.json"
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
   ],
   "steps": [
     {
@@ -36,8 +77,8 @@
         {
           "type": "source",
           "file": "src/main/java/first/robot/RobotContainer.java",
-          "matches": "class\\s+RobotContainer",
-          "label": "the project has the RobotContainer class"
+          "matches": "Drive\\s+drive\\s*=\\s*DriveConstants\\s*\\.\\s*get\\(\\s*\\)\\s*;",
+          "label": "RobotContainer builds the swerve drive"
         }
       ]
     },
@@ -45,6 +86,22 @@
       "id": "robot",
       "title": "What is on the robot",
       "text": "steps/robot.md"
+    },
+    {
+      "id": "swerve",
+      "title": "A swerve drive",
+      "text": "steps/swerve.md"
+    },
+    {
+      "id": "handed",
+      "title": "The code you are handed",
+      "text": "steps/handed.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/frc/robot/subsystems/drive/Drive.java"
+        }
+      ]
     },
     {
       "id": "class",
@@ -59,7 +116,7 @@
     },
     {
       "id": "object",
-      "title": "Classes and objects",
+      "title": "The container",
       "text": "steps/object.md",
       "actions": [
         {
@@ -73,8 +130,9 @@
       "title": "Run the scheduler every loop",
       "text": "steps/scheduler.md",
       "hints": [
-        "Find `public void robotPeriodic() {` in Robot.java. The new line goes under the comment, before the `}`.",
-        "The line is `Scheduler.getDefault().run();`. Check both pairs of round brackets, the two dots and the semicolon."
+        "Find `public void robotPeriodic() {` in Robot.java. The new line goes under the first comment in it.",
+        "The line is `Scheduler.getDefault().run();`. Check both pairs of round brackets, the two dots and the semicolon.",
+        "The first build downloads three libraries. If it fails, check the network connection and select Check again."
       ],
       "actions": [
         {

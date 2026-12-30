@@ -1,7 +1,4 @@
-# Classes and objects
-
-A class is only a description. To get something that works, the program makes an **object** from the class with
-the word `new`. One class can make many objects, the way one drawing of a wheel can make six wheels.
+# The container
 
 Find this line in the `Robot()` block:
 
@@ -9,15 +6,19 @@ Find this line in the `Robot()` block:
 container = new RobotContainer();
 ```
 
-`new RobotContainer()` makes an object from the class `RobotContainer`. The `=` puts it in the variable
-`container`, which is declared near the top of the class:
+`new RobotContainer()` makes an object from the class `RobotContainer`, and the `=` puts it in the variable
+`container`.
+
+Select **Show the file** to see `RobotContainer.java`. It is short. It is the place where the robot's mechanisms
+are built and, later, where the driver's buttons are given jobs.
+
+One mechanism is built already:
 
 ```java
-private final RobotContainer container;
+private final Drive drive = DriveConstants.get();
 ```
 
-The type of this variable is not `int`. It is `RobotContainer`: a variable can hold an object, and its type is
-the object's class.
+`DriveConstants.get()` is a method of the handed-out code. It builds the whole swerve drive: four modules, eight
+motors. In the simulator it builds simulated ones.
 
-`RobotContainer` is a class in this project. Select **Show the file** to see it. It is nearly empty. Over the next
-lessons it becomes the place where the robot's mechanisms are built and the driver's buttons are given jobs.
+The fuel mechanism is missing. You will write it over the next lessons, and add it here.

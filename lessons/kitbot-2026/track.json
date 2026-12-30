@@ -1,7 +1,7 @@
 {
   "id": "kitbot-2026",
   "title": "Program the 2026 KitBot",
-  "summary": "Write the whole program for the 2026 KitBot the way a competition team does: mechanisms, commands, logging and an autonomous routine.",
+  "summary": "Write the program for a 2026 KitBot on a swerve drive the way a competition team does: command the team's drive code, and build the fuel mechanism, logging and an autonomous routine yourself.",
   "lessons": [
     "01-meet-the-kitbot",
     "02-constants-and-ports",
@@ -10,10 +10,12 @@
     "05-bind-a-button",
     "06-drive-with-sticks",
     "07-see-it-on-the-field",
-    "08-a-command-with-steps",
-    "09-an-autonomous-routine",
-    "10-drive-a-distance",
-    "11-slow-down-to-stop",
-    "12-real-motors"
+    "08-field-relative-driving",
+    "09-a-command-with-steps",
+    "10-an-autonomous-routine",
+    "11-drive-to-a-place",
+    "12-slow-down-to-stop",
+    "13-hold-your-ground",
+    "14-real-motors"
   ]
 }

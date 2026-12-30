@@ -1,0 +1,205 @@
+{
+  "id": "real-motors",
+  "title": "Real motors: from the simulator to the robot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "hold-your-ground"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "From the simulator to the robot",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "switch",
+      "title": "The place that chooses",
+      "text": "steps/switch.md",
+      "hints": [
+        "Nothing has to be typed on this step. FuelConstants.java should have a `get` method with a `case SIM ->` line and a `case REAL ->` line.",
+        "If the file has lost them, go back to the first step and select Start with this lesson's code."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Constants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Constants.java",
+          "matches": "CURRENT_MODE\\s*=\\s*RobotBase\\s*\\.\\s*isReal\\(\\s*\\)\\s*\\?\\s*Mode\\s*\\.\\s*REAL\\s*:\\s*Mode\\s*\\.\\s*SIM\\s*;",
+          "label": "the program knows whether it is on a real robot"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "case\\s+SIM\\s*->\\s*new\\s+Fuel\\(\\s*new\\s+RollerIOSim\\(",
+          "label": "the simulator gets simulated rollers"
+        }
+      ]
+    },
+    {
+      "id": "roller",
+      "title": "A roller on a real motor",
+      "text": "steps/roller.md",
+      "hints": [
+        "Select Add the file for me. RollerIOTalonFX.java opens, in the folder subsystems/fuel."
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIOTalonFX.java",
+          "from": "starter/RollerIOTalonFX.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/RollerIOTalonFX.java",
+          "matches": "class\\s+RollerIOTalonFX\\s+implements\\s+RollerIO",
+          "label": "the project has the real roller class"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "title": "Use it on a real robot",
+      "text": "steps/fuel.md",
+      "hints": [
+        "The import goes in FuelConstants.java, under `import first.robot.Constants;`. It is `import first.robot.Ports;`",
+        "Only the `case REAL` line and the comment above it change. The `case SIM` line stays.",
+        "The line is `case REAL -> new Fuel(new RollerIOTalonFX(Ports.LAUNCHER, true, 1.0), new RollerIOTalonFX(Ports.FEEDER, false, 8.4));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "simulate"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "import\\s+first\\.robot\\.Ports\\s*;",
+          "label": "FuelConstants imports Ports"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "case\\s+REAL\\s*->\\s*new\\s+Fuel\\(\\s*new\\s+RollerIOTalonFX\\(\\s*Ports\\s*\\.\\s*LAUNCHER\\s*,\\s*true\\s*,",
+          "label": "a real robot gets a launcher on a TalonFX, inverted"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "new\\s+RollerIOTalonFX\\(\\s*Ports\\s*\\.\\s*FEEDER\\s*,\\s*false\\s*,",
+          "label": "a real robot gets a feeder on a TalonFX"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "case\\s+SIM\\s*->\\s*new\\s+Fuel\\(\\s*new\\s+RollerIOSim\\(",
+          "label": "the simulator still gets simulated rollers"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "tuner",
+      "title": "Where the real drive is described",
+      "text": "steps/tuner.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/frc/robot/generated/TunerConstants.java"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "title": "How the drive chooses",
+      "text": "steps/choose.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/frc/robot/subsystems/drive/DriveConstants.java"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you built",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -84,19 +84,29 @@ What the checks look at:
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
 There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
-and `console` checks. `kitbot-2026` has twelve lessons on a Command v3 Robot project. They build the 2026 KitBot
-program with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the topics
-AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check, so neither runs in an IDE
-through a lesson.
+and `console` checks. `kitbot-2026` has fourteen lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a
+swerve drive with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the
+number topics AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check, so neither
+runs in an IDE through a lesson.
 
-The finished KitBot program has been built and driven in a locally served IDE: the sticks, the three fuel
-commands and the autonomous routine, with the keys sent by script. The last lesson adds Phoenix 6 and hardware
-classes for Kraken X60 motors. Those classes build in the browser, and run only on a real robot: the simulator
-keeps the simulated classes, so the lesson's checks are `source` and `compiles`.
+The KitBot's drive is four swerve modules. Its code is the files under `src/main/java/frc`, which come from the
+team's W8-Library. The lessons hand them out and never have the learner change them: the learner writes the
+commands in `first.robot.commands.DriveCommands`, the bindings, the logging, the autonomous routine and the fuel
+mechanism. `frc/robot/generated/TunerConstants.java` describes the robot to the drive code. Its header says which
+of its numbers are for MK5n modules and which are still another robot's, and all of them must be made again for a
+robot that is built.
 
-The checkpoint of every KitBot lesson holds the whole project as it stands when the lesson starts, with
-`build.gradle` and `vendordeps/AdvantageKit.json`. It also empties the template's `ExampleAuto.java` and
-`ExampleTeleop.java`, which read fields the KitBot's `Robot` class does not have.
+The files that are handed out are the same in every lesson, so they are stored once, in
+`lessons/kitbot-2026/shared`, at the paths they have in a project: the `frc` sources, `build.gradle`, the three
+files in `vendordeps`, `Main.java`, and the template's `ExampleAuto.java` and `ExampleTeleop.java`, emptied
+because they read fields the KitBot's `Robot` class does not have. `shared` is not a lesson and is not named in
+`track.json`. The `checkpoint` list of every lesson still names the whole project as it stands when the lesson
+starts. A file on that list is read from the lesson's own `checkpoint` folder when it is there, and from `shared`
+otherwise. A lesson's `checkpoint` folder holds only the files the learner writes.
+
+Every lesson state has been built in a locally served IDE, and every lesson walked in the lesson panel on its finished code. The last lesson adds a hardware class for a
+fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
+simulated classes, so that lesson's checks are `source` and `compiles`.
 
 ## Not set up yet
 

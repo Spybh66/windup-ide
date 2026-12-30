@@ -39,9 +39,22 @@ test('the KitBot track follows the Java track, with its starter and checkpoint f
     'hand-over-code'
   ])
   const kitbot = catalog().filter((entry) => entry.track === tracks[1])
-  assert.equal(kitbot.length, 12)
-  assert.equal(kitbot[0].lesson.id, 'meet-the-kitbot')
-  assert.equal(kitbot.at(-1).lesson.id, 'real-motors')
+  assert.deepEqual(kitbot.map((entry) => entry.lesson.id), [
+    'meet-the-kitbot',
+    'constants-and-ports',
+    'the-hardware-layer',
+    'a-mechanism-and-its-first-command',
+    'bind-a-button',
+    'drive-with-sticks',
+    'see-it-on-the-field',
+    'field-relative-driving',
+    'a-command-with-steps',
+    'an-autonomous-routine',
+    'drive-to-a-place',
+    'slow-down-to-stop',
+    'hold-your-ground',
+    'real-motors'
+  ])
   for (const entry of kitbot) {
     assert.equal(entry.lesson.template, 'Command v3 Robot')
     // A checkpoint is the whole project, so a learner can start at any lesson
@@ -53,5 +66,14 @@ test('the KitBot track follows the Java track, with its starter and checkpoint f
   const first = findLesson('meet-the-kitbot')
   assert.match(first.checkpoint('src/main/java/first/robot/Robot.java'), /class Robot extends LoggedRobot/)
   assert.match(first.checkpoint('build.gradle'), /akit-processor/)
-  assert.match(findLesson('drive-with-sticks').starter('starter/Drive.java'), /class Drive implements Mechanism/)
+  assert.match(findLesson('drive-with-sticks').starter('starter/DriveCommands.java'), /public final class DriveCommands/)
+  // The handed-out files are stored once for the track, and every lesson's checkpoint serves them
+  const teamDrive = 'src/main/java/frc/robot/subsystems/drive/Drive.java'
+  for (const entry of [first, kitbot.at(-1)]) {
+    assert.ok(entry.lesson.checkpoint.includes(teamDrive))
+    assert.match(entry.checkpoint(teamDrive), /class Drive/)
+    assert.equal(entry.shared(teamDrive), true)
+    assert.equal(entry.shared('src/main/java/first/robot/Robot.java'), false)
+  }
+  assert.match(kitbot.at(-1).checkpoint('src/main/java/first/robot/commands/DriveCommands.java'), /stopWithX/)
 })

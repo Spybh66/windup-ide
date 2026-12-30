@@ -7,6 +7,6 @@ A bare number in the middle of the code says nothing about what it is for. If th
 places and has to change, one of the three gets missed.
 
 So a robot program gives each number a name, once, in one place. A named value that never changes is called a
-**constant**.
+**constant**. You met constants in the Java lessons. Here they get their own files.
 
 This lesson continues from the last one. If you skipped it, select **Start with this lesson's code** first.

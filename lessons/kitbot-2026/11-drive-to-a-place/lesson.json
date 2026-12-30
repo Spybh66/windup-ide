@@ -1,0 +1,172 @@
+{
+  "id": "drive-to-a-place",
+  "title": "Targets: drive to a place",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "an-autonomous-routine"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Time is a poor ruler",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "command",
+      "title": "Drive until the target is reached",
+      "text": "steps/command.md",
+      "hints": [
+        "The constant goes in DriveCommands.java under the `STICK_DEADBAND` line: `public static final double MAX_DRIVE_METERS_PER_SECOND = 2.0;`",
+        "The method goes after the `}` that ends `fieldRelativeDrive` and before the last `}` of the file.",
+        "Inside the loop: read the pose, work out `double xError = target.getX() - pose.getX();`, `break` when it is under 0, and drive at `MAX_DRIVE_METERS_PER_SECOND` otherwise. `drive.stop();` comes after the loop."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+Command\\s+driveToPose\\(\\s*Drive\\s+drive\\s*,\\s*Pose2d\\s+target\\s*\\)",
+          "label": "DriveCommands has a driveToPose method that takes a target pose"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "double\\s+xError\\s*=\\s*target\\s*\\.\\s*getX\\(\\s*\\)\\s*-\\s*pose\\s*\\.\\s*getX\\(\\s*\\)\\s*;",
+          "label": "the command works out the error along the field"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "\\bbreak\\s*;",
+          "label": "the loop ends when the target is reached"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "\\.\\s*named\\(\\s*\"Drive To Pose\"\\s*\\)",
+          "label": "the command is named Drive To Pose"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Give the routine a target",
+      "text": "steps/use.md",
+      "hints": [
+        "RobotContainer.java needs four imports: `frc.robot.GlobalPoseEstimator` and `Pose2d`, `Rotation2d` and `Transform2d` from `org.wpilib.math.geometry`.",
+        "The target is `Pose2d target = start.transformBy(new Transform2d(1.0, 0.0, new Rotation2d()));` and the step is `c.await(DriveCommands.driveToPose(drive, target));`",
+        "To test: Simulate, Enable autonomous, wait about eight seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Pose2d\\s+target\\s*=\\s*start\\s*\\.\\s*transformBy\\(\\s*new\\s+Transform2d\\(\\s*1(\\.0)?\\s*,\\s*0(\\.0)?\\s*,\\s*new\\s+Rotation2d\\(\\s*\\)\\s*\\)\\s*\\)\\s*;",
+          "label": "the target is one meter in front of where the robot starts"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\w+\\s*\\.\\s*await\\(\\s*DriveCommands\\s*\\.\\s*driveToPose\\(\\s*drive\\s*,\\s*target\\s*\\)\\s*\\)\\s*;",
+          "label": "the routine drives to the target"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 1.2,
+          "label": "the robot reached the target and ran past it"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "label": "the drive command ended and the robot launched"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

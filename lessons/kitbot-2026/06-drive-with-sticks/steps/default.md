@@ -4,36 +4,25 @@ The intake runs while a button is held. Driving is different: it should run all 
 needs the drive. A mechanism's **default command** is the one the scheduler runs whenever no other command is
 using that mechanism.
 
-In `RobotContainer.java`, add two imports above the fuel ones:
+In `RobotContainer.java`, add an import above the fuel ones:
 
 ```java
-import first.robot.subsystems.drive.Drive;
-import first.robot.subsystems.drive.DriveConstants;
-```
-
-Add the mechanism above the `fuel` line:
-
-```java
-private final Drive drive = DriveConstants.get();
+import first.robot.commands.DriveCommands;
 ```
 
 Then add this at the top of the block of `configureBindings`:
 
 ```java
-// Pushing a stick forward gives a negative number, so both sticks are flipped
+// Pushing a stick forward or to the left gives a negative number, so all three are flipped
 drive.setDefaultCommand(
-    drive.arcade(
-        () -> -driver.getLeftY() * DriveConstants.DRIVE_SCALING,
-        () -> -driver.getRightX() * DriveConstants.TURN_SCALING));
+    DriveCommands.joystickDrive(
+        drive, () -> -driver.getLeftY(), () -> -driver.getLeftX(), () -> -driver.getRightX()));
 ```
 
-Each lambda is a supplier. The first gives the forward number from the left stick, and the second gives the turn
-number from the right stick.
+Each lambda is a supplier. The left stick gives forward and left, and the right stick gives the turn.
 
-The minus signs are there because of how controllers report. Pushing a stick away from you gives -1, not 1. The
-`-` in front flips it, so that forward on the stick is forward for the robot.
-
-`DRIVE_SCALING` is 0.7. Full stick asks for 70 percent of full power, which makes the robot easier to control.
+The minus signs are there because of how controllers report. Pushing a stick away from you gives -1, not 1, and
+pushing it to the left gives -1 too. The `-` in front flips each one to match what the drive expects.
 
 Now drive it:
 
@@ -42,4 +31,5 @@ Now drive it:
 3. Click on this text and hold **W** for a second.
 4. Select **Check**.
 
-Both sides get 8.4 volts: 0.7 times 12.
+The check passes when the robot has gone faster than 2 meters per second. The drive logs its speed as a negative
+number while it moves, so the check looks for a speed under -2.

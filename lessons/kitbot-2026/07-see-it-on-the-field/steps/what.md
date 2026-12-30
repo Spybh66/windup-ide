@@ -1,12 +1,19 @@
 # Where is the robot?
 
-The drive sends volts to two sides, and the log shows those two numbers. That does not tell you where the robot
-is.
+The robot drives, and the simulator shows numbers. It would be better to see where the robot is.
 
-A real robot works it out from its sensors. Each side of the drive reports how far it has rolled, and a sensor
-called a gyro reports which way the robot faces. From those three numbers the program can keep track of the
-robot's place on the field. Doing that is called **odometry**.
+A robot works that out from its sensors. Each module reports how far its wheel has rolled and which way it
+points, and a sensor called a gyro reports which way the robot faces. Adding all of that up, loop after loop,
+gives the robot's place on the field. Doing that is called **odometry**.
 
-In this lesson the drive logs where it thinks it is, and you look at it on a picture of the field.
+The handed-out drive code does the odometry for you. The answer is a **pose**: a position and a facing together.
+
+- **x** is how far along the field, in meters.
+- **y** is how far across the field, in meters. Positive y is to the left when you look along x.
+- **heading** is which way the robot faces. Positive is counterclockwise.
+
+In the simulator the robot starts in the middle of the field at x 0 and y 0, facing along x.
+
+In this lesson your code reads the pose and logs it.
 
 This lesson continues from the last one. If you skipped it, select **Start with this lesson's code** first.

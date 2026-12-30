@@ -9,4 +9,4 @@ The driver can run the fuel mechanism. You used:
   trigger turns false.
 - **One command per mechanism**: a second command for the same mechanism takes over from the first.
 
-You also wrote a whole command without being handed it. Next, the robot drives.
+You also wrote a whole command without being handed it. Next, you command the swerve drive.

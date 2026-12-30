@@ -1,15 +1,17 @@
 # Motor IDs
 
-The KitBot's motor controllers are wired together on one cable, called the **CAN bus**. Each controller has an ID
-number so the program can tell them apart. The ID is set on the device, and the code must use the same one.
+The robot's motor controllers are wired together on a cable called a **CAN bus**. Each device has an ID number so
+the program can tell them apart. The ID is set on the device, and the code must use the same one.
 
-Select **Add the file for me**. `Ports.java` opens. It has the IDs of the four drive motors.
+The swerve drive uses the IDs 1 to 14: two motors and a sensor in each of the four modules, and one more sensor
+for the whole robot. Those are listed with the drive's other numbers, in the handed-out code.
 
-Add the two fuel motors at the end of the class, before the last `}`:
+The fuel motors are yours. Select **Add the file for me**. `Ports.java` opens, with the launcher's ID in it.
+
+Add the feeder at the end of the class, before the last `}`:
 
 ```java
-public static final int LAUNCHER = 5;
-public static final int FEEDER = 6;
+public static final int FEEDER = 16;
 ```
 
 When a motor is moved to another ID on the real robot, this file is the only one that has to change.

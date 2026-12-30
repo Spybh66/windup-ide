@@ -1,12 +1,13 @@
 # What you learned
 
-The KitBot drives. You used:
+You commanded the swerve drive. You used:
 
-- **Tank steering**: two sides, each with its own voltage.
+- **Three speeds**: forward, left and turn, packed in a `ChassisVelocities` object.
+- `drive.runVelocity(...)`: the one call that moves the handed-out drive.
+- **A class of commands**: `static` methods that take the drive as a parameter, for a mechanism you do not edit.
 - **Supplier**: an object that gives a value each time it is asked. `() -> value` writes one as a lambda.
-- `while (true)`: a loop that repeats until the command is canceled.
 - `c.yield()`: stop here for this loop of the robot, and carry on from here on the next one.
 - **Default command**: what a mechanism does when no other command is using it.
-- **Arcade arithmetic**: left is forward minus turn, right is forward plus turn.
+- **Scaling**: a constant that holds the robot to a share of its top speed.
 
-The motors turn, and the simulator shows two voltages. Next, you will see the robot move across a field.
+Next, you will see the robot move across a field.

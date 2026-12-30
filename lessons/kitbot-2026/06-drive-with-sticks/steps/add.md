@@ -1,15 +1,26 @@
-# The Drive mechanism
+# A file for the drive commands
 
-Select all four **Add the file for me** buttons. A new folder, `subsystems/drive`, gets four files. They follow
-the same plan as the fuel mechanism:
+The fuel commands are methods of the `Fuel` class, because you wrote `Fuel`. You do not edit `Drive`, so the
+commands that move the drive go in a class of your own.
 
-- `DriveIO.java` is the interface of the hardware layer. Its `setVolts` takes two numbers, left and right. Its
-  inputs report how far each side has rolled, how fast, and which way the robot faces.
-- `DriveIOSim.java` is the simulated drivetrain. It uses a class from the robot library that already knows the
-  KitBot's motors, gears and wheels.
-- `DriveConstants.java` has the drive's numbers and a `get` method that builds it.
-- `Drive.java` is the mechanism. It has a constructor, `periodic` and `stop`, and no commands yet.
+Select **Add the file for me**. `DriveCommands.java` opens, in a new folder named `commands`. It has imports, a
+comment and an empty class.
 
-`Drive.java` also has a variable named `odometry`. Leave it for the next lesson.
+Each command you add here will be a `static` method that takes the drive as its first parameter:
 
-Select **Check** to make sure the project builds with the new files.
+```java
+public static Command joystickDrive(Drive drive, ...)
+```
+
+`static` means the method belongs to the class, so no `DriveCommands` object is ever made. The method is called
+as `DriveCommands.joystickDrive(...)`.
+
+These are the methods of the handed-out `Drive` that your commands will call:
+
+- `drive.runVelocity(velocities)`: go at these three speeds.
+- `drive.stop()`: stop.
+- `drive.getMaxLinearSpeedMetersPerSec()`: the fastest the robot can drive.
+- `drive.getMaxAngularSpeedRadPerSec()`: the fastest the robot can spin.
+- `drive.run(...)`: make a command that belongs to the drive, as `this.run(...)` did inside `Fuel`.
+
+Select **Check** to make sure the project builds with the new file.

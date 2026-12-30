@@ -1,0 +1,198 @@
+{
+  "id": "an-autonomous-routine",
+  "title": "Autonomous: a routine with no driver",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "a-command-with-steps"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "The robot by itself",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "drive",
+      "title": "A command that runs a command",
+      "text": "steps/drive.md",
+      "hints": [
+        "RobotContainer.java needs two imports: `import static org.wpilib.units.Units.Seconds;` and `import org.wpilib.command3.Command;`",
+        "The method goes after the `}` that ends `configureBindings` and before the last `}` of the file.",
+        "The statement inside the lambda is `c.await(DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0.0, () -> 0.0).withTimeout(Seconds.of(1.0)));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "public\\s+Command\\s+getAutonomousCommand\\(\\s*\\)",
+          "label": "RobotContainer has a method named getAutonomousCommand"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Command\\s*\\.\\s*noRequirements\\(",
+          "label": "the routine is a command with no mechanism of its own"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\w+\\s*\\.\\s*await\\(\\s*DriveCommands\\s*\\.",
+          "label": "the routine waits for a drive command"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Add the second step",
+      "text": "steps/launch.md",
+      "hints": [
+        "The line goes inside the lambda, after the first `c.await` statement.",
+        "The line is `c.await(fuel.launch().withTimeout(Seconds.of(5.0)));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\w+\\s*\\.\\s*await\\(\\s*fuel\\s*\\.\\s*launch\\(\\s*\\)\\s*\\.\\s*withTimeout\\(\\s*Seconds\\s*\\.\\s*of\\(\\s*5(\\.0)?\\s*\\)\\s*\\)\\s*\\)\\s*;",
+          "label": "the routine launches for five seconds"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start it when autonomous starts",
+      "text": "steps/start.md",
+      "hints": [
+        "Robot.java needs `import org.wpilib.command3.Command;` and the variable `private Command auto;` under the `container` line.",
+        "The two methods go at the end of the class, before the last `}` of the file.",
+        "To test: Simulate, Enable autonomous, wait about seven seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "public\\s+void\\s+autonomousStart\\(\\s*\\)",
+          "label": "Robot has an autonomousStart method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "\\.\\s*schedule\\(\\s*auto\\s*\\)\\s*;",
+          "label": "the routine is scheduled when autonomous starts"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "\\.\\s*cancel\\(\\s*auto\\s*\\)\\s*;",
+          "label": "the routine is canceled when autonomous ends"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 1,
+          "label": "the robot drove more than a meter by itself"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "label": "the robot launched after driving"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "field-relative-driving",
+  "title": "Field-relative: forward for the driver",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "see-it-on-the-field"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Forward for the driver",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "deadband",
+      "title": "A stick is never exactly at rest",
+      "text": "steps/deadband.md",
+      "hints": [
+        "The line goes in DriveCommands.java, inside the class, after `private DriveCommands() {}`.",
+        "The line is `public static final double STICK_DEADBAND = 0.1;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+STICK_DEADBAND\\s*=",
+          "label": "STICK_DEADBAND is a constant of the drive commands"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Write the field-relative command",
+      "text": "steps/write.md",
+      "hints": [
+        "The method goes in DriveCommands.java, after the `}` that ends `joystickDrive` and before the last `}` of the file.",
+        "Copy the inside of the loop of `joystickDrive` and change it: wrap each `getAsDouble()` in `MathUtil.applyDeadband(..., STICK_DEADBAND)`.",
+        "The last lines of the loop are `Pose2d pose = GlobalPoseEstimator.getInstance().getEstimatedPose();`, the `fieldSpeeds` line, `drive.runVelocity(fieldSpeeds.toRobotRelative(pose.getRotation()));` and `c.yield();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+Command\\s+fieldRelativeDrive\\(\\s*Drive\\s+drive\\s*,\\s*DoubleSupplier\\s+forward\\s*,\\s*DoubleSupplier\\s+left\\s*,\\s*DoubleSupplier\\s+turn\\s*\\)",
+          "label": "DriveCommands has a fieldRelativeDrive method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "MathUtil\\s*\\.\\s*applyDeadband\\(\\s*forward\\s*\\.\\s*getAsDouble\\(\\s*\\)\\s*,\\s*STICK_DEADBAND\\s*\\)",
+          "label": "the sticks go through the deadband"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "drive\\s*\\.\\s*runVelocity\\(\\s*fieldSpeeds\\s*\\.\\s*toRobotRelative\\(\\s*pose\\s*\\.\\s*getRotation\\(\\s*\\)\\s*\\)\\s*\\)\\s*;",
+          "label": "the field speeds are turned by the heading of the robot"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "\\.\\s*named\\(\\s*\"Field Relative Drive\"\\s*\\)",
+          "label": "the command is named Field Relative Drive"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "Make it the default",
+      "text": "steps/switch.md",
+      "hints": [
+        "In RobotContainer.java, inside `drive.setDefaultCommand(`, `DriveCommands.joystickDrive(` becomes `DriveCommands.fieldRelativeDrive(`.",
+        "Select Simulate first, so the robot starts from the middle of the field with a heading of 0.",
+        "To test: Enable teleop, Use the keyboard as a gamepad, click this text, hold the left arrow, add W, keep both down for two seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "drive\\s*\\.\\s*setDefaultCommand\\(\\s*DriveCommands\\s*\\.\\s*fieldRelativeDrive\\(\\s*drive\\s*,",
+          "label": "field-relative driving is the default command of the drive"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/HeadingDegrees",
+          "op": ">",
+          "value": 90,
+          "label": "the robot spun"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 2.5,
+          "label": "the robot went down the field while it spun"
+        }
+      ]
+    },
+    {
+      "id": "alliance",
+      "title": "Which end is the driver at?",
+      "text": "steps/alliance.md"
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
