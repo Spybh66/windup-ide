@@ -91,5 +91,9 @@ have not run in an IDE.
   its own, the `nightly` job of CI fails on pushes to master and the deploy workflows cannot run.
 - **Proxy.** `wpilib.vendorProxy` still defaults to upstream's proxy. GitHub tokens pass through it, so a team
   deployment needs its own Worker from `packages/proxy` as the default.
+- **CI proxy.** The `java` and `java-browser` suites download from Maven through the proxy, at the address in the
+  `CI_PROXY_URL` secret. Without the secret the test browsers go to upstream's proxy, which answers only upstream's
+  own pages, so both suites fail and the required `ci` job with them. This is so on unmodified master too. The other
+  suites and `checks` pass. See `docs/user/proxy.md` for the Worker, then add its address as the secret.
 - **Name.** The interface still says "FRC Dev WASM". Storage keys use the same name and must not change, or users
   lose their projects.
