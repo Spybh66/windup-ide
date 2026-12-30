@@ -171,9 +171,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     const nameOf = (file: string) => file.slice(file.lastIndexOf('/') + 1)
     // Two files of one name in different folders must not share a backup
     const backupName = (file: string) => (files.filter((other) => nameOf(other) === nameOf(file)).length > 1 ? file.replace(/^src\/main\/java\//, '').replaceAll('/', '.') : nameOf(file))
+    // Handed-out files are the same in every lesson, so the question counts only the learner's own files
+    const own = files.filter((file) => !entry.shared(file))
     const choice = await api.window.showWarningMessage(
-      `Replace ${files.length > 3 ? `${files.length} files of the project` : files.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
-      { modal: true, detail: 'Use this if you have not done the earlier lessons. Your own files are kept in the lesson-backup folder of the project.' },
+      `Replace ${own.length > 3 ? `${own.length} files of the project` : own.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
+      { modal: true, detail: `Use this if you have not done the earlier lessons. Your own files are kept in the lesson-backup folder of the project.${own.length < files.length ? ' The files this track hands out are added too.' : ''}` },
       'Replace'
     )
     if (choice !== 'Replace') return
@@ -191,10 +193,13 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     for (const file of files) {
       const text = entry.checkpoint(file)
       if (text === undefined) continue
-      const uri = (await projectFile(api, file)) ?? api.Uri.joinPath(folder.uri, file)
-      first ??= uri
+      // A handed-out file belongs at its own path with its own package, and is skipped when the project has it already
+      const handedOut = entry.shared(file)
+      const uri = handedOut ? api.Uri.joinPath(folder.uri, file) : ((await projectFile(api, file)) ?? api.Uri.joinPath(folder.uri, file))
       const old = await read(uri)
-      const ownPackage = PACKAGE.exec(old ?? '')?.[0]
+      if (handedOut && old === text) continue
+      if (!handedOut) first ??= uri
+      const ownPackage = handedOut ? undefined : PACKAGE.exec(old ?? '')?.[0]
       if (old !== undefined) {
         await api.workspace.fs.createDirectory(backup)
         await api.workspace.fs.writeFile(api.Uri.joinPath(backup, `${backupName(file)}.txt`), new TextEncoder().encode(old))

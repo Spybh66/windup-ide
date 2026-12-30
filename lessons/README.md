@@ -120,7 +120,7 @@ need not be a whole program: the lines the lesson is about are enough.
 ## The checkpoint folder
 
 The lessons of a track build on one project, so a learner who opens lesson 7 without lessons 1 to 6 has nothing to
-work on. The `kitbot-2026` track is an example with many files: each of its checkpoints holds the whole project. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
+work on. The `kitbot-2026` track is an example with many files: each of its checkpoints names the whole project, and the files that are the same in every lesson are stored once in its `shared` folder. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
 button on its first step. The button asks first, then replaces those files with the ones in `checkpoint/` and keeps
 the learner's own in the project's `lesson-backup` folder.
 

@@ -31,7 +31,7 @@ export function checkLessons(root) {
     if (typeof title !== 'string' || !title.trim()) problems.push(`${trackFile}: title must be text`)
     const listed = Array.isArray(lessons) && lessons.every((l) => typeof l === 'string') ? lessons : []
     if (listed.length === 0) problems.push(`${trackFile}: lessons must list at least one lesson folder`)
-    const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+    const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'shared').map((entry) => entry.name)
     for (const folder of folders) if (!listed.includes(folder)) problems.push(`${trackFile}: lessons does not list the folder ${folder}`)
 
     const earlier = new Set()
@@ -56,9 +56,10 @@ export function checkLessons(root) {
       earlier.add(value.id)
       const checkpoint = {}
       for (const file of value.checkpoint ?? []) {
-        const stored = path.join(root, trackName, folder, 'checkpoint', file)
-        if (fs.existsSync(stored)) checkpoint[file] = fs.readFileSync(stored, 'utf8')
-        else problems.push(`${lessonFile}: checkpoint names ${file}, which the checkpoint folder does not have`)
+        // A file every lesson starts with is kept once, under the track's shared folder
+        const stored = [path.join(root, trackName, folder, 'checkpoint', file), path.join(root, trackName, 'shared', file)].find((candidate) => fs.existsSync(candidate))
+        if (stored) checkpoint[file] = fs.readFileSync(stored, 'utf8')
+        else problems.push(`${lessonFile}: checkpoint names ${file}, which neither the checkpoint folder nor the track's shared folder has`)
       }
       if (value.checkpoint && previous) {
         for (const step of previous.steps) {

@@ -5,6 +5,8 @@ const lessonFiles = import.meta.glob<Lesson>('../../../../lessons/*/*/lesson.jso
 const trackFiles = import.meta.glob<{ id: string; title: string; lessons: string[] }>('../../../../lessons/*/track.json', { eager: true, import: 'default' })
 const stepFiles = import.meta.glob<string>('../../../../lessons/*/*/steps/*.md', { eager: true, query: '?raw', import: 'default' })
 const checkpointFiles = import.meta.glob<string>('../../../../lessons/*/*/checkpoint/**', { eager: true, query: '?raw', import: 'default' })
+// Files every lesson of a track starts with, kept once under the track's shared folder
+const sharedFiles = import.meta.glob<string>('../../../../lessons/*/shared/**', { eager: true, query: '?raw', import: 'default' })
 const starterFiles = import.meta.glob<string>('../../../../lessons/*/*/starter/**', { eager: true, query: '?raw', import: 'default' })
 
 export interface CatalogLesson {
@@ -16,6 +18,8 @@ export interface CatalogLesson {
   starter(from: string): string | undefined
   /** The contents of a project file as it stands when the lesson starts. */
   checkpoint(file: string): string | undefined
+  /** Whether a checkpoint file comes from the track's shared folder: code handed to the learner, the same in every lesson. */
+  shared(file: string): boolean
 }
 
 /** Every valid lesson, in track order. */
@@ -32,7 +36,8 @@ export function catalog(): CatalogLesson[] {
         track: track.title,
         text: (stepId) => stepFiles[dir + (lesson.steps.find((step) => step.id === stepId)?.text ?? '')] ?? '',
         starter: (from) => starterFiles[dir + from],
-        checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`]
+        checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`] ?? sharedFiles[`${trackDir}shared/${file}`],
+        shared: (file) => checkpointFiles[`${dir}checkpoint/${file}`] === undefined && sharedFiles[`${trackDir}shared/${file}`] !== undefined
       })
     }
   }
