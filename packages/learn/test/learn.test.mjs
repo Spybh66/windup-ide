@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
+import { back, check, compare, currentStep, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -226,4 +226,23 @@ test('a checkpoint must be a list of paths inside the project', () => {
   assert.deepEqual(lessonProblems(withCheckpoint(['src/main/java/Robot.java'])), [])
   assert.match(lessonProblems(withCheckpoint([]))[0], /checkpoint/)
   assert.match(lessonProblems(withCheckpoint(['../Robot.java']))[0], /checkpoint/)
+})
+
+test('progress survives a trip through a file', () => {
+  const lesson = { id: 'a', title: 'A', version: 2, steps: [{ id: 'one', title: 'One', text: 'steps/one.md' }, { id: 'two', title: 'Two', text: 'steps/two.md' }] }
+  const saved = { a: { lesson: 'a', version: 2, step: 1, done: ['one'], hints: { two: 1 } } }
+  const text = exportProgress(saved, new Date('2026-12-30T00:00:00Z'))
+  assert.match(text, /"exported": "2026-12-30T00:00:00.000Z"/)
+  assert.deepEqual(importProgress(text, [lesson]), { progress: saved, skipped: 0 })
+})
+
+test('a progress file is cleaned as it is read', () => {
+  const lesson = { id: 'a', title: 'A', version: 2, steps: [{ id: 'one', title: 'One', text: 'steps/one.md' }] }
+  const file = (lessons) => JSON.stringify({ format: 'frc-dev-wasm-lesson-progress', version: 1, lessons })
+  // A step this lesson does not have, a step number past the end, and a lesson this site does not have
+  const result = importProgress(file({ a: { lesson: 'a', version: 2, step: 9, done: ['one', 'gone'], hints: { gone: 3 } }, other: { lesson: 'other', version: 1, step: 0, done: [], hints: {} }, wrong: { lesson: 'a' } }), [lesson])
+  assert.deepEqual(result, { progress: { a: { lesson: 'a', version: 2, step: 0, done: ['one'], hints: {} } }, skipped: 2 })
+  assert.match(importProgress('not json', [lesson]).problem, /JSON/)
+  assert.match(importProgress('{"format":"something else"}', [lesson]).problem, /not a lesson progress file/)
+  assert.match(importProgress('null', [lesson]).problem, /not a lesson progress file/)
 })

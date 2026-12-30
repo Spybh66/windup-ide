@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
-import { back, check, currentStep, hint, isComplete, isStepDone, lessonState, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
@@ -14,7 +14,9 @@ const CATEGORY = 'Lessons'
 export const LEARN_COMMANDS = [
   { command: 'wpilib.learn.open', title: 'Open Lesson', category: CATEGORY },
   { command: 'wpilib.learn.restart', title: 'Restart This Lesson', category: CATEGORY },
-  { command: 'wpilib.learn.close', title: 'Close the Lesson', category: CATEGORY }
+  { command: 'wpilib.learn.close', title: 'Close the Lesson', category: CATEGORY },
+  { command: 'wpilib.learn.saveProgress', title: 'Save Lesson Progress to a File', category: CATEGORY },
+  { command: 'wpilib.learn.loadProgress', title: 'Load Lesson Progress from a File', category: CATEGORY }
 ]
 const VIEW_ID = 'wpilib.learn.view'
 const STORAGE_PREFIX = 'frc-dev-wasm.lesson.'
@@ -46,6 +48,7 @@ const STYLE = `
 .lesson .lesson-item .lesson-mark { width: 1.2em; flex: none; font-weight: bold; }
 .lesson .lesson-item.done .lesson-mark { color: var(--vscode-testing-iconPassed); }
 .lesson .lesson-item .lesson-state { margin-left: auto; color: var(--vscode-descriptionForeground); font-size: 0.9em; white-space: nowrap; }
+.lesson .lesson-note { color: var(--vscode-descriptionForeground); font-size: 0.9em; }
 .lesson .lesson-hint { border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); padding: 6px 10px; margin: 8px 0; }
 `
 
@@ -201,6 +204,46 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   const actionLabel = (action: StepAction): string =>
     ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
 
+  // Progress lives in this browser's storage. A file carries it to another browser or computer.
+  function saveProgress(): void {
+    const saved: Record<string, Progress> = {}
+    for (const entry of catalog()) {
+      const value = stored(entry.lesson.id)
+      if (value) saved[entry.lesson.id] = restore(entry.lesson, value)
+    }
+    if (!Object.keys(saved).length) return void api.window.showInformationMessage('There is no lesson progress to save yet.')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([exportProgress(saved)], { type: 'application/json' }))
+    link.download = `lesson-progress-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+  }
+  async function applyProgress(text: string): Promise<void> {
+    const result = importProgress(text, catalog().map((entry) => entry.lesson))
+    if ('problem' in result) return void api.window.showErrorMessage(result.problem)
+    const ids = Object.keys(result.progress)
+    if (!ids.length) return void api.window.showWarningMessage('The file has no progress for the lessons of this site.')
+    const replaced = ids.filter((id) => stored(id)).length
+    if (replaced) {
+      const choice = await api.window.showWarningMessage(`Replace the progress of ${replaced} ${replaced === 1 ? 'lesson' : 'lessons'} in this browser with the file's?`, { modal: true }, 'Replace')
+      if (choice !== 'Replace') return
+    }
+    for (const id of ids) localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(result.progress[id]))
+    if (open && result.progress[open.entry.lesson.id]) open = { ...open, progress: result.progress[open.entry.lesson.id], results: [], hints: [] }
+    render()
+    void api.window.showInformationMessage(`Loaded the progress of ${ids.length} ${ids.length === 1 ? 'lesson' : 'lessons'}.${result.skipped ? ` ${result.skipped} in the file are not lessons of this site and were left out.` : ''}`)
+  }
+  function loadProgress(): void {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.addEventListener('change', () => {
+      const file = input.files?.[0]
+      if (file) void file.text().then(applyProgress)
+    })
+    input.click()
+  }
+
   function renderList(): void {
     if (!body) return
     const root = document.createElement('div')
@@ -230,6 +273,21 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       })
       root.append(title, list)
     }
+    const files = document.createElement('div')
+    files.className = 'lesson-row'
+    for (const [label, run] of [
+      ['Save progress to a file', saveProgress],
+      ['Load progress from a file', loadProgress]
+    ] as const) {
+      const element = document.createElement('button')
+      element.textContent = label
+      element.addEventListener('click', () => void run())
+      files.append(element)
+    }
+    const note = document.createElement('p')
+    note.className = 'lesson-note'
+    note.textContent = 'Progress is kept in this browser. A file takes it to another computer. Your code is not in the file: use Git or download the project for that.'
+    root.append(files, note)
     body.replaceChildren(root)
   }
 
@@ -392,6 +450,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   api.commands.registerCommand('wpilib.learn.restart', () => {
     if (open) show(open.entry, true)
   })
+  api.commands.registerCommand('wpilib.learn.saveProgress', saveProgress)
+  api.commands.registerCommand('wpilib.learn.loadProgress', loadProgress)
   api.commands.registerCommand('wpilib.learn.close', () => {
     open?.recorder.dispose()
     open = undefined

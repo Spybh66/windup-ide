@@ -93,3 +93,35 @@ export function lessonState(lesson: Lesson, saved: unknown): LessonState {
   if (isComplete(lesson, progress) && progress.step === lesson.steps.length - 1) return 'done'
   return progress.done.length || progress.step > 0 ? 'started' : 'new'
 }
+
+const PROGRESS_FORMAT = 'frc-dev-wasm-lesson-progress'
+
+/** The text of a progress file: what a learner has done in each lesson they have started. */
+export function exportProgress(saved: Record<string, Progress>, when: Date = new Date()): string {
+  return `${JSON.stringify({ format: PROGRESS_FORMAT, version: 1, exported: when.toISOString(), lessons: saved }, null, 2)}\n`
+}
+
+/**
+ * Reads a progress file. Only lessons this site has are taken, and each is passed through `restore`, so a file that
+ * was edited by hand or written for other lesson versions cannot put the lesson view in a state it does not know.
+ */
+export function importProgress(text: string, lessons: Lesson[]): { progress: Record<string, Progress>; skipped: number } | { problem: string } {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return { problem: 'The file is not a progress file: it could not be read as JSON.' }
+  }
+  const file = value as { format?: unknown; lessons?: unknown } | null
+  if (!file || typeof file !== 'object' || file.format !== PROGRESS_FORMAT || !file.lessons || typeof file.lessons !== 'object') return { problem: 'The file is not a lesson progress file.' }
+  const known = new Map(lessons.map((lesson) => [lesson.id, lesson]))
+  const progress: Record<string, Progress> = {}
+  let skipped = 0
+  for (const [id, saved] of Object.entries(file.lessons)) {
+    const lesson = known.get(id)
+    // restore starts a lesson over when the saved value is not for it, which here means the entry is no good
+    if (!lesson || (saved as { lesson?: unknown } | null)?.lesson !== id) skipped += 1
+    else progress[id] = restore(lesson, saved)
+  }
+  return { progress, skipped }
+}
