@@ -2,7 +2,7 @@ import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, gamepadMessage, isDriveKey, reduce, sameJoystick, type DsMessage, type DsState, type RobotMode, type Station } from './core'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isDriveKey, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type RobotMode, type Station } from './core'
 import { renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
@@ -18,6 +18,7 @@ export const DS_COMMANDS = [
   { command: 'wpilib.ds.enableTest', title: 'Driver Station: Enable Test', category: CATEGORY },
   { command: 'wpilib.ds.disable', title: 'Driver Station: Disable', category: CATEGORY },
   { command: 'wpilib.ds.estop', title: 'Driver Station: Emergency Stop', category: CATEGORY },
+  { command: 'wpilib.ds.practice', title: 'Driver Station: Start a Practice Match', category: CATEGORY },
   { command: 'wpilib.ds.toggleKeyboard', title: 'Driver Station: Toggle Keyboard Driving', category: CATEGORY }
 ]
 
@@ -68,7 +69,41 @@ export function registerDriverStation(api: typeof vscode): void {
     for (const listener of listeners) listener()
   }
 
-  const apply = (action: Parameters<typeof reduce>[1]) => {
+  // A practice match: autonomous, a short pause, then teleop, as at an event. Anything the driver does to the
+  // robot's state by hand ends it.
+  let practiceTimes: PracticeTimes = { ...PRACTICE_TIMES }
+  let practice: { startedAt: number; timer: number; phase: PracticePhase } | undefined
+  const sendMatchTime = (seconds: number) => host.send({ type: 'DriverStation', device: '', data: { '>match_time': seconds, '>new_data': true } })
+  const endPractice = () => {
+    if (!practice) return
+    window.clearInterval(practice.timer)
+    practice = undefined
+    if (host.status() === 'running') sendMatchTime(-1)
+  }
+  const stepPractice = () => {
+    if (!practice) return
+    const phase = practicePhase((performance.now() - practice.startedAt) / 1000, practiceTimes)
+    const changed = phase.name !== practice.phase.name
+    const second = Math.ceil(phase.remaining) !== Math.ceil(practice.phase.remaining)
+    practice.phase = phase
+    if (changed) apply(phase.enabled ? { type: 'enable', mode: phase.mode } : { type: 'disable' }, true)
+    if (changed || second) sendMatchTime(Math.ceil(phase.remaining))
+    if (phase.name === 'done') endPractice()
+    if (changed || second) render()
+  }
+  const startPractice = () => {
+    if (host.status() !== 'running') return void api.window.showInformationMessage('Start a simulation first: the Driver Station controls a running robot program.')
+    if (state.estopped) return
+    endPractice()
+    const phase = practicePhase(0, practiceTimes)
+    practice = { startedAt: performance.now(), timer: window.setInterval(stepPractice, 100), phase }
+    apply({ type: 'enable', mode: phase.mode }, true)
+    sendMatchTime(Math.ceil(phase.remaining))
+    render()
+  }
+
+  const apply = (action: Parameters<typeof reduce>[1], fromPractice = false) => {
+    if (!fromPractice) endPractice()
     if (host.status() === 'stopped') {
       void api.window.showInformationMessage('Start a simulation first: the Driver Station controls a running robot program.')
       return
@@ -174,6 +209,7 @@ export function registerDriverStation(api: typeof vscode): void {
     lastPad = undefined
     // A new robot program starts disabled, and an e-stop ends with the program
     if (status !== 'running') {
+      endPractice()
       state = DISABLED
       enabledAt = undefined
       joystick.clear()
@@ -187,6 +223,7 @@ export function registerDriverStation(api: typeof vscode): void {
   api.commands.registerCommand('wpilib.ds.enableTest', () => apply({ type: 'enable', mode: 'test' }))
   api.commands.registerCommand('wpilib.ds.disable', () => apply({ type: 'disable' }))
   api.commands.registerCommand('wpilib.ds.estop', () => apply({ type: 'estop' }))
+  api.commands.registerCommand('wpilib.ds.practice', startPractice)
   // A caller such as a lesson passes true or false to set it; the command palette passes nothing and toggles
   api.commands.registerCommand('wpilib.ds.toggleKeyboard', (on?: unknown) => setKeyboard(typeof on === 'boolean' ? on : !keyboard))
   registerCustomView({
@@ -200,6 +237,16 @@ export function registerDriverStation(api: typeof vscode): void {
         running: () => host.status() === 'running',
         keyboard: () => keyboard,
         controller: () => controller,
+        practice: () => practice?.phase,
+        practiceTimes: () => practiceTimes,
+        setPracticeTimes(times) {
+          practiceTimes = times
+          render()
+        },
+        startPractice,
+        stopPractice() {
+          if (practice) apply({ type: 'disable' })
+        },
         station: () => station,
         enabledSeconds: () => (enabledAt === undefined ? undefined : (performance.now() - enabledAt) / 1000),
         // As on the real Driver Station, changing the mode disables the robot

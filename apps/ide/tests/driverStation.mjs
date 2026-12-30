@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, gamepadMessage, isDriveKey, reduce, sameJoystick } from '../src/driverstation/core.ts'
+import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, gamepadMessage, isDriveKey, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -124,4 +124,26 @@ test('a controller that has not moved is not sent again', () => {
   assert.equal(sameJoystick(first, gamepadMessage({ axes: [0.501, 0, 0, 0], buttons: [] })), true)
   assert.equal(sameJoystick(first, gamepadMessage({ axes: [0.6, 0, 0, 0], buttons: [] })), false)
   assert.equal(sameJoystick(first, gamepadMessage(pad, 1)), false)
+})
+
+test('a practice match runs autonomous, a pause, then teleop', () => {
+  const times = { autonomous: 15, gap: 1, teleop: 135 }
+  assert.deepEqual(practicePhase(0, times), { name: 'autonomous', mode: 'autonomous', enabled: true, remaining: 15 })
+  assert.deepEqual(practicePhase(14.5, times), { name: 'autonomous', mode: 'autonomous', enabled: true, remaining: 0.5 })
+  // The robot is disabled between the two, as on a real field
+  assert.deepEqual(practicePhase(15, times), { name: 'gap', mode: 'teleoperated', enabled: false, remaining: 1 })
+  assert.deepEqual(practicePhase(16, times), { name: 'teleop', mode: 'teleoperated', enabled: true, remaining: 135 })
+  assert.deepEqual(practicePhase(151, times), { name: 'done', mode: 'teleoperated', enabled: false, remaining: 0 })
+  assert.equal(practicePhase(-3, times).remaining, 15)
+  // With no autonomous and no pause the match starts in teleop
+  assert.equal(practicePhase(0, { autonomous: 0, gap: 0, teleop: 10 }).name, 'teleop')
+})
+
+test('a typed practice length is held to sensible whole seconds', () => {
+  assert.equal(practiceSeconds('20', 15), 20)
+  assert.equal(practiceSeconds('12.6', 15), 13)
+  assert.equal(practiceSeconds('-4', 15), 0)
+  assert.equal(practiceSeconds('99999', 15), 600)
+  assert.equal(practiceSeconds('', 15), 15)
+  assert.equal(practiceSeconds('soon', 15), 15)
 })

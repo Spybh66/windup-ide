@@ -63,6 +63,41 @@ export function formatElapsed(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }
 
+/** How long each part of a practice match lasts, in seconds. */
+export interface PracticeTimes {
+  autonomous: number
+  /** The pause between autonomous and teleop, with the robot disabled. */
+  gap: number
+  teleop: number
+}
+
+// The lengths the real Driver Station's practice mode starts with. A season's game may use others.
+export const PRACTICE_TIMES: PracticeTimes = { autonomous: 15, gap: 1, teleop: 135 }
+
+export interface PracticePhase {
+  name: 'autonomous' | 'gap' | 'teleop' | 'done'
+  mode: RobotMode
+  enabled: boolean
+  /** Seconds left in this part, which is also the match time the robot is told. */
+  remaining: number
+}
+
+/** Where a practice match stands a number of seconds after it began. */
+export function practicePhase(elapsed: number, times: PracticeTimes = PRACTICE_TIMES): PracticePhase {
+  const t = Math.max(0, elapsed)
+  if (t < times.autonomous) return { name: 'autonomous', mode: 'autonomous', enabled: true, remaining: times.autonomous - t }
+  if (t < times.autonomous + times.gap) return { name: 'gap', mode: 'teleoperated', enabled: false, remaining: times.autonomous + times.gap - t }
+  const end = times.autonomous + times.gap + times.teleop
+  if (t < end) return { name: 'teleop', mode: 'teleoperated', enabled: true, remaining: end - t }
+  return { name: 'done', mode: 'teleoperated', enabled: false, remaining: 0 }
+}
+
+/** A length a person typed, held to whole seconds from 0 to 600. Anything else gives the fallback. */
+export function practiceSeconds(text: string, fallback: number): number {
+  const value = Number(text)
+  return text.trim() !== '' && Number.isFinite(value) ? Math.min(600, Math.max(0, Math.round(value))) : fallback
+}
+
 /** One line for the status bar. */
 export function describe(state: DsState): string {
   if (state.estopped) return 'E-Stopped'

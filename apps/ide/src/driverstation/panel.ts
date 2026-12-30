@@ -1,4 +1,4 @@
-import { STATIONS, describe, formatElapsed, type DsState, type RobotMode, type Station } from './core'
+import { STATIONS, describe, formatElapsed, practiceSeconds, type DsState, type PracticePhase, type PracticeTimes, type RobotMode, type Station } from './core'
 
 // The Driver Station panel: the controls a driver has at a match, drawn with the workbench's own colors.
 // It holds no state of its own. Everything it shows comes from the model, and every button calls the model.
@@ -20,6 +20,12 @@ export interface DsPanelModel {
   disable(): void
   estop(): void
   setKeyboard(on: boolean): void
+  /** The part of the practice match now running, or undefined when none is. */
+  practice(): PracticePhase | undefined
+  practiceTimes(): PracticeTimes
+  setPracticeTimes(times: PracticeTimes): void
+  startPractice(): void
+  stopPractice(): void
   setStation(station: Station): void
   onChange(listener: () => void): { dispose(): void }
 }
@@ -40,6 +46,7 @@ const STYLE = `
 .ds-panel .ds-status { font-size: 1.25em; font-weight: 600; }
 .ds-panel .ds-status.enabled { color: var(--vscode-charts-green); }
 .ds-panel .ds-status.estopped { color: var(--vscode-charts-red); }
+.ds-panel .ds-seconds { width: 5em; font: inherit; padding: 3px 6px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); }
 .ds-panel .ds-note { color: var(--vscode-descriptionForeground); max-width: 46ch; line-height: 1.4; }
 .ds-panel label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 `
@@ -115,6 +122,29 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   const controller = make('div', 'ds-note')
   group('Gamepad', controller, keyboardLabel, make('div', 'ds-note', KEYS_NOTE))
 
+  const practice = make('button', undefined, 'Start a practice match')
+  practice.addEventListener('click', () => (model.practice() ? model.stopPractice() : model.startPractice()))
+  const seconds = (label: string, key: 'autonomous' | 'teleop') => {
+    const input = make('input')
+    input.type = 'number'
+    input.min = '0'
+    input.max = '600'
+    input.className = 'ds-seconds'
+    input.setAttribute('aria-label', `${label} seconds`)
+    input.addEventListener('change', () => {
+      const times = model.practiceTimes()
+      model.setPracticeTimes({ ...times, [key]: practiceSeconds(input.value, times[key]) })
+    })
+    const wrap = make('label')
+    wrap.append(`${label} `, input, ' s')
+    return { input, wrap }
+  }
+  const autoSeconds = seconds('Autonomous', 'autonomous')
+  const teleopSeconds = seconds('Teleop', 'teleop')
+  const practiceNote = make('div', 'ds-note')
+  group('Practice match', row(practice), row(autoSeconds.wrap, teleopSeconds.wrap), practiceNote)
+
+  const PHASES = { autonomous: 'Autonomous', gap: 'Pause before teleop', teleop: 'Teleop', done: 'Match over' }
   const update = () => {
     const state = model.state()
     const running = model.running()
@@ -133,6 +163,17 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
     station.disabled = !running
     station.value = model.station() ?? ''
     keyboard.checked = model.keyboard()
+    const phase = model.practice()
+    practice.textContent = phase ? 'Stop the practice match' : 'Start a practice match'
+    practice.disabled = !running || state.estopped
+    practiceNote.textContent = phase ? `${PHASES[phase.name]}: ${formatElapsed(Math.ceil(phase.remaining))} left` : 'Runs autonomous, a short pause, then teleop, as at an event.'
+    for (const { input, key } of [
+      { input: autoSeconds.input, key: 'autonomous' as const },
+      { input: teleopSeconds.input, key: 'teleop' as const }
+    ]) {
+      input.disabled = phase !== undefined
+      if (document.activeElement !== input) input.value = String(model.practiceTimes()[key])
+    }
     const name = model.controller()
     controller.textContent = name ? `Controller: ${name}. It is joystick ${model.keyboard() ? 1 : 0}.` : 'No controller found. Plug one in and press any of its buttons.'
   }
@@ -140,7 +181,7 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   const subscription = model.onChange(update)
   // The clock moves without any change in the model
   const tick = window.setInterval(() => {
-    if (model.enabledSeconds() !== undefined) update()
+    if (model.enabledSeconds() !== undefined || model.practice()) update()
   }, 500)
 
   return {
