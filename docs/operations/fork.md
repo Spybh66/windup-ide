@@ -106,9 +106,10 @@ because they read fields the KitBot's `Robot` class does not have. `shared` is n
 starts. A file on that list is read from the lesson's own `checkpoint` folder when it is there, and from `shared`
 otherwise. A lesson's `checkpoint` folder holds only the files the learner writes.
 
-Lessons 1 to 13 have been built in a locally served IDE and walked in the lesson panel on their finished code. The
-states of all the lessons build with Gradle on a computer. The `nt` and `hal` checks of lessons 14 to 23 have been met
-by running the robot program there with the same inputs, and those lessons have not been walked in the lesson panel.
+The start state of every lesson has been built in a locally served IDE, and lessons 7 to 24 have been walked in
+the lesson panel on their finished code with every check passing. Lessons 1 to 6 were walked before the line that
+tells the drive where it starts was added to the given code. In those walks a script pressed the keys and set the
+tunable numbers and the sensor input; the sensor input has also been set by hand in the Simulation GUI.
 The last lesson adds a hardware class for a
 fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
 simulated classes, so that lesson's checks are `source` and `compiles`.
