@@ -41,6 +41,7 @@ function handlers(api: typeof vscode, tools: BridgeTools): BridgeHandlers {
   return {
     ping: () => ({ page: window.location.origin, folder: api.workspace.workspaceFolders?.[0]?.uri.path ?? null, sim: simHost()?.status() ?? null }),
     'fs.list': async (params) => (await api.workspace.fs.readDirectory(uri(params))).map(([name, type]) => ({ name, directory: type === api.FileType.Directory })),
+    'fs.delete': async (params) => api.workspace.fs.delete(uri(params), { recursive: true, useTrash: false }),
     'fs.read': async (params) => new TextDecoder().decode(await api.workspace.fs.readFile(uri(params))),
     'fs.write': async (params) => {
       if (typeof params.text !== 'string') throw new Error('parameter text must be a string')

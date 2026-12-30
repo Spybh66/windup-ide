@@ -4,7 +4,7 @@
 //   node scripts/dev-bridge.mjs serve [--port 5179]     start the server, print the address to open
 //   node scripts/dev-bridge.mjs call <method> [json]     run one method in the page and print the result
 //
-// Methods: ping, fs.list, fs.read, fs.write, vscode.command, vscode.commands, console.tail, build, test, config.get, config.set,
+// Methods: ping, fs.list, fs.read, fs.write, fs.delete, vscode.command, vscode.commands, console.tail, build, test, config.get, config.set,
 // sim.start, sim.stop, sim.status, sim.snapshot, sim.send, nt.topics, nt.get. See docs/operations/dev-bridge.md.
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'

@@ -24,6 +24,7 @@ pnpm dev-bridge call nt.get '{"name":"/SmartDashboard/Speed"}'
 | --- | --- | --- |
 | `ping` | | page origin, open folder, simulation status |
 | `fs.list` | `path` | entries of a workspace folder |
+| `fs.delete` | `path` | deletes a file or a folder with everything in it |
 | `fs.read` | `path` | the file as text |
 | `fs.write` | `path`, `text` | writes the file |
 | `vscode.command` | `command`, `args` | runs a workbench command, for example a WPILib build or simulate |
