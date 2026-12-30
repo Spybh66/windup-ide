@@ -3,6 +3,7 @@ import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vsc
 import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderInline, renderMarkdown, restore, type CheckResult, type Progress, type StepAction, type TestResult } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
+import { LINK_STYLE, connectLinks } from './links'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 import { FUEL_SETTING } from '../fieldfuel'
 import type { Sources } from '../robotmap/sources.ts'
@@ -93,7 +94,17 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const source = entry.text(step)
     // renderMarkdown escapes all text of the lesson file
     text.innerHTML = renderMarkdown(source)
-    shown = { entry, step, text, stop: drawVisuals(text, source, { ...world, media: entry.media }) }
+    const drawings = drawVisuals(text, source, { ...world, media: entry.media })
+    const unlink = connectLinks(api, text, source, drawings)
+    shown = {
+      entry,
+      step,
+      text,
+      stop() {
+        unlink()
+        drawings.dispose()
+      }
+    }
     return text
   }
 
@@ -511,7 +522,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
         default: true,
         renderBody(container) {
           const style = document.createElement('style')
-          style.textContent = STYLE + VISUAL_STYLE
+          style.textContent = STYLE + VISUAL_STYLE + LINK_STYLE
           body = document.createElement('div')
           // The pane lays its content out as a flex row: without this the view takes the width of its longest line
           body.className = 'lesson-pane'

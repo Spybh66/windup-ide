@@ -25,7 +25,8 @@ need is built.
 
 ### Lessons that use the visuals
 
-- Gap: no lesson holds a visual. [lesson-visuals.md](lesson-visuals.md) has the format and the lessons that could use each one.
+- Gap: no lesson holds a visual, a video or a word that points at code. [lesson-visuals.md](lesson-visuals.md) has the
+  format and the lessons that could use each one. `lessons/README.md` does not mention them yet.
 
 ### A real 3D model
 

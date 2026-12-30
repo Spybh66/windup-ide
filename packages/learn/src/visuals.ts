@@ -45,6 +45,13 @@ const RULES = {
 } satisfies Record<string, Record<string, Rule>>
 
 export type VisualName = keyof typeof RULES
+
+/** The parts that a word in the text can point at, for the visuals that have any. */
+export const VISUAL_PARTS: Partial<Record<VisualName, readonly string[]>> = {
+  'robot-3d': KITBOT_PARTS,
+  'fuel-path': ['launcher', 'intake', 'feeder'],
+  'live-rollers': ['launcher', 'intake', 'feeder']
+}
 export const VISUALS: Record<string, Record<string, Rule>> = RULES
 
 export interface TimelineStep {
@@ -120,26 +127,28 @@ export function parseVisual(name: string, lines: string[], line = 1): ParsedVisu
   return { visual, problems, line }
 }
 
-/** Every visual of a step's Markdown, in the order renderMarkdown numbers them. */
-export function parseVisuals(source: string): ParsedVisual[] {
+/** Every fenced block of a step's Markdown, with the line it starts on. */
+export function fences(source: string): { fence: string; lines: string[]; line: number }[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n')
-  const found: ParsedVisual[] = []
+  const found: { fence: string; lines: string[]; line: number }[] = []
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].startsWith('```')) continue
     const start = i
     for (i++; i < lines.length && !lines[i].startsWith('```'); ) i++
-    const fence = VISUAL_FENCE.exec(lines[start])
-    if (fence) found.push(parseVisual((fence[1] ?? '').trim(), lines.slice(start + 1, i), start + 1))
+    found.push({ fence: lines[start], lines: lines.slice(start + 1, i), line: start + 1 })
   }
   return found
+}
+
+/** Every visual of a step's Markdown, in the order renderMarkdown numbers them. */
+export function parseVisuals(source: string): ParsedVisual[] {
+  return fences(source).flatMap(({ fence, lines, line }) => {
+    const visual = VISUAL_FENCE.exec(fence)
+    return visual ? [parseVisual((visual[1] ?? '').trim(), lines, line)] : []
+  })
 }
 
 /** The files of the lesson folder that a step's visuals show. */
 export function visualFiles(source: string): string[] {
   return parseVisuals(source).flatMap(({ visual }) => (visual.name === 'video' && visual.words.file ? [visual.words.file] : []))
-}
-
-/** Every problem in the Markdown of a step, as sentences that name the line. */
-export function textProblems(source: string): string[] {
-  return parseVisuals(source).flatMap(({ problems, line }) => problems.map((problem) => `line ${line}: ${problem}`))
 }

@@ -1,6 +1,7 @@
 import type { Visual } from '@frc-dev-wasm/learn'
 import { COLORS, button, choice, clock, html, reducedMotion, say, says, set, svg } from './kit'
 import { FLOWS, FLOW_SECONDS, FUEL_RADIUS, fuelAt } from './kitbotSide.ts'
+import type { Drawing } from './index'
 import { sideView } from './sideView'
 
 type Name = keyof typeof FLOWS
@@ -13,7 +14,7 @@ const SAYS: Record<Name, string> = {
 }
 
 /** Fuel on its way through the robot, again and again. */
-export function fuelPath(box: HTMLElement, { words: options }: Visual): () => void {
+export function fuelPath(box: HTMLElement, { words: options }: Visual): Drawing {
   let name = (options.show ?? 'intake') as Name
   const trail = svg('path', { fill: 'none', stroke: COLORS.line, 'stroke-dasharray': '2 5', 'stroke-width': 1.5 })
   const fuel = fuelAt(FLOWS.intake, 0).map(() => svg('circle', { r: FUEL_RADIUS, fill: 'var(--vscode-charts-yellow)', stroke: 'currentColor' }))
@@ -43,5 +44,5 @@ export function fuelPath(box: HTMLElement, { words: options }: Visual): () => vo
   box.append(view.element, choice('What the robot does', { intake: 'Intake', launch: 'Launch', eject: 'Eject' }, name, change), html('div', 'visual-row', play), words)
   change(name)
   if (!reducedMotion()) time.play()
-  return time.dispose
+  return { dispose: time.dispose, mark: view.mark }
 }

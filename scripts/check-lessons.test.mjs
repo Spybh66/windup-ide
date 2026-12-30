@@ -96,3 +96,12 @@ test('videos must be there, small enough and used', () => {
   assert.match(problems, /a\.webm: is 3\.1 MB, and a video can have 3 MB/)
   assert.match(problems, /b\.webm: no step shows it/)
 })
+
+test('a code link must find its text in the finished code', () => {
+  const step = (text) => `# A\n\n[x][a]\n\n\`\`\`links\na: code src/A.java ${text}\n\`\`\`\n`
+  const files = (text) => ({ 't/track.json': { id: 't', title: 'T', lessons: ['01-a'] }, 't/01-a/lesson.json': lesson('a'), 't/01-a/steps/a.md': step(text) })
+  const solution = { 't/01-a/solution/src/A.java': 'class A { int  speed = 3; }' }
+  assert.deepEqual(checkLessons(tree({ ...files('int speed = 3;'), ...solution })), [])
+  assert.match(checkLessons(tree({ ...files('int speed = 4;'), ...solution })).join(), /the link a looks for "int speed = 4;", which is not in src\/A\.java/)
+  assert.match(checkLessons(tree(files('x'))).join(), /the link a names src\/A\.java, which neither/)
+})

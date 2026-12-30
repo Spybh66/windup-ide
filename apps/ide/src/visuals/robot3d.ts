@@ -4,6 +4,7 @@ import { KITBOT, type ModelPart } from './kitbotModel.ts'
 import { partCode, type PartCode } from './partCode.ts'
 import { createScene, type Color } from './scene'
 import { camera, pick } from './solid.ts'
+import type { Drawing } from './index'
 import type { World } from './world'
 
 const SIZE = { width: 480, height: 400 }
@@ -33,7 +34,7 @@ function themeColors(box: HTMLElement): Record<keyof typeof THEME, Color> {
 }
 
 /** The KitBot to turn around. A part that is chosen says what it does, its port and its line of code. */
-export function robot3d(box: HTMLElement, { words: options }: Visual, world: World): () => void {
+export function robot3d(box: HTMLElement, { words: options }: Visual, world: World): Drawing {
   const parts = KITBOT_PARTS.map((id) => KITBOT.parts[id])
   const meshes = parts.map((part) => part.mesh)
   const canvas = html('canvas')
@@ -43,8 +44,9 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
   const view = { turn: 35, tilt: 25, aspect: SIZE.width / SIZE.height }
   let chosen = KITBOT_PARTS.indexOf((options.part ?? 'feeder') as KitbotPart)
   let hovered = -1
+  let pointed = -1
   let colors = themeColors(box)
-  const draw = () => scene?.draw(camera(view), parts.map((part) => colors[part.color]), hovered < 0 ? chosen : hovered, colors.mark)
+  const draw = () => scene?.draw(camera(view), parts.map((part) => colors[part.color]), hovered >= 0 ? hovered : pointed >= 0 ? pointed : chosen, colors.mark)
 
   const words = says()
   const port = html('p', 'visual-numbers')
@@ -129,11 +131,19 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
     colors = now
     draw()
   })
-  return () => {
-    latest = Infinity
-    window.clearTimeout(timer)
-    stopCode()
-    stopTheme()
-    scene?.dispose()
+  const indexOf = (part: string | undefined) => KITBOT_PARTS.indexOf(part as KitbotPart)
+  return {
+    mark(part) {
+      pointed = indexOf(part)
+      draw()
+    },
+    choose: (part) => choose(indexOf(part)),
+    dispose() {
+      latest = Infinity
+      window.clearTimeout(timer)
+      stopCode()
+      stopTheme()
+      scene?.dispose()
+    }
   }
 }

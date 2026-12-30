@@ -199,6 +199,10 @@ model: a real one from CAD can take its place by filling in the same `RobotModel
 fuel on it goes. Videos are files in a lesson's `media` folder. The catalog bundles only their addresses, and
 `check-lessons` limits their size to `MAX_VIDEO_BYTES`.
 
+Words in the text can point at a line of code or a part of a drawing. `packages/learn/src/links.ts` reads them and finds
+the text, and `apps/ide/src/learn/links.ts` marks it. A drawing with parts returns `mark` and `choose`, and
+`VISUAL_PARTS` names its parts for the checker.
+
 To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
 
 ## Not set up yet

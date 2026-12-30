@@ -63,6 +63,30 @@ and for each of `front-left`, `front-right`, `back-left` and `back-right` a `-wh
 `-encoder`. Ports and lines come from the learner's own project, so a part can say that its port is not in the code yet.
 The model is a simplified one of boxes and cylinders, and says so.
 
+## Words that point at something
+
+A word in the text can mark a line of code or a part of a drawing in the same step. Write the words and a name in
+brackets, and say in a `links` block what each name means:
+
+````markdown
+The [launcher][roller] needs a second to [get up to speed][wait].
+
+```links
+roller: part launcher
+wait: code src/main/java/first/robot/subsystems/fuel/Fuel.java c.wait(Seconds.of(FuelConstants.SPIN_UP_SECONDS));
+```
+````
+
+- Pointing at the word, or moving to it with Tab, marks the line in an editor that shows the file, or the part. A
+  click keeps the mark, opens the file and scrolls to the line. A second click takes the mark away.
+- A `code` link has a file of the project and a text in it. The first place with that text is marked, so choose one
+  that is there once. Spaces and line breaks may differ. When the learner has not written it yet, a click says so and
+  nothing else happens.
+- `robot-3d` has the parts listed above. `fuel-path` and `live-rollers` have `launcher`, `intake` and `feeder`.
+- The block is not shown. It can stand anywhere in the step.
+- `pnpm check-lessons` reports a name without an entry, an entry that no word uses, a part that no drawing of the step
+  has, and a text that is not in the lesson's solution, checkpoint or shared files.
+
 ## Videos
 
 Put a `.webm` or `.mp4` file in a `media` folder in the lesson's folder. `pnpm check-lessons` reports a file that is
@@ -84,3 +108,7 @@ the description have to say it too.
 | `robot-3d` | 01 Meet the KitBot, 02 Constants and ports (`part: launcher-motor`), 14 Real motors (`part: launcher-motor`) |
 | `live-rollers` | 04 A mechanism and its first command, 05 Bind a button, 09 A command with steps |
 | `live-robot` | 06 Drive with sticks, 07 See it on the field, 08 Field-relative driving, 13 Hold your ground |
+
+Words that point at code fit every step that explains lines the learner already has: 03 The hardware layer, 04 A
+mechanism and its first command, 09 A command with steps and 12 Slow down to stop, and in the Java track each step
+that reads code before it changes it. Words that point at parts fit 01 Meet the KitBot, beside `robot-3d` or `fuel-path`.

@@ -3,7 +3,7 @@
 // check must pass on it. Run by CI, and by `pnpm check-lessons`.
 import fs from 'node:fs'
 import path from 'node:path'
-import { evaluate, lessonProblems, MAX_VIDEO_BYTES, textProblems, visualFiles } from '../packages/learn/src/index.ts'
+import { evaluate, findText, lessonProblems, MAX_VIDEO_BYTES, parseLinks, textProblems, visualFiles } from '../packages/learn/src/index.ts'
 
 const readJson = (file) => {
   try {
@@ -82,6 +82,13 @@ export function checkLessons(root) {
           const text = fs.readFileSync(textFile, 'utf8')
           if (!text.startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
           problems.push(...textProblems(text).map((problem) => `${textFile}: ${problem}`))
+          for (const [name, link] of parseLinks(text).links) {
+            if (link.kind !== 'code') continue
+            // The code a learner has at some point of the lesson
+            const stored = ['solution', 'checkpoint', '../shared'].map((dir) => path.join(root, trackName, folder, dir, link.file)).filter((candidate) => fs.existsSync(candidate))
+            if (!stored.length) problems.push(`${textFile}: the link ${name} names ${link.file}, which neither the solution, the checkpoint nor the track's shared folder has`)
+            else if (!stored.some((file) => findText(fs.readFileSync(file, 'utf8'), link.text))) problems.push(`${textFile}: the link ${name} looks for "${link.text}", which is not in ${link.file}`)
+          }
           for (const file of visualFiles(text)) {
             if (!fs.existsSync(path.join(root, trackName, folder, file))) problems.push(`${textFile}: shows ${file}, which is missing`)
             unused.delete(path.basename(file))
