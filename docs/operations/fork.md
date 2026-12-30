@@ -65,8 +65,10 @@ the steps and survives a reload. It has no browser or editor imports and is test
 `track.json` gives the order. `pnpm check-lessons` validates all of them, and CI runs it through `test:scripts`.
 Lesson files are JSON, not YAML, so the checker needs no parser dependency.
 
-`apps/ide/src/learn` shows a lesson in the secondary side bar. It opens from `?lesson=<id>` in the page address or
-from the command `Lessons: Open Lesson`, and keeps progress in the browser's local storage. A lesson works on the
+`apps/ide/src/learn` shows a lesson in the secondary side bar. It opens from `?lesson=<id>` in the page address, and
+the list of lessons opens from `?lessons`, the Lessons item in the status bar or the command `Lessons: Open Lesson`.
+Progress is kept in the browser's local storage. [lessons/README.md](../../lessons/README.md) explains how to write a
+lesson. A lesson works on the
 project that is open. With none open, the view offers to create or open one, and the lesson returns after the page
 reloads because the tab remembers it. `Lessons: Close the Lesson` ends it.
 

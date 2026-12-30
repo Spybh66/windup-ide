@@ -1,0 +1,123 @@
+# Writing lessons
+
+A lesson walks a learner through changing a robot project, one step at a time, and checks each step by looking at
+what the learner's code does. This page is for the people who write lessons. No TypeScript is needed: a lesson is
+one JSON file and a few Markdown files.
+
+## Where things go
+
+```
+lessons/
+  <track>/
+    track.json                  the track's title and the order of its lessons
+    <NN-lesson-folder>/
+      lesson.json               the steps, their checks, hints and buttons
+      steps/<step>.md           the text of each step
+      solution/<project path>   the code a learner ends the lesson with
+```
+
+A new lesson appears in the IDE once its folder is listed in `track.json`.
+
+## lesson.json
+
+```json
+{
+  "id": "spin-a-motor",
+  "title": "Objects: spin a motor",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["count-the-loops"],
+  "steps": [
+    { "id": "what", "title": "What a motor controller is", "text": "steps/what.md" },
+    {
+      "id": "create",
+      "title": "Make a motor object",
+      "text": "steps/create.md",
+      "hints": ["The first hint.", "A stronger hint."],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [{ "type": "compiles" }]
+    }
+  ]
+}
+```
+
+- `id` is lowercase words joined by hyphens. It is the lesson's address (`?lesson=spin-a-motor`) and the key of the
+  learner's stored progress, so do not change it once learners have used the lesson.
+- Raise `version` when steps are added, removed or reordered. Learners keep the steps they passed and are put on
+  the first step they have not.
+- `template` names the WPILib project template the lesson expects. The view offers to create it when no project is
+  open.
+- A step with no `checks` is reading only. A step with checks lets the learner go on only when all of them pass.
+
+## Step text
+
+Each step is a Markdown file that starts with a `# ` heading. The lesson view shows headings, paragraphs, bullet
+lists, numbered lists, fenced code, `inline code` and **bold**. Nothing else is rendered, and HTML is shown as
+text.
+
+Write for someone who has not programmed before:
+
+- One new idea in a step. Name it in bold the first time.
+- Show the exact code to type, then say what each part means.
+- Say what the learner will see when it works.
+- End a lesson with a recap step that lists what was learned.
+
+## Checks
+
+A check looks at evidence and passes or fails. Give every check a `label` that says what it means to the learner:
+it is shown in place of the check's own wording.
+
+| Type | Passes when | Fields |
+| --- | --- | --- |
+| `source` | a project file has (or with `absent`, does not have) some code | `file`, and one of `contains` or `matches` (a regular expression) |
+| `compiles` | the project builds | none |
+| `console` | the robot program printed some text since the simulation started | `contains` |
+| `nt` | a NetworkTables value met a condition at some moment since the robot was enabled | `topic`, `op`, `value`, and optionally `index` for an array and `withinSeconds` |
+| `hal` | a simulated device has a value now, or with `sinceEnable` had it at some moment since the robot was enabled | `device`, `id`, `key`, `op`, `value` |
+| `junit` | the project's tests pass | `test` to run one test |
+
+`op` is one of `==`, `!=`, `>`, `>=`, `<`, `<=`.
+
+Prefer a check on what the robot **does** (`hal`, `nt`, `console`) over a check on how the code is **written**
+(`source`). There are many right ways to write a line. When a `source` check is needed, use `matches` and allow
+any spacing with `\s*`, which is written `\\s*` inside JSON.
+
+Useful values:
+
+- A PWM motor controller on port 0 is `"device": "PWM", "id": "0", "key": "<raw"`. The value is 1500 when stopped,
+  above 1500 forward and below it backward: about 2000 is full forward and about 1000 full backward.
+- `Telemetry.log("Intake/Running", value)` arrives as the topic `/Telemetry/Intake/Running`.
+
+To find other device names and keys, start a simulation with the development bridge connected and run
+`pnpm dev-bridge call sim.snapshot` (see [docs/operations/dev-bridge.md](../docs/operations/dev-bridge.md)).
+
+## Buttons
+
+`actions` puts buttons under the step text, in the order given.
+
+| Type | Button | What it does |
+| --- | --- | --- |
+| `open` | Show the file | opens `file`, at `line` if given. The first `open` of a step also runs when the step appears |
+| `simulate` | Simulate | saves, builds and starts the robot program |
+| `enable` | Enable teleop, or Enable autonomous | enables the robot in `mode` (`teleop` or `autonomous`) |
+| `keyboard` | Use the keyboard as a gamepad | turns on keyboard driving |
+| `insert` | Add the code for me | adds `text` on the line after the first place `after` is found in `file` |
+
+## The solution folder
+
+`solution/` holds each file the lesson's `source` checks name, as it reads when the lesson is finished. The lesson
+checker runs every `source` check against it, so a pattern that cannot match the intended code fails in CI. The file
+need not be a whole program: the lines the lesson is about are enough.
+
+## Before you open a pull request
+
+```sh
+pnpm check-lessons
+```
+
+It reports any field that is missing or wrong, any step file that is missing, and any `source` check that fails on
+the solution. Then walk through the lesson yourself in the IDE, from a new project, as a learner would: the checker
+cannot tell whether the text is clear, or whether a `hal` or `nt` check can be passed at all.
+
+A simulated library class may be named differently from what you remember. Lessons target WPILib 2027, where
+packages start with `org.wpilib`. Build the lesson's final code in the IDE before writing its text.

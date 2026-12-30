@@ -287,6 +287,14 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   api.commands.registerCommand('wpilib.learn.open', showList)
+  // The way in for someone who does not know the command palette
+  if (catalog().length) {
+    const item = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 98)
+    item.text = '$(mortar-board) Lessons'
+    item.tooltip = 'Learn Java and FRC programming step by step'
+    item.command = 'wpilib.learn.open'
+    item.show()
+  }
   api.commands.registerCommand('wpilib.learn.restart', () => {
     if (open) show(open.entry, true)
   })
