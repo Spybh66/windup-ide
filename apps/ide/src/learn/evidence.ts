@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
-import { addSample, decodeStruct, halKey, type Evidence, type Lesson, type Step } from '@frc-dev-wasm/learn'
+import { ALL_TESTS, addSample, decodeStruct, halKey, parseTestResults, type Evidence, type Lesson, type Step, type TestResult } from '@frc-dev-wasm/learn'
 
 // Gathers what a step's checks look at: project files, the build state, the program's output, NetworkTables
 // values over time and HAL device state.
@@ -90,8 +90,8 @@ export async function projectFile(api: typeof vscode, file: string): Promise<vsc
 export interface LearnHost {
   /** Builds the open project. Resolves to true when the build succeeded. */
   build(): Promise<boolean>
-  /** Builds, then runs the tests that match, or all of them. Resolves to true when every one passed. */
-  test(tests?: string[]): Promise<boolean>
+  /** Builds, then runs the tests that match, or all of them, and passes on what the run prints. Resolves to true when every one passed. */
+  test(tests: string[] | undefined, write: (text: string) => void): Promise<boolean>
   /** Builds and starts the simulation without asking which extensions to run. */
   simulate(): Promise<boolean>
   /** Shows AdvantageScope beside the editor in use, with a layout. */
@@ -127,10 +127,14 @@ export async function gather(
 
   const junit = checks.flatMap((check) => (check.type === 'junit' ? [check] : []))
   if (junit.length) {
-    evidence.junit = { passed: [], failed: [] }
+    const results: Record<string, TestResult[]> = {}
+    evidence.junit = { passed: [], failed: [], results }
     for (const check of junit) {
-      const ok = await host.test(check.test ? [check.test] : undefined).catch(() => false)
-      evidence.junit[ok ? 'passed' : 'failed'].push(check.test ?? 'the project tests')
+      const name = check.test ?? ALL_TESTS
+      let output = ''
+      const ok = await host.test(check.test ? [check.test] : undefined, (text) => (output += text)).catch(() => false)
+      evidence.junit[ok ? 'passed' : 'failed'].push(name)
+      results[name] = parseTestResults(output)
     }
   }
   return evidence

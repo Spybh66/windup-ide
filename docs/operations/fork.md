@@ -96,7 +96,7 @@ What the checks look at:
 | `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable. `field` reads one field of a `Pose2d`, `Translation2d`, `Rotation2d` or `ChassisVelocities`, `latest` looks only at the newest sample and `forSeconds` wants the value to hold |
 | `hal` | the simulation host's device snapshot |
 | `question` | the choice the learner made in the lesson view. It is not stored, only that the step is done |
-| `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
+| `junit` | a test run, of the named test or of all tests. The lesson lists the result of each test, with the message of one that failed |
 
 There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
 and `console` checks. `kitbot-2026` has fourteen lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a

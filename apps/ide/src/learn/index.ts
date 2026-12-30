@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
-import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderInline, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderInline, renderMarkdown, restore, type CheckResult, type Progress, type StepAction, type TestResult } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
@@ -42,6 +42,9 @@ const STYLE = `
 .lesson .lesson-result::before { position: absolute; left: 0; font-weight: bold; }
 .lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
 .lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
+.lesson .lesson-tests { list-style: none; margin: 4px 0 0; padding: 0; }
+.lesson .lesson-tests li { margin: 2px 0; }
+.lesson .lesson-tests .lesson-state { margin-left: 0; }
 .lesson fieldset.lesson-question { border: 1px solid var(--vscode-widget-border, var(--vscode-textBlockQuote-border)); border-radius: 4px; margin: 14px 0 0; padding: 4px 12px 10px; min-width: 0; }
 .lesson .lesson-question legend { font-weight: bold; padding: 0 4px; }
 .lesson .lesson-question label { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; cursor: pointer; }
@@ -311,6 +314,24 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     body.replaceChildren(root)
   }
 
+  // Test names and messages come from the project, so they are set as text
+  function testList(tests: TestResult[]): HTMLElement {
+    const list = document.createElement('ul')
+    list.className = 'lesson-tests'
+    for (const test of tests) {
+      const item = document.createElement('li')
+      item.textContent = `${{ passed: '\u2713', failed: '\u2717', skipped: '\u2013' }[test.state]} ${test.name}${test.state === 'skipped' ? ' (skipped)' : ''}`
+      if (test.message) {
+        const message = document.createElement('div')
+        message.className = 'lesson-state'
+        message.textContent = test.message
+        item.append(message)
+      }
+      list.append(item)
+    }
+    return list
+  }
+
   function render(): void {
     if (listing) return renderList()
     if (!body || !open) return
@@ -408,6 +429,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`
       element.innerHTML = renderInline(result.message)
+      if (result.tests) element.append(testList(result.tests))
       root.append(element)
     }
     if (last && isComplete(lesson, progress)) {

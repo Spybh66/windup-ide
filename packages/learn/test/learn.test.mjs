@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { addSample, back, check, compare, currentStep, decodeStruct, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderInline, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
+import { ALL_TESTS, addSample, back, check, compare, currentStep, decodeStruct, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, parseTestResults, renderInline, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -362,4 +363,32 @@ test('a layout action names a layout file', () => {
 
 test('one line of text is rendered without a paragraph, and escaped', () => {
   assert.equal(renderInline('Use `a<b>` **now** <img>'), 'Use <code>a&lt;b&gt;</code> <strong>now</strong> &lt;img&gt;')
+})
+
+test('the result of each test is read from Gradle style output', () => {
+  const output = readFileSync(new URL('../../java/junit/test/expected.txt', import.meta.url), 'utf8')
+  const results = parseTestResults(output)
+  const count = (state) => results.filter((result) => result.state === state).length
+  // The totals of the file's last line: 14 tests completed, 6 failed, 2 skipped
+  assert.deepEqual([results.length, count('failed'), count('skipped')], [14, 6, 2])
+  const named = (name) => results.find((result) => result.name === name)
+  assert.equal(named('BasicTest > fails()').message, 'math is hard ==> expected: <3> but was: <2>')
+  assert.equal(named('BasicTest > withCause()').message, 'outer')
+  assert.equal(named('BasicTest > passes()').message, undefined)
+  assert.equal(named('BasicTest > Inner > nestedPasses()').state, 'passed')
+  assert.deepEqual(parseTestResults('\u001b[32mArmTest > raises() PASSED\u001b[0m\r\n'), [{ name: 'ArmTest > raises()', state: 'passed' }])
+  // What a test prints cannot pass for a result
+  assert.deepEqual(parseTestResults('A > prints() STANDARD_OUT\n    A > fake() PASSED\n'), [])
+})
+
+test('a unit test check lists its tests', () => {
+  const tests = [{ name: 'A > a()', state: 'passed' }, { name: 'A > b()', state: 'failed', message: 'no' }]
+  const failing = evaluate({ type: 'junit' }, { junit: { passed: [], failed: [ALL_TESTS], results: { [ALL_TESTS]: tests } } })
+  assert.deepEqual(failing, { passed: false, message: '1 test fails.', tests })
+  const one = evaluate({ type: 'junit', test: 'A.a', label: 'the arm goes up' }, { junit: { passed: ['A.a'], failed: [], results: { 'A.a': [tests[0]] } } })
+  assert.deepEqual(one, { passed: true, message: 'The arm goes up.', tests: [tests[0]] })
+  // Nothing ran: the project does not build, or it has no tests
+  const none = (passed, failed) => evaluate({ type: 'junit' }, { junit: { passed, failed, results: { [ALL_TESTS]: [] } } })
+  assert.match(none([], [ALL_TESTS]).message, /did not run. Read the first error/)
+  assert.deepEqual(none([ALL_TESTS], []), { passed: false, message: 'The project has no tests yet.' })
 })

@@ -1,6 +1,7 @@
 export * from './lesson.ts'
 export * from './structs.ts'
 export * from './samples.ts'
+export * from './testResults.ts'
 export * from './checks.ts'
 export * from './engine.ts'
 export * from './markdown.ts'

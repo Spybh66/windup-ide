@@ -1,13 +1,17 @@
 import { compare, type Check } from './lesson.ts'
 import { heldFor, type Sample } from './samples.ts'
+import type { TestResult } from './testResults.ts'
 
 // What the IDE collected for a check run. Each part is optional: a check whose evidence is missing fails with a
 // message that says what to do, it does not throw.
 export interface Evidence {
   /** Result of the last build of the project. */
   build?: { ok: boolean }
-  /** Names of the hidden tests that passed and failed. */
-  junit?: { passed: string[]; failed: string[] }
+  /**
+   * Which test runs passed and failed, by the check's `test`, or `ALL_TESTS` for a check without one. `results`
+   * holds the result of every test of a run.
+   */
+  junit?: { passed: string[]; failed: string[]; results?: Record<string, TestResult[]> }
   /** Project files by path, as text. */
   files?: Record<string, string>
   /** Everything the robot program printed. */
@@ -22,6 +26,9 @@ export interface Evidence {
   answers?: Record<string, number>
 }
 
+/** The name of a run of every test of the project, in `Evidence.junit`. */
+export const ALL_TESTS = 'the project tests'
+
 /** Names one value of one HAL device, for `Evidence.halSeen`. */
 export function halKey(check: { device: string; id: string; key: string }): string {
   return `${check.device}/${check.id}/${check.key}`
@@ -31,6 +38,8 @@ export interface CheckResult {
   passed: boolean
   /** One plain sentence for the learner. */
   message: string
+  /** The tests behind a `junit` result. */
+  tests?: TestResult[]
 }
 
 const pass = (message: string): CheckResult => ({ passed: true, message })
@@ -40,7 +49,7 @@ const fail = (message: string): CheckResult => ({ passed: false, message })
 export function evaluate(check: Check, evidence: Evidence): CheckResult {
   const result = measure(check, evidence)
   if (!check.label) return result
-  if (result.passed) return pass(`${check.label[0].toUpperCase()}${check.label.slice(1)}.`)
+  if (result.passed) return { ...result, message: `${check.label[0].toUpperCase()}${check.label.slice(1)}.` }
   // A message that says what to do first ("Run the simulation") stays as it is
   return /^(Not reached|.* does not have|.* still has)/.test(result.message) ? fail(`Not yet: ${check.label}.`) : result
 }
@@ -53,12 +62,21 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     case 'junit': {
       if (!evidence.junit) return fail('Run the tests to check this step.')
       const { passed, failed } = evidence.junit
-      if (check.test) {
-        if (passed.includes(check.test)) return pass(`Test ${check.test} passes.`)
-        return fail(failed.includes(check.test) ? `Test ${check.test} fails.` : `Test ${check.test} did not run.`)
+      const tests = evidence.junit.results?.[check.test ?? ALL_TESTS]
+      const withTests = (result: CheckResult): CheckResult => (tests?.length ? { ...result, tests } : result)
+      if (tests?.length === 0) {
+        if (passed.includes(check.test ?? ALL_TESTS)) return fail('The project has no tests yet.')
+        // The code or the tests do not build, or no test has the name
+        return fail(`${check.test ? `Test ${check.test}` : 'The tests'} did not run. Read the first error in the terminal.`)
       }
-      if (failed.length) return fail(`${failed.length} test${failed.length === 1 ? '' : 's'} fail: ${failed.join(', ')}.`)
-      return passed.length ? pass('All tests pass.') : fail('No tests ran.')
+      if (check.test) {
+        if (passed.includes(check.test)) return withTests(pass(`Test ${check.test} passes.`))
+        return withTests(fail(failed.includes(check.test) ? `Test ${check.test} fails.` : `Test ${check.test} did not run.`))
+      }
+      const broken = tests?.filter((test) => test.state === 'failed').length ?? failed.length
+      if (broken) return withTests(fail(`${broken} test${broken === 1 ? ' fails' : 's fail'}.`))
+      if (failed.length) return withTests(fail('The test run failed. Read the terminal.'))
+      return passed.length ? withTests(pass('All tests pass.')) : fail('No tests ran.')
     }
     case 'source': {
       const text = evidence.files?.[check.file]
