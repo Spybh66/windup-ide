@@ -1,0 +1,53 @@
+{
+  "id": "drive-the-robot",
+  "title": "Arithmetic: drive the robot",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["name-a-piece-of-work"],
+  "steps": [
+    { "id": "what", "title": "Two wheels, one stick each way", "text": "steps/what.md" },
+    {
+      "id": "motors",
+      "title": "Add the drive motors",
+      "text": "steps/motors.md",
+      "hints": ["The two lines go with the other motor, near the top of the class.", "They are `PWMSparkMax left = new PWMSparkMax(1);` and `PWMSparkMax right = new PWMSparkMax(2);`"],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "Gamepad\\s+pad\\s*=\\s*new\\s+Gamepad\\(\\s*0\\s*\\)\\s*;", "label": "the gamepad from the earlier lessons is still there" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "PWMSparkMax\\s+left\\s*=\\s*new\\s+PWMSparkMax\\(\\s*1\\s*\\)\\s*;", "label": "a motor named left is on port 1" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "PWMSparkMax\\s+right\\s*=\\s*new\\s+PWMSparkMax\\(\\s*2\\s*\\)\\s*;", "label": "a motor named right is on port 2" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "forward",
+      "title": "Drive forward and back",
+      "text": "steps/forward.md",
+      "hints": ["Add the three lines at the top of `teleopPeriodic`, before the `boolean pressed` line.", "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold W for a second, then Check."],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }, { "type": "enable", "mode": "teleop" }, { "type": "keyboard" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "double\\s+forward\\s*=\\s*-\\s*pad\\s*\\.\\s*getLeftY\\(\\s*\\)\\s*;", "label": "forward is the left stick, negated" },
+        { "type": "hal", "device": "PWM", "id": "1", "key": "<raw", "op": ">", "value": 1900, "sinceEnable": true, "label": "the left motor drove forward" },
+        { "type": "hal", "device": "PWM", "id": "2", "key": "<raw", "op": ">", "value": 1900, "sinceEnable": true, "label": "the right motor drove forward" }
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Turn",
+      "text": "steps/turn.md",
+      "hints": [
+        "Add `double turn = pad.getRightX();` after the `forward` line.",
+        "The left motor gets `forward + turn` and the right motor gets `forward - turn`.",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold the Right Arrow key for a second, then Check."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }, { "type": "enable", "mode": "teleop" }, { "type": "keyboard" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "left\\s*\\.\\s*setThrottle\\(\\s*forward\\s*\\+\\s*turn\\s*\\)\\s*;", "label": "the left motor gets forward + turn" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "right\\s*\\.\\s*setThrottle\\(\\s*forward\\s*-\\s*turn\\s*\\)\\s*;", "label": "the right motor gets forward - turn" },
+        { "type": "hal", "device": "PWM", "id": "1", "key": "<raw", "op": ">", "value": 1900, "sinceEnable": true, "label": "turning right drove the left motor forward" },
+        { "type": "hal", "device": "PWM", "id": "2", "key": "<raw", "op": "<", "value": 1100, "sinceEnable": true, "label": "turning right drove the right motor backward" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}
