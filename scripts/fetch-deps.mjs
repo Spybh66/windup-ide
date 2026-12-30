@@ -9,6 +9,7 @@ import { unzipSync, zipSync } from 'fflate';
 import { pomDependencies } from '../packages/runtime/src/pom.ts';
 import { WPILIB_YEARS } from '../packages/runtime/src/years.ts';
 import { patchLombok } from './patch-lombok.mjs';
+import { defaultProxy } from './proxy-url.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, '.cache');
@@ -105,7 +106,7 @@ class Missing extends Error {}
 // Some vendor servers refuse connections from cloud CI runners. The IDE's proxy serves the same
 // maven repositories, so a file their server never answers for is fetched through it. CI reaches the
 // proxy at its own address, CI_PROXY_URL.
-const PROXY = `${process.env.CI_PROXY_URL?.replace(/\/$/, '') || 'https://frc-proxy.project516.dev'}/maven/`;
+const PROXY = `${process.env.CI_PROXY_URL?.replace(/\/$/, '') || defaultProxy(process.env)}/maven/`;
 
 async function get(url, read, init, attempts = 3) {
   for (let attempt = 1; ; attempt++) {

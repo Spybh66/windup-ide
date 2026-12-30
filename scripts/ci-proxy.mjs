@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
+import { defaultProxy } from './proxy-url.ts'
 
 const target = process.env.CI_PROXY_URL?.replace(/\/$/, '')
 // The folder exists only when a repository was restored
@@ -14,7 +15,7 @@ const repos = process.env.TEST_REPOS && existsSync(process.env.TEST_REPOS) ? res
 if (target || repos) {
   const require = createRequire(new URL('../apps/ide/package.json', import.meta.url))
   const { chromium } = require('playwright-core')
-  const PROXY = 'https://frc-proxy.project516.dev'
+  const PROXY = defaultProxy(process.env)
   // The browser fetches the rewritten URL itself, so large git packs never pass through this process
   // A failed reroute fails the request, so the test sees an error instead of waiting
   const reroute = (route) =>

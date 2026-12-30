@@ -8,6 +8,7 @@ import { chromium } from 'playwright-core'
 import { unzipSync, zipSync } from 'fflate'
 import { preview } from 'vite'
 import { cloneStarted, traceGit } from './gitClone.mjs'
+import { defaultProxy } from '../../../scripts/proxy-url.ts'
 import { enterCommand, quickInputReady } from './quickInput.mjs'
 
 const SMALL_REPO = 'octocat/Hello-World'
@@ -411,7 +412,7 @@ export async function browserTests({ root, check }) {
       }
       // GitHub's device sign-in, through the proxy
       let polls = 0
-      await page.route('https://frc-proxy.project516.dev/github/**', (route) => {
+      await page.route(`${defaultProxy(process.env)}/github/**`, (route) => {
         const step = new URL(route.request().url()).pathname
         const body = step.endsWith('/device/code')
           ? { device_code: 'dc', user_code: 'ABCD-1234', verification_uri: 'https://github.com/login/device', expires_in: 900, interval: 1 }

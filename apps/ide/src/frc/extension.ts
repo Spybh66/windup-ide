@@ -98,7 +98,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
             },
             'wpilib.vendorProxy': {
               type: 'string',
-              default: 'https://frc-proxy.project516.dev',
+              default: __DEFAULT_PROXY__,
               scope: 'application',
               markdownDescription:
                 'The proxy for requests a browser cannot make itself: vendor libraries from maven servers that do not allow browser requests (CTRE, REV and others; jars are fetched directly when possible), the vendor library list, git remotes (its `/git` route, unless `git.corsProxy` is set) and GitHub sign-in. To use your own, deploy `packages/proxy` and set its address here. Empty turns the proxy off: vendor libraries can then only be imported from disk, and git in the browser needs `git.corsProxy`.'

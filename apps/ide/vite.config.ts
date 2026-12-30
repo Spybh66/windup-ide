@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite'
+import { defaultProxy } from '../../scripts/proxy-url.ts'
 
 // The workbench injects VS Code CSS itself, so it must be imported as a string.
 const vscodeCssAsString: Plugin = {
@@ -77,6 +78,7 @@ function source(): string {
 
 export default defineConfig({
   define: {
+    __DEFAULT_PROXY__: JSON.stringify(defaultProxy(process.env)),
     __APP_SOURCE__: JSON.stringify(source()),
     __APP_VERSION__: JSON.stringify(`${version}${process.env.FRC_DEV_CHANNEL ? `-${process.env.FRC_DEV_CHANNEL}` : ''} (${commit()})`),
     __APP_DATE__: JSON.stringify(new Date().toISOString())
