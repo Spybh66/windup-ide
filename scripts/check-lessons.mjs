@@ -61,7 +61,13 @@ export function checkLessons(root) {
         if (stored) checkpoint[file] = fs.readFileSync(stored, 'utf8')
         else problems.push(`${lessonFile}: checkpoint names ${file}, which neither the checkpoint folder nor the track's shared folder has`)
       }
-      if (value.checkpoint && previous) {
+      // A standalone lesson neither continues the lesson before it nor hands its code to the next one
+      if (value.standalone) {
+        const solution = (file) => path.join(root, trackName, folder, 'solution', file)
+        const changed = Object.keys(checkpoint).filter((file) => fs.existsSync(solution(file)) && fs.readFileSync(solution(file), 'utf8') !== checkpoint[file])
+        if (!changed.length) problems.push(`${lessonFile}: is standalone, so its solution folder must have a checkpoint file that differs from the checkpoint`)
+      }
+      if (value.checkpoint && previous && !value.standalone && !previous.standalone) {
         for (const step of previous.steps) {
           for (const check of step.checks ?? []) {
             if (check.type === 'source' && check.file in checkpoint && !evaluate(check, { files: checkpoint }).passed) problems.push(`${lessonFile}: the checkpoint fails a source check of ${previous.id}, step ${step.id}`)

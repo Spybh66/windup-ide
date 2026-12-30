@@ -95,6 +95,18 @@ The last lesson adds the class a fuel roller on a Kraken X60 motor would use, an
 the numbers of a real robot. Classes for real hardware build in the browser and run only on a real robot: the
 simulator keeps using the simulated hardware.
 
+"Find the bug" has six small robot programs that build and do not work. Each lesson starts with what the driver says is
+wrong. You see it happen in the simulator, look for evidence in the terminal, the logged values or the Robot Map, and fix
+it. **Start with this lesson's code** loads the program with the bug, so use a separate project made from the **Timed
+Robot** template. The lessons do not depend on each other. They need the Java track up to its lesson on objects.
+
+1. The program stops: read a crash
+2. The intake never stops: what about the other case?
+3. The stick does nothing: when does a line run?
+4. Only one button works: the last line wins
+5. The robot freezes: a loop that never ends
+6. The wrong motor turns: when the log looks right
+
 ## Writing lessons
 
 See [the authoring guide](../../lessons/README.md).

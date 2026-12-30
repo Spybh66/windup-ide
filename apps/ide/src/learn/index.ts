@@ -132,13 +132,15 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     if (action && api.workspace.workspaceFolders?.length) void act(action)
   }
 
-  // The lesson after this one starts from this lesson's finished code, so its checkpoint is the answer to compare with
+  // The lesson after this one starts from this lesson's finished code, so its checkpoint is the answer to compare with.
+  // A standalone lesson has its answer in its solution folder.
   const finished = new Map<string, string>()
   api.workspace.registerTextDocumentContentProvider(FINISHED_SCHEME, { provideTextDocumentContent: (uri) => finished.get(uri.path) ?? '' })
-  const finishedFiles = (entry: CatalogLesson): { entry: CatalogLesson; files: string[] } | undefined => {
+  const finishedFiles = (entry: CatalogLesson): { files: string[]; text(file: string): string | undefined } | undefined => {
+    if (entry.lesson.standalone) return { files: (entry.lesson.checkpoint ?? []).filter((file) => ![undefined, entry.checkpoint(file)].includes(entry.solution(file))), text: entry.solution }
     const entries = catalog().filter((other) => other.track === entry.track)
     const following = entries[entries.findIndex((other) => other.lesson.id === entry.lesson.id) + 1]
-    return following?.lesson.checkpoint?.length ? { entry: following, files: following.lesson.checkpoint } : undefined
+    return following?.lesson.checkpoint?.length ? { files: following.lesson.checkpoint, text: following.checkpoint } : undefined
   }
   async function compareWithFinished(): Promise<void> {
     if (!open) return
@@ -148,7 +150,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const step = currentStep(open.entry.lesson, open.progress)
     const named = [...(step.actions ?? []), ...(step.checks ?? [])].flatMap((item) => ('file' in item && typeof item.file === 'string' ? [item.file] : []))
     const file = named.find((name) => answer.files.includes(name)) ?? answer.files[0]
-    const text = answer.entry.checkpoint(file)
+    const text = answer.text(file)
     const mine = await projectFile(api, file)
     if (text === undefined || !mine) return
     const own = await api.workspace.fs.readFile(mine).then(
@@ -221,7 +223,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const own = files.filter((file) => !entry.shared(file))
     const choice = await api.window.showWarningMessage(
       `Replace ${own.length > 3 ? `${own.length} files of the project` : own.map(nameOf).join(' and ')} with the code as it stands at the start of this lesson?`,
-      { modal: true, detail: `Use this if you have not done the earlier lessons. Your own files are kept in the lesson-backup folder of the project.${own.length < files.length ? ' The files this track hands out are added too.' : ''}` },
+      { modal: true, detail: `${entry.lesson.standalone ? 'This lesson has a program of its own.' : 'Use this if you have not done the earlier lessons.'} Your own files are kept in the lesson-backup folder of the project.${own.length < files.length ? ' The files this track hands out are added too.' : ''}` },
       'Replace'
     )
     if (choice !== 'Replace') return
@@ -455,7 +457,9 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     // Two checks on one device give the same advice when the device is missing: it is shown once
     // Offered only after a check has failed, so it is help for someone stuck and not the first thing to reach for
     // Results are in the order of the step's checks, and a question has no code to compare
-    if (results.some((result, i) => !result.passed && step.checks?.[i]?.type !== 'question') && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
+    // Finding the bug is the lesson, so there the answer waits until the hints are used up
+    const mayCompare = !lesson.standalone || (!!step.hints?.length && hints.length >= step.hints.length)
+    if (mayCompare && results.some((result, i) => !result.passed && step.checks?.[i]?.type !== 'question') && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
     for (const result of results.filter((r, i) => results.findIndex((other) => other.message === r.message) === i)) {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`

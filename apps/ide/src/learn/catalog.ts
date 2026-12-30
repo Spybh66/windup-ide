@@ -11,6 +11,7 @@ const sharedFiles = import.meta.glob<string>('../../../../lessons/*/shared/**', 
 const layoutFiles = import.meta.glob<object>('../../../../lessons/*/layouts/*.json', { eager: true, import: 'default' })
 // Only their addresses are bundled. A video loads when its step is shown
 const mediaFiles = import.meta.glob<string>('../../../../lessons/*/*/media/*.{webm,mp4}', { eager: true, query: '?url', import: 'default' })
+const solutionFiles = import.meta.glob<string>('../../../../lessons/*/*/solution/**', { eager: true, query: '?raw', import: 'default' })
 const starterFiles = import.meta.glob<string>('../../../../lessons/*/*/starter/**', { eager: true, query: '?raw', import: 'default' })
 
 export interface CatalogLesson {
@@ -22,6 +23,8 @@ export interface CatalogLesson {
   starter(from: string): string | undefined
   /** The contents of a project file as it stands when the lesson starts. */
   checkpoint(file: string): string | undefined
+  /** The contents of a project file as it stands when the lesson is finished, for the files the lesson changes. */
+  solution(file: string): string | undefined
   /** Whether a checkpoint file comes from the track's shared folder: code handed to the learner, the same in every lesson. */
   shared(file: string): boolean
   /** An AdvantageScope layout of the track. */
@@ -45,6 +48,7 @@ export function catalog(): CatalogLesson[] {
         text: (stepId) => stepFiles[dir + (lesson.steps.find((step) => step.id === stepId)?.text ?? '')] ?? '',
         starter: (from) => starterFiles[dir + from],
         checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`] ?? sharedFiles[`${trackDir}shared/${file}`],
+        solution: (file) => solutionFiles[`${dir}solution/${file}`],
         shared: (file) => checkpointFiles[`${dir}checkpoint/${file}`] === undefined && sharedFiles[`${trackDir}shared/${file}`] !== undefined,
         layout: (name) => layoutFiles[`${trackDir}layouts/${name}.json`],
         media: (file) => mediaFiles[dir + file]

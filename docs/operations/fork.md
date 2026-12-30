@@ -137,6 +137,11 @@ the steps and survives a reload. It has no browser or editor imports and is test
 `track.json` gives the order. `pnpm check-lessons` validates all of them, and CI runs it through `test:scripts`.
 Lesson files are JSON, not YAML, so the checker needs no parser dependency.
 
+A lesson with `"standalone": true` does not continue the lesson before it. It starts from its own `checkpoint`, and its
+answer is its `solution` folder, which must differ from the checkpoint. **Compare with the finished code** shows only
+once every hint of the step has been read. The `robot-bugs` track uses it for programs with a bug in them. Tracks are
+listed in the order of their folder names.
+
 `apps/ide/src/learn` shows a lesson in the secondary side bar. It opens from `?lesson=<id>` in the page address, and
 the list of lessons opens from `?lessons`, the Lessons item in the status bar or the command `Lessons: Open Lesson`.
 Progress is kept in the browser's local storage. [lessons/README.md](../../lessons/README.md) explains how to write a

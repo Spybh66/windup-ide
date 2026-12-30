@@ -46,12 +46,6 @@ need is built.
 - Done: a check that asks for a number, such as how far the robot will go in two seconds, and shows it beside the
   measured one.
 
-### Find the bug
-
-- Gap: every lesson adds code. None hands over a program with a fault, which is most of what a team does in April.
-- Done: a lesson type whose starting code has one planted fault, with checks on what the robot does and hints that
-  teach where to look: the terminal, the logged values, then the code.
-
 ### Checkpoints the learner can return to
 
 - Gap: going back means the `lesson-backup` folder, by hand.
@@ -149,7 +143,8 @@ need is built.
 - Following a planned path. Whether a path library builds in the browser is not known.
 - Unit tests for a command in simulation.
 - Alerts and fault checking: tell the driver when a motor is not connected.
-- Reading a stack trace and fixing a crash.
+- More bugs for the `robot-bugs` track, above all in commands: `onTrue` where `whileTrue` is meant, a command without
+  `yield()`, a default command that is missing.
 - Deploying, and a checklist before a match.
 - Measuring encoder offsets and wheel radius on the built robot.
 - Vision: correcting the pose from AprilTags. The vision code of W8-Library was left out of the handed-out files

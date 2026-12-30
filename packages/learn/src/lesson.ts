@@ -74,6 +74,11 @@ export interface Lesson {
    * A learner who skipped the earlier lessons can start from them.
    */
   checkpoint?: string[]
+  /**
+   * The lesson starts from its own checkpoint and not from where the lesson before it ended, for example a program
+   * with a bug in it. Its answer is its solution folder, which is offered once every hint has been read.
+   */
+  standalone?: boolean
   steps: Step[]
 }
 
@@ -182,6 +187,8 @@ export function lessonProblems(lesson: unknown): string[] {
   if (!isText(lesson.title)) problems.push('title: must be text')
   if (!Number.isInteger(lesson.version) || (lesson.version as number) < 1) problems.push('version: must be a whole number from 1')
   if (lesson.checkpoint !== undefined && !(Array.isArray(lesson.checkpoint) && lesson.checkpoint.length > 0 && lesson.checkpoint.every(isProjectPath))) problems.push('checkpoint: must be a list of paths inside the project')
+  if (lesson.standalone !== undefined && typeof lesson.standalone !== 'boolean') problems.push('standalone: must be true or false')
+  if (lesson.standalone === true && lesson.checkpoint === undefined) problems.push('standalone: needs a checkpoint, the code the lesson starts from')
   if (lesson.prerequisites !== undefined && !(Array.isArray(lesson.prerequisites) && lesson.prerequisites.every(isText))) problems.push('prerequisites: must be a list of lesson ids')
   if (lesson.template !== undefined && !isText(lesson.template)) problems.push('template: must be text')
   if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) return [...problems, 'steps: needs at least one step']

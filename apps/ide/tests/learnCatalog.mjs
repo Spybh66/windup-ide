@@ -19,10 +19,10 @@ test('the catalog holds the lessons of the repository with their step text', asy
   assert.equal(findLesson('no-such-lesson'), undefined)
 })
 
-test('the KitBot track follows the Java track, with its starter and checkpoint files', async () => {
+test('the KitBot track follows the Java track and the bugs come last, with its starter and checkpoint files', async () => {
   const { catalog, findLesson } = await vite.ssrLoadModule('/src/learn/catalog.ts')
   const tracks = [...new Set(catalog().map((entry) => entry.track))]
-  assert.deepEqual(tracks, ['Java from zero, on a robot', 'Program the 2026 KitBot'])
+  assert.deepEqual(tracks, ['Java from zero, on a robot', 'Program the 2026 KitBot', 'Find the bug'])
   assert.deepEqual(catalog().filter((entry) => entry.track === tracks[0]).map((entry) => entry.lesson.id), [
     'hello-robot',
     'count-the-loops',
@@ -76,4 +76,18 @@ test('the KitBot track follows the Java track, with its starter and checkpoint f
     assert.equal(entry.shared('src/main/java/first/robot/Robot.java'), false)
   }
   assert.match(kitbot.at(-1).checkpoint('src/main/java/first/robot/commands/DriveCommands.java'), /stopWithX/)
+})
+
+test('a lesson of the bug track starts broken and has its answer in its solution', async () => {
+  const { catalog } = await vite.ssrLoadModule('/src/learn/catalog.ts')
+  const bugs = catalog().filter((entry) => entry.track === 'Find the bug')
+  assert.equal(bugs.length, 6)
+  for (const { lesson, checkpoint, solution } of bugs) {
+    assert.equal(lesson.standalone, true)
+    const changed = lesson.checkpoint.filter((file) => solution(file) !== undefined)
+    assert.ok(changed.length, lesson.id)
+    for (const file of changed) assert.notEqual(checkpoint(file), solution(file), lesson.id)
+    // The answer is offered once the hints are used up, so the step that has the fix needs hints
+    assert.ok(lesson.steps.find((step) => step.id === 'fix').hints.length >= 2, lesson.id)
+  }
 })

@@ -1,0 +1,121 @@
+{
+  "id": "the-stick-does-nothing",
+  "title": "The stick does nothing: when does a line run?",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "What does the logged value of `forward` do while you hold W?",
+          "choices": [
+            "It goes to 1",
+            "It stays at 0",
+            "It changes all the time"
+          ],
+          "answer": 1,
+          "why": "Right. The stick moves and the number does not. So the program never sees the stick move."
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Ask when, not only what",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "How often does this program read the stick?",
+          "choices": [
+            "50 times each second",
+            "Once each time teleop is enabled",
+            "Never"
+          ],
+          "answer": 1,
+          "why": "Right. It reads the stick at the moment of enabling, when nobody is pushing it, and keeps that number."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Read it every time",
+      "text": "steps/fix.md",
+      "hints": [
+        "The line itself is right. It is in the wrong method.",
+        "`forward = -driver.getLeftY();` belongs in `teleopPeriodic`, before the lines that use `forward`.",
+        "Move the line to the top of `teleopPeriodic`. Then `teleopStart` is empty, and you can delete it."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Drive/Forward",
+          "op": ">",
+          "value": 0.9,
+          "label": "the robot drove forward while the stick was pushed"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Drive/Forward",
+          "op": "==",
+          "value": 0,
+          "latest": true,
+          "label": "the robot stopped when you let go"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

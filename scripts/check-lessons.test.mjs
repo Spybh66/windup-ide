@@ -64,6 +64,26 @@ test('source checks must pass on the solution', () => {
   assert.match(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int a') }))[0], /which the solution folder does not have/)
 })
 
+test('a standalone lesson does not continue the lesson before it, and its solution changes its checkpoint', () => {
+  const files = {
+    't/track.json': { id: 't', title: 'T', lessons: ['01-a', '02-b', '03-c'] },
+    't/01-a/steps/a.md': '# A\n',
+    't/02-b/steps/a.md': '# B\n',
+    't/03-c/steps/a.md': '# C\n',
+    't/01-a/lesson.json': lesson('a', { steps: [{ id: 'a', title: 'A', text: 'steps/a.md', checks: [{ type: 'source', file: 'A.java', contains: 'int a' }] }] }),
+    't/01-a/solution/A.java': 'int a;',
+    't/02-b/checkpoint/A.java': 'int broken;',
+    't/02-b/solution/A.java': 'int b;',
+    't/03-c/checkpoint/A.java': 'int c;'
+  }
+  const second = (extra) => lesson('b', { checkpoint: ['A.java'], ...extra, steps: [{ id: 'a', title: 'A', text: 'steps/a.md', checks: [{ type: 'source', file: 'A.java', contains: 'int b' }] }] })
+  const third = lesson('c', { checkpoint: ['A.java'] })
+  assert.deepEqual(checkLessons(tree({ ...files, 't/02-b/lesson.json': second({ standalone: true }), 't/03-c/lesson.json': third })), [])
+  assert.equal(checkLessons(tree({ ...files, 't/02-b/lesson.json': second({}), 't/03-c/lesson.json': third })).length, 2)
+  assert.match(checkLessons(tree({ ...files, 't/02-b/lesson.json': second({ standalone: true }), 't/02-b/checkpoint/A.java': 'int b;', 't/03-c/lesson.json': third }))[0], /differs from the checkpoint/)
+  assert.ok(checkLessons(tree({ ...files, 't/02-b/lesson.json': lesson('b', { standalone: true }), 't/03-c/lesson.json': third })).some((problem) => /standalone: needs a checkpoint/.test(problem)))
+})
+
 test('a layout action must name an AdvantageScope layout of the track', () => {
   const files = {
     't/track.json': { id: 't', title: 'T', lessons: ['01-a'] },

@@ -1,0 +1,136 @@
+{
+  "id": "the-robot-freezes",
+  "title": "The robot freezes: a loop that never ends",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Launcher/Throttle",
+          "op": ">",
+          "value": 0.7,
+          "latest": true,
+          "forSeconds": 2,
+          "label": "you saw the launcher keep running after you let go"
+        },
+        {
+          "type": "question",
+          "question": "Hold W again. What does the value of `forward` do now?",
+          "choices": [
+            "It goes to 1, as before",
+            "It does not change"
+          ],
+          "answer": 1,
+          "why": "Right. The drive has nothing to do with the launcher, and it stopped too. The whole program is stuck."
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Who is not getting a turn?",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You let go of the bumper. Why does the `while` loop go on?",
+          "choices": [
+            "The bumper is broken",
+            "The program gets fresh controller values only between rounds, and this round never ends",
+            "A `while` loop always runs forever"
+          ],
+          "answer": 1,
+          "why": "Right. Inside the loop the bumper looks held forever, because nothing reads the controller again."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Let the round end",
+      "text": "steps/fix.md",
+      "hints": [
+        "One word in this method starts a loop. Which word asks the same question only once?",
+        "Change `while` to `if`. Then think about the two lines under it that stop the launcher: when should they run?",
+        "It reads `if (driver.getRightBumperButton()) { ... } else { ... }`, with the lines that set 0.8 in the first part and the lines that set 0.0 in the second."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Launcher/Throttle",
+          "op": ">",
+          "value": 0.7,
+          "label": "the launcher ran while the bumper was held"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Launcher/Throttle",
+          "op": "==",
+          "value": 0,
+          "latest": true,
+          "label": "the launcher stopped when you let go"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Drive/Forward",
+          "op": ">",
+          "value": 0.9,
+          "label": "the robot drove"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
