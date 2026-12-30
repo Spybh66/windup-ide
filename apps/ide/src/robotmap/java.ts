@@ -44,6 +44,8 @@ export interface JavaClass {
   supers: string[]
   /** The parts of a record. */
   parts?: Param[]
+  /** The values of an enum, each at its token. */
+  constants?: { name: string; at: number }[]
   at: number
   body: Range
   fields: Field[]
@@ -188,7 +190,17 @@ function parseBody(file: JavaFile, cls: JavaClass, isEnum: boolean): void {
   let i = cls.body[0]
   const end = cls.body[1]
   if (isEnum) {
-    while (i < end && tokens[i].text !== ';') i = match[i] > i ? match[i] + 1 : i + 1
+    cls.constants = []
+    let first = true
+    while (i < end && tokens[i].text !== ';') {
+      if (tokens[i].text === '@') {
+        i = skipAnnotation(file, i)
+        continue
+      }
+      if (first && tokens[i].kind === 'id') cls.constants.push({ name: tokens[i].text, at: i })
+      first = tokens[i].text === ','
+      i = match[i] > i ? match[i] + 1 : i + 1
+    }
     i++
   }
   while (i < end) {

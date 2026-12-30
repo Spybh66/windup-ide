@@ -37,6 +37,18 @@ export function formatValue(type: string, value: unknown): string | undefined {
   return undefined
 }
 
+/** The enum values that are current, with the names of what is in each. A name is left out when there is only one. */
+export function currentStates(topics: Topic[], since: (topic: Topic) => number): { value: string; text: string }[] {
+  const shown = topics.filter((t) => typeof t.value === 'string')
+  const labels = shown.length > 1 ? shortNames(shown.map((t) => t.name)) : ['']
+  const states = new Map<string, string[]>()
+  shown.forEach((t, i) => {
+    const text = `${labels[i] ? `${labels[i]} ` : ''}now, for ${Math.floor(since(t))} s`
+    states.set(t.value as string, [...(states.get(t.value as string) ?? []), text])
+  })
+  return [...states].map(([value, texts]) => ({ value, text: texts.join('  |  ') }))
+}
+
 /** What tells names apart: `Fuel/Launcher/Volts` and `Fuel/Feeder/Volts` are `Launcher` and `Feeder`. */
 function shortNames(names: string[]): string[] {
   const parts = names.map((name) => name.split('/'))

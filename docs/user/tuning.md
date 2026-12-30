@@ -12,6 +12,10 @@ This works for `Logger.recordOutput`, `@AutoLogOutput` with a key, the fields of
 `Telemetry.log`. When a line logs more than one value, as a class used for two motors does, each has its name in front:
 `Feeder 0 | Launcher 6.200`. Hold the pointer over the line for the full names.
 
+When a line logs a value of an `enum`, such as the state of a mechanism, the enum shows it too: the current value is
+marked in its list, with how long the robot has been in it. Open the enum beside the Driver Station and watch the
+states change.
+
 Some structures, such as swerve module states, have no text and show nothing. Turn the values off with the setting
 `wpilib.liveValues`.
 

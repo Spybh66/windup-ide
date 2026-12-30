@@ -10,6 +10,14 @@ export interface Site {
   end: number
   /** Matches the full names of the topics the line writes. */
   topics: RegExp
+  /** The enum whose value is logged, when the code logs one. */
+  states?: States
+}
+
+/** An enum in the source, with the place of each of its values as offsets. */
+export interface States {
+  path: string
+  values: Map<string, { start: number; end: number }>
 }
 
 const OUTPUTS = '/AdvantageKit/RealOutputs/'
@@ -57,19 +65,30 @@ function textPattern(project: Project, place: Place, range: Range): string | und
   return pattern
 }
 
+function statesOf(project: Project, type: string, from: JavaFile): States | undefined {
+  const cls = project.findClass(type, from)
+  if (!cls?.constants?.length) return undefined
+  const { tokens, path } = cls.file
+  return { path, values: new Map(cls.constants.map(({ name, at }) => [name, { start: tokens[at].at, end: tokens[at].at + name.length }])) }
+}
+
 const capital = (name: string) => name[0].toUpperCase() + name.slice(1)
 
 export function findSites(project: Project): Site[] {
   const sites: Site[] = []
-  const add = (file: JavaFile, token: number, root: string, names: string | undefined) => {
-    if (names) sites.push({ path: file.path, end: file.tokens[token].at, topics: new RegExp(`^${escape(root)}/?(?:${names})$`) })
+  const add = (file: JavaFile, token: number, root: string, names: string | undefined, type?: string) => {
+    if (names) sites.push({ path: file.path, end: file.tokens[token].at, topics: new RegExp(`^${escape(root)}/?(?:${names})$`), states: type ? statesOf(project, type, file) : undefined })
   }
 
   for (const { object, method, root } of CALLS) {
     for (const { place, args } of project.calls(method)) {
       const { file, token } = place
       if (args.length < 2 || file.tokens[token - 1]?.text !== '.' || file.tokens[token - 2]?.text !== object) continue
-      add(file, file.match[token + 1], root, textPattern(project, place, args[0]))
+      // Logger.recordOutput("Arm/State", state), or this.state
+      const [start, end] = args[1]
+      const own = file.tokens[start].text === 'this' && end - start === 3
+      const type = own || end - start === 1 ? project.typeOf(file.tokens[end - 1].text, place) : undefined
+      add(file, file.match[token + 1], root, textPattern(project, place, args[0]), type)
     }
   }
 
@@ -81,7 +100,9 @@ export function findSites(project: Project): Site[] {
     if (!key) continue
     const text = textPattern(project, place, [key[0] + 2, key[1]])
     // A part in braces is filled in from a field
-    add(file, file.match[token + 1], OUTPUTS, text?.replace(/\\\{[^{}]*\\\}/g, '[^/]+'))
+    const cls = project.classAt(place)
+    const [next] = [...(cls?.fields ?? []).map((f) => ({ at: f.at, type: f.type })), ...(cls?.members ?? []).map((m) => ({ at: m.at, type: m.returns }))].filter((m) => m.at > token).sort((a, b) => a.at - b.at)
+    add(file, file.match[token + 1], OUTPUTS, text?.replace(/\\\{[^{}]*\\\}/g, '[^/]+'), next?.type)
   }
 
   // The fields of an inputs object, at their declarations: Logger.processInputs("Fuel/Launcher", launcherInputs)
@@ -97,7 +118,7 @@ export function findSites(project: Project): Site[] {
   for (const cls of project.allClasses()) {
     const names = groups.get(cls.name)
     if (!names) continue
-    for (const field of cls.fields) add(cls.file, field.at, INPUTS, `(?:${[...names].join('|')})/${escape(capital(field.name))}`)
+    for (const field of cls.fields) add(cls.file, field.at, INPUTS, `(?:${[...names].join('|')})/${escape(capital(field.name))}`, field.type)
   }
   return sites
 }

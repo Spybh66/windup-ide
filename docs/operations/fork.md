@@ -123,6 +123,9 @@ the page's NetworkTables server and match them to the source with the Robot Map'
 names in front of a topic come from the libraries, and an update can change them: `/AdvantageKit/RealOutputs/` for
 `recordOutput`, `/AdvantageKit/` for inputs, `/Telemetry/` and `/Tunables/` for WPILib.
 
+An enum is marked when the logged expression is a field, or `this.` and a field, of that enum, or an `@AutoLogOutput` or
+`@AutoLog` member of it. A method call given to `recordOutput` is not followed.
+
 A number is saved only when one place in the source fits both the topic's name and the value the program started with.
 When that is not certain the panel says why, because a wrong constant is worse than none.
 

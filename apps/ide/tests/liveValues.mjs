@@ -1,7 +1,7 @@
 // Which topics a line of robot code logs, and the text shown for their values.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { describe, formatValue } from '../src/livevalues/format.ts'
+import { currentStates, describe, formatValue } from '../src/livevalues/format.ts'
 import { findSites } from '../src/livevalues/sites.ts'
 import { readProject } from '../src/robotmap/project.ts'
 
@@ -100,6 +100,39 @@ test('annotated outputs and the fields of logged inputs', () => {
     '@AutoLogOutput(key = "Drive/Speed")': ['/AdvantageKit/RealOutputs/Drive/Speed'],
     '@AutoLogOutput(key = "Module{index}/State")': ['/AdvantageKit/RealOutputs/Module2/State']
   })
+})
+
+test('a logged enum is found with the place of each value', () => {
+  const files = {
+    'Mode.java': 'package r; public enum Mode { @Old OFF(0), ON(1) { int x() { return 2; } }, ; Mode(int a) {} static final int A = 1, B = 2; }',
+    'Fuel.java': `package r; class Fuel {
+  enum State { IDLE, LAUNCHING }
+  private State state = State.IDLE;
+  Mode mode;
+  int count;
+  void periodic() {
+    Logger.recordOutput("Fuel/State", state);
+    Logger.recordOutput("Fuel/Mode", this.mode);
+    Logger.recordOutput("Fuel/Count", count);
+  }
+  @AutoLogOutput(key = "Fuel/Next")
+  private State next() { return state; }
+}`
+  }
+  const states = Object.fromEntries(findSites(readProject(Object.entries(files))).map(({ topics, states }) => [topics.source.split('/').at(-1).replace(/\W+$/, ''), states && [...states.values].map(([name, { start, end }]) => [name, files[states.path].slice(start, end)])]))
+  assert.deepEqual(states, {
+    State: [['IDLE', 'IDLE'], ['LAUNCHING', 'LAUNCHING']],
+    Mode: [['OFF', 'OFF'], ['ON', 'ON']],
+    Count: undefined,
+    Next: [['IDLE', 'IDLE'], ['LAUNCHING', 'LAUNCHING']]
+  })
+})
+
+test('the current state says for how long, and which of several mechanisms is in it', () => {
+  const topic = (name, value) => ({ name, type: 'string', value })
+  assert.deepEqual(currentStates([topic('/A/Fuel/State', 'IDLE')], () => 2.7), [{ value: 'IDLE', text: 'now, for 2 s' }])
+  assert.deepEqual(currentStates([topic('/A/Left/State', 'UP'), topic('/A/Right/State', 'DOWN')], () => 0), [{ value: 'UP', text: 'Left now, for 0 s' }, { value: 'DOWN', text: 'Right now, for 0 s' }])
+  assert.deepEqual(currentStates([topic('/A/Fuel/State', undefined)], () => 0), [])
 })
 
 test('values are short', () => {
