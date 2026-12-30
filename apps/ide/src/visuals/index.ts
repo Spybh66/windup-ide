@@ -1,10 +1,12 @@
 import { parseVisuals, type Visual, type VisualName } from '@frc-dev-wasm/learn'
 import { commandTimeline } from './commandTimeline'
 import { fieldRelative } from './fieldRelative'
+import { fuelPath } from './fuelPath'
 import { liveRobot } from './liveRobot'
 import { liveRollers } from './liveRollers'
 import { proportional } from './proportional'
 import { robot3d } from './robot3d'
+import { video } from './video'
 import type { World } from './world'
 import { xStance } from './xStance'
 
@@ -22,7 +24,9 @@ const DRAWINGS: Record<VisualName, Draw> = {
   'command-timeline': commandTimeline,
   'live-robot': liveRobot,
   'live-rollers': liveRollers,
-  'robot-3d': robot3d
+  'robot-3d': robot3d,
+  'fuel-path': fuelPath,
+  video
 }
 
 /** Draws every visual of a step's rendered Markdown. A block with a problem keeps only its description. */

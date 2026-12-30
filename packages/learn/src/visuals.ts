@@ -10,6 +10,8 @@
 type Rule =
   | { type: 'number'; min: number; max: number }
   | { type: 'one of'; of: readonly string[] }
+  /** A video in the lesson's media folder. */
+  | { type: 'video' }
   /** A line that can be given several times: a name, seconds, and what happens, with commas between. */
   | { type: 'steps'; least: number; most: number }
 
@@ -29,11 +31,13 @@ export const KITBOT_PARTS = [
 ] as const
 export type KitbotPart = (typeof KITBOT_PARTS)[number]
 
-/** Every visual with the options it takes. All options may be left out, except steps. */
+/** Every visual with the options it takes. All options may be left out, except steps and files. */
 const RULES = {
   'field-relative': { heading: { type: 'number', min: -180, max: 180 } },
   'proportional-control': { kp: { type: 'number', min: 0.2, max: 6 } },
   'x-stance': { push: { type: 'number', min: -180, max: 180 } },
+  'fuel-path': { show: { type: 'one of', of: ['intake', 'launch', 'eject'] } },
+  video: { file: { type: 'video' } },
   'live-robot': {},
   'robot-3d': { part: { type: 'one of', of: KITBOT_PARTS } },
   'live-rollers': {},
@@ -54,7 +58,7 @@ export interface Visual {
   /** Says what the visual shows to someone who cannot see it. Also its caption. */
   description: string
   numbers: Record<string, number>
-  /** The options that are one of several words. */
+  /** The options that are one of several words, or a file. */
   words: Record<string, string>
   steps: TimelineStep[]
 }
@@ -66,6 +70,9 @@ export interface ParsedVisual {
   /** The line of the text the block starts on, from 1. */
   line: number
 }
+
+/** Lessons load over school networks, and every video is part of the site. */
+export const MAX_VIDEO_BYTES = 3_000_000
 
 export const VISUAL_FENCE = /^```visual(?:\s+(.*))?$/
 
@@ -96,6 +103,9 @@ export function parseVisual(name: string, lines: string[], line = 1): ParsedVisu
     } else if (rule.type === 'one of') {
       if (!rule.of.includes(value)) problems.push(`${key} must be one of ${rule.of.join(', ')}`)
       else visual.words[key] = value
+    } else if (rule.type === 'video') {
+      if (!/^media\/[\w-]+\.(webm|mp4)$/.test(value)) problems.push(`${key} must be a .webm or .mp4 file in the lesson's media folder, such as media/launch.webm`)
+      else visual.words[key] = value
     } else {
       const [step, seconds, ...does] = value.split(',').map((part) => part.trim())
       if (!step || !(Number(seconds) > 0 && Number(seconds) <= 60) || !does.join('')) problems.push(`${key} must be a name, seconds from 0 to 60, and what happens, with commas between`)
@@ -104,6 +114,7 @@ export function parseVisual(name: string, lines: string[], line = 1): ParsedVisu
   }
   if (!visual.description) problems.push('needs a description, for a learner who cannot see it')
   for (const [key, rule] of Object.entries(rules ?? {})) {
+    if (rule.type === 'video' && !seen.has(key)) problems.push(`needs a ${key}`)
     if (rule.type === 'steps' && !(visual.steps.length >= rule.least && visual.steps.length <= rule.most)) problems.push(`needs ${rule.least} to ${rule.most} lines with ${key}`)
   }
   return { visual, problems, line }
@@ -121,6 +132,11 @@ export function parseVisuals(source: string): ParsedVisual[] {
     if (fence) found.push(parseVisual((fence[1] ?? '').trim(), lines.slice(start + 1, i), start + 1))
   }
   return found
+}
+
+/** The files of the lesson folder that a step's visuals show. */
+export function visualFiles(source: string): string[] {
+  return parseVisuals(source).flatMap(({ visual }) => (visual.name === 'video' && visual.words.file ? [visual.words.file] : []))
 }
 
 /** Every problem in the Markdown of a step, as sentences that name the line. */

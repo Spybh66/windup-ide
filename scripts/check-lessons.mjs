@@ -3,7 +3,7 @@
 // check must pass on it. Run by CI, and by `pnpm check-lessons`.
 import fs from 'node:fs'
 import path from 'node:path'
-import { evaluate, lessonProblems, textProblems } from '../packages/learn/src/index.ts'
+import { evaluate, lessonProblems, MAX_VIDEO_BYTES, textProblems, visualFiles } from '../packages/learn/src/index.ts'
 
 const readJson = (file) => {
   try {
@@ -69,6 +69,12 @@ export function checkLessons(root) {
         }
       }
       previous = value
+      const media = path.join(root, trackName, folder, 'media')
+      const unused = new Set(fs.existsSync(media) ? fs.readdirSync(media) : [])
+      for (const file of unused) {
+        const { size } = fs.statSync(path.join(media, file))
+        if (size > MAX_VIDEO_BYTES) problems.push(`${path.join(media, file)}: is ${(size / 1e6).toFixed(1)} MB, and a video can have ${MAX_VIDEO_BYTES / 1e6} MB`)
+      }
       for (const step of value.steps) {
         const textFile = path.join(root, trackName, folder, step.text)
         if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)
@@ -76,6 +82,10 @@ export function checkLessons(root) {
           const text = fs.readFileSync(textFile, 'utf8')
           if (!text.startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
           problems.push(...textProblems(text).map((problem) => `${textFile}: ${problem}`))
+          for (const file of visualFiles(text)) {
+            if (!fs.existsSync(path.join(root, trackName, folder, file))) problems.push(`${textFile}: shows ${file}, which is missing`)
+            unused.delete(path.basename(file))
+          }
         }
         for (const action of step.actions ?? []) {
           if (action.type === 'add' && !fs.existsSync(path.join(root, trackName, folder, action.from))) problems.push(`${lessonFile}: step ${step.id} adds ${action.from}, which is missing`)
@@ -94,6 +104,7 @@ export function checkLessons(root) {
           else if (!evaluate(check, { files: { [check.file]: fs.readFileSync(solution, 'utf8') } }).passed) problems.push(`${lessonFile}: step ${step.id} has a source check that fails on the solution`)
         }
       }
+      for (const file of unused) problems.push(`${path.join(media, file)}: no step shows it`)
     }
   }
   return problems

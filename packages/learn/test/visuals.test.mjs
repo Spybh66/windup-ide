@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseVisuals, renderMarkdown, textProblems } from '../src/index.ts'
+import { parseVisuals, renderMarkdown, textProblems, visualFiles } from '../src/index.ts'
 
 const block = (name, ...lines) => ['```visual ' + name, ...lines, '```'].join('\n')
 
@@ -48,4 +48,11 @@ test('mistakes are named', () => {
 test('an option that is one of several words', () => {
   assert.deepEqual(parseVisuals(block('robot-3d', 'description: D.', 'part: front-left-wheel'))[0].visual.words, { part: 'front-left-wheel' })
   assert.match(textProblems(block('robot-3d', 'description: D.', 'part: arm')).join(), /part must be one of launcher, intake/)
+})
+
+test('a video is a file in the media folder of the lesson', () => {
+  const good = block('video', 'description: D.', 'file: media/launch.webm')
+  assert.deepEqual([textProblems(good), visualFiles(good)], [[], ['media/launch.webm']])
+  for (const file of ['https://example.com/a.webm', 'media/../a.webm', 'media/a.gif', '/media/a.webm']) assert.match(textProblems(block('video', 'description: D.', `file: ${file}`)).join(), /file must be a \.webm or \.mp4 file/, file)
+  assert.match(textProblems(block('video', 'description: D.')).join(), /needs a file/)
 })

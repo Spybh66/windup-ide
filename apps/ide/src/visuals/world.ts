@@ -17,9 +17,11 @@ export interface World {
   onCodeChange(listener: () => void): () => void
   /** Opens a place in the code and selects it. */
   open(at: Location): void
+  /** The address of a file in the lesson's folder. */
+  media(file: string): string | undefined
 }
 
-export function createWorld(api: typeof vscode, sources: Sources): World {
+export function createWorld(api: typeof vscode, sources: Sources): Omit<World, 'media'> {
   const globals = window as unknown as Record<string, unknown>
   const listeners = new Set<() => void>()
   sources.onChange(() => {

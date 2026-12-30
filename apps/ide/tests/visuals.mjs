@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decodeWheels, drawnTurns, readRobot, readRollers } from '../src/visuals/live.ts'
+import { FLOWS, FLOW_SECONDS, FUEL_RADIUS, ROLLERS, along, fuelAt } from '../src/visuals/kitbotSide.ts'
 import { CROSSED, DRIVE, STRAIGHT, asRobotSpeeds, driveDirection, driveToTarget, onScreen, slide, stepAt, totalSeconds, wrap } from '../src/visuals/math.ts'
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`)
@@ -65,4 +66,34 @@ test('the live rollers need both motors', () => {
   assert.equal(readRollers(new Map(volts.slice(0, 1))), undefined)
   assert.deepEqual(readRollers(new Map([...volts, topic('/AdvantageKit/Fuel/Feeder/VelocityRotationsPerSecond', 'double', -40)])), { launcherVolts: 10, feederVolts: -12, launcherRotationsPerSecond: 0, feederRotationsPerSecond: -40 })
   assert.deepEqual([0, 0.1, 40, -40, 500].map(drawnTurns), [0, 0, 1.3, -1.3, 1.5])
+})
+
+test('rollers turn the way the fuel that touches them goes', () => {
+  for (const [name, flow] of Object.entries(FLOWS)) {
+    let touched = 0
+    for (let part = 0; part < 1; part += 0.002) {
+      const [from, to] = [along(flow.path, part), along(flow.path, part + 0.002)]
+      for (const roller of Object.values(ROLLERS)) {
+        const [x, y] = [from.x - roller.x, from.y - roller.y]
+        const gap = Math.hypot(x, y) - roller.radius - FUEL_RADIUS
+        assert.ok(gap > -0.5, `${name}: fuel goes through a roller by ${gap}`)
+        if (gap > 0.05) continue
+        touched++
+        // Clockwise on a screen, the surface at x, y moves toward -y, x
+        const turns = roller.motor === 'launcher' ? flow.launcher : flow.feeder(FLOW_SECONDS)
+        assert.ok(turns * (-y * (to.x - from.x) + x * (to.y - from.y)) > 0, `${name}: ${roller.motor} turns against the fuel`)
+      }
+    }
+    assert.ok(touched > 20, name)
+  }
+  // Holding fuel back while the launcher spins up
+  assert.equal(FLOWS.launch.feeder(0.5), -1)
+  assert.deepEqual(fuelAt(FLOWS.launch, 0.9), fuelAt(FLOWS.launch, 0))
+})
+
+test('fuel ends in the hopper after intake, and outside after launch and eject', () => {
+  const inHopper = ({ x }) => x < 130
+  assert.ok(fuelAt(FLOWS.intake, FLOW_SECONDS).every(inHopper))
+  assert.ok(fuelAt(FLOWS.launch, FLOW_SECONDS).every(({ y }) => y < 0))
+  assert.ok(fuelAt(FLOWS.eject, FLOW_SECONDS).every(({ x }) => x > 240))
 })

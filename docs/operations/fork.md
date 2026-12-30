@@ -195,6 +195,10 @@ fuel, for the field and for the drawing.
 the camera and the picking, and `partCode.ts` finds a part through the Robot Map's reader. `kitbotModel.ts` is the
 model: a real one from CAD can take its place by filling in the same `RobotModel`, with a mesh for each part name.
 
+`kitbotSide.ts` has the rollers and the ways fuel takes past them, and a test keeps every roller turning the way the
+fuel on it goes. Videos are files in a lesson's `media` folder. The catalog bundles only their addresses, and
+`check-lessons` limits their size to `MAX_VIDEO_BYTES`.
+
 To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
 
 ## Not set up yet

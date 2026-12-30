@@ -86,3 +86,13 @@ test('a visual with a problem is reported with its file and line', () => {
   assert.match(problems[0], /a\.md: line 3: push must be a number from -180 to 180$/)
   assert.match(problems[1], /line 3: needs a description/)
 })
+
+test('videos must be there, small enough and used', () => {
+  const step = (file) => `# A\n\n\`\`\`visual video\ndescription: D.\nfile: media/${file}\n\`\`\`\n`
+  const files = (file) => ({ 't/track.json': { id: 't', title: 'T', lessons: ['01-a'] }, 't/01-a/lesson.json': lesson('a'), 't/01-a/steps/a.md': step(file) })
+  assert.deepEqual(checkLessons(tree({ ...files('a.webm'), 't/01-a/media/a.webm': 'x' })), [])
+  assert.match(checkLessons(tree(files('a.webm'))).join('\n'), /shows media\/a\.webm, which is missing$/)
+  const problems = checkLessons(tree({ ...files('a.webm'), 't/01-a/media/a.webm': 'x'.repeat(3_100_000), 't/01-a/media/b.webm': 'x' })).join('\n')
+  assert.match(problems, /a\.webm: is 3\.1 MB, and a video can have 3 MB/)
+  assert.match(problems, /b\.webm: no step shows it/)
+})

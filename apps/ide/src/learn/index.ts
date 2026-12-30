@@ -93,7 +93,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const source = entry.text(step)
     // renderMarkdown escapes all text of the lesson file
     text.innerHTML = renderMarkdown(source)
-    shown = { entry, step, text, stop: drawVisuals(text, source, world) }
+    shown = { entry, step, text, stop: drawVisuals(text, source, { ...world, media: entry.media }) }
     return text
   }
 

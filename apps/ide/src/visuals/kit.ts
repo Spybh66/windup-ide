@@ -10,6 +10,7 @@ export const STYLE = `
 .lesson .lesson-visual input[type=range] { flex: 1 1 60px; min-width: 60px; height: 4px; appearance: none; border-radius: 2px; background: var(--vscode-scrollbarSlider-activeBackground); }
 .lesson .lesson-visual input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--vscode-button-background); }
 .lesson .lesson-visual input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--vscode-button-background); }
+.lesson .lesson-visual video { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
 .lesson .lesson-visual canvas { display: block; width: 100%; max-width: 340px; margin: 0 auto; cursor: grab; touch-action: pan-y; }
 .lesson .lesson-visual canvas.dragged { cursor: grabbing; }
 .lesson .lesson-visual select { flex: 1 1 60px; min-width: 0; padding: 3px; background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); border: 1px solid var(--vscode-dropdown-border, transparent); }
@@ -147,8 +148,11 @@ export interface Clock {
   dispose(): void
 }
 
-/** Time from 0 to `seconds` for a drawing. It moves only after play, and with reduced motion play goes to the end. */
-export function clock(seconds: number, draw: (time: number) => void, changed: () => void = () => undefined): Clock {
+/**
+ * Time from 0 to `seconds` for a drawing. It moves only after play. With reduced motion play goes to the end, and one
+ * that loops has no end, so there it moves because the learner asked.
+ */
+export function clock(seconds: number, draw: (time: number) => void, changed: () => void = () => undefined, loop = false): Clock {
   let time = 0
   let frame: number | undefined
   let last = 0
@@ -158,7 +162,8 @@ export function clock(seconds: number, draw: (time: number) => void, changed: ()
   }
   const tick = (now: number) => {
     // A slow page keeps the time, and one that was in the background goes on where it was
-    time = Math.min(seconds, time + Math.min(0.5, (now - last) / 1000))
+    time += Math.min(0.5, (now - last) / 1000)
+    time = loop ? time % seconds : Math.min(seconds, time)
     last = now
     frame = time < seconds ? requestAnimationFrame(tick) : undefined
     draw(time)
@@ -169,7 +174,7 @@ export function clock(seconds: number, draw: (time: number) => void, changed: ()
     play() {
       if (frame !== undefined) return
       if (time >= seconds) time = 0
-      if (reducedMotion()) {
+      if (!loop && reducedMotion()) {
         time = seconds
         draw(time)
         return changed()

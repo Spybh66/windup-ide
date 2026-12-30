@@ -28,7 +28,7 @@ export function sideView(...extra: Node[]): { element: SVGSVGElement; turn(launc
     ...rollers.map((roller) => roller.element),
     name(44, 24, 'Hopper'),
     name(236, 95, 'Launcher', 'end'),
-    name(236, 142, 'Intake', 'end'),
+    name(ROLLERS.intake.x, FLOOR + 14, 'Intake', 'middle'),
     name(140, 111, 'Feeder', 'end')
   )
   return {

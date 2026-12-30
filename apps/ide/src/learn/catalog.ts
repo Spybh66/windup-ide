@@ -9,6 +9,8 @@ const checkpointFiles = import.meta.glob<string>('../../../../lessons/*/*/checkp
 const sharedFiles = import.meta.glob<string>('../../../../lessons/*/shared/**', { eager: true, query: '?raw', import: 'default' })
 // AdvantageScope layouts, for the layout action
 const layoutFiles = import.meta.glob<object>('../../../../lessons/*/layouts/*.json', { eager: true, import: 'default' })
+// Only their addresses are bundled. A video loads when its step is shown
+const mediaFiles = import.meta.glob<string>('../../../../lessons/*/*/media/*.{webm,mp4}', { eager: true, query: '?url', import: 'default' })
 const starterFiles = import.meta.glob<string>('../../../../lessons/*/*/starter/**', { eager: true, query: '?raw', import: 'default' })
 
 export interface CatalogLesson {
@@ -24,6 +26,8 @@ export interface CatalogLesson {
   shared(file: string): boolean
   /** An AdvantageScope layout of the track. */
   layout(name: string): object | undefined
+  /** The address of a video in the lesson's folder, named as `media/...`. */
+  media(file: string): string | undefined
 }
 
 /** Every valid lesson, in track order. */
@@ -42,7 +46,8 @@ export function catalog(): CatalogLesson[] {
         starter: (from) => starterFiles[dir + from],
         checkpoint: (file) => checkpointFiles[`${dir}checkpoint/${file}`] ?? sharedFiles[`${trackDir}shared/${file}`],
         shared: (file) => checkpointFiles[`${dir}checkpoint/${file}`] === undefined && sharedFiles[`${trackDir}shared/${file}`] !== undefined,
-        layout: (name) => layoutFiles[`${trackDir}layouts/${name}.json`]
+        layout: (name) => layoutFiles[`${trackDir}layouts/${name}.json`],
+        media: (file) => mediaFiles[dir + file]
       })
     }
   }
