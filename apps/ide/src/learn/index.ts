@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
-import { back, check, currentStep, hint, isComplete, isStepDone, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { back, check, currentStep, hint, isComplete, isStepDone, lessonState, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
@@ -18,6 +18,8 @@ const VIEW_ID = 'wpilib.learn.view'
 const STORAGE_PREFIX = 'frc-dev-wasm.lesson.'
 // The lesson open in this tab. Opening a project reloads the page, and the lesson comes back from here.
 const ACTIVE_KEY = 'frc-dev-wasm.lesson.active'
+// Stored in place of a lesson id while the list of lessons is on screen
+const LIST = '#list'
 
 const STYLE = `
 .lesson-pane { flex: 1; min-width: 0; height: 100%; overflow-y: auto; }
@@ -36,6 +38,12 @@ const STYLE = `
 .lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
 .lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
 .lesson .lesson-notice { border: 1px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); padding: 8px 10px; border-radius: 4px; margin-bottom: 12px; }
+.lesson button.lesson-link { background: none; color: var(--vscode-textLink-foreground); padding: 0; margin-bottom: 8px; }
+.lesson .lesson-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 18px; }
+.lesson button.lesson-item { text-align: left; display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; }
+.lesson .lesson-item .lesson-mark { width: 1.2em; flex: none; font-weight: bold; }
+.lesson .lesson-item.done .lesson-mark { color: var(--vscode-testing-iconPassed); }
+.lesson .lesson-item .lesson-state { margin-left: auto; color: var(--vscode-descriptionForeground); font-size: 0.9em; white-space: nowrap; }
 .lesson .lesson-hint { border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); padding: 6px 10px; margin: 8px 0; }
 `
 
@@ -51,6 +59,17 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   let open: Open | undefined
   let body: HTMLElement | undefined
   let view: { dispose(): void } | undefined
+  // True while the view shows the list of lessons in place of a lesson
+  let listing = false
+
+  const stored = (id: string): unknown => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_PREFIX + id) ?? 'null')
+    } catch {
+      // Stored progress that does not parse starts the lesson over
+      return null
+    }
+  }
 
   const save = () => open && localStorage.setItem(STORAGE_PREFIX + open.entry.lesson.id, JSON.stringify(open.progress))
   const update = (progress: Progress, results: CheckResult[] = [], hints: string[] = []) => {
@@ -91,7 +110,40 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   const actionLabel = (action: StepAction): string =>
     ({ open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: '' })[action.type]
 
+  function renderList(): void {
+    if (!body) return
+    const root = document.createElement('div')
+    root.className = 'lesson'
+    const tracks = new Map<string, CatalogLesson[]>()
+    for (const entry of catalog()) tracks.set(entry.track, [...(tracks.get(entry.track) ?? []), entry])
+    for (const [track, entries] of tracks) {
+      const title = document.createElement('h1')
+      title.textContent = track
+      const list = document.createElement('div')
+      list.className = 'lesson-list'
+      entries.forEach((entry, index) => {
+        const state = lessonState(entry.lesson, stored(entry.lesson.id))
+        const item = document.createElement('button')
+        item.className = `lesson-item ${state}`
+        const mark = document.createElement('span')
+        mark.className = 'lesson-mark'
+        mark.textContent = state === 'done' ? '\u2713' : String(index + 1)
+        const name = document.createElement('span')
+        name.textContent = entry.lesson.title
+        const note = document.createElement('span')
+        note.className = 'lesson-state'
+        note.textContent = { new: '', started: 'In progress', done: 'Done' }[state]
+        item.append(mark, name, note)
+        item.addEventListener('click', () => show(entry))
+        list.append(item)
+      })
+      root.append(title, list)
+    }
+    body.replaceChildren(root)
+  }
+
   function render(): void {
+    if (listing) return renderList()
     if (!body || !open) return
     const { entry, progress, results, hints } = open
     const { lesson } = entry
@@ -101,6 +153,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
 
     const root = document.createElement('div')
     root.className = 'lesson'
+    const all = document.createElement('button')
+    all.className = 'lesson-link'
+    all.textContent = '\u2039 All lessons'
+    all.addEventListener('click', showList)
+    root.append(all)
     const where = document.createElement('div')
     where.className = 'lesson-where'
     where.textContent = `${lesson.title} · step ${progress.step + 1} of ${lesson.steps.length}`
@@ -160,8 +217,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     }
     if (last && isComplete(lesson, progress)) {
       const element = document.createElement('p')
-      element.textContent = 'Lesson complete.'
+      const entries = catalog().filter((other) => other.track === entry.track)
+      const following = entries[entries.findIndex((other) => other.lesson.id === lesson.id) + 1]
+      element.textContent = following ? 'Lesson complete.' : 'Lesson complete. That was the last lesson of this track.'
       root.append(element)
+      if (following) row(button(`Next lesson: ${following.lesson.title}`, () => show(following), true))
     }
 
     const hasChecks = !!step.checks?.length
@@ -185,15 +245,27 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   function show(entry: CatalogLesson, fresh = false): void {
     stopDevBridge()
     open?.recorder.dispose()
-    let saved: unknown = null
-    try {
-      saved = fresh ? null : JSON.parse(localStorage.getItem(STORAGE_PREFIX + entry.lesson.id) ?? 'null')
-    } catch {
-      // Stored progress that does not parse starts the lesson over
-    }
+    listing = false
+    const saved = fresh ? null : stored(entry.lesson.id)
     open = { entry, progress: restore(entry.lesson, saved), results: [], hints: [], recorder: recordLesson(entry.lesson) }
     save()
     sessionStorage.setItem(ACTIVE_KEY, entry.lesson.id)
+    ensureView()
+    render()
+    void api.commands.executeCommand(`${VIEW_ID}.focus`)
+    openStepFile()
+  }
+
+  function showList(): void {
+    stopDevBridge()
+    listing = true
+    sessionStorage.setItem(ACTIVE_KEY, LIST)
+    ensureView()
+    render()
+    void api.commands.executeCommand(`${VIEW_ID}.focus`)
+  }
+
+  function ensureView(): void {
     if (!view) {
       view = registerCustomView({
         id: VIEW_ID,
@@ -212,24 +284,16 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
         }
       })
     }
-    render()
-    void api.commands.executeCommand(`${VIEW_ID}.focus`)
-    openStepFile()
   }
 
-  api.commands.registerCommand('wpilib.learn.open', async () => {
-    const picked = await api.window.showQuickPick(
-      catalog().map((entry) => ({ label: entry.lesson.title, description: entry.track, entry })),
-      { placeHolder: 'Choose a lesson' }
-    )
-    if (picked) show(picked.entry)
-  })
+  api.commands.registerCommand('wpilib.learn.open', showList)
   api.commands.registerCommand('wpilib.learn.restart', () => {
     if (open) show(open.entry, true)
   })
   api.commands.registerCommand('wpilib.learn.close', () => {
     open?.recorder.dispose()
     open = undefined
+    listing = false
     sessionStorage.removeItem(ACTIVE_KEY)
     view?.dispose()
     view = undefined
@@ -239,4 +303,5 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   const wanted = new URLSearchParams(window.location.search).get('lesson') ?? sessionStorage.getItem(ACTIVE_KEY)
   const entry = wanted ? findLesson(wanted) : undefined
   if (entry) show(entry)
+  else if (wanted === LIST || new URLSearchParams(window.location.search).has('lessons')) showList()
 }

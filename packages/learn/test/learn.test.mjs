@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
+import { back, check, compare, currentStep, evaluate, hint, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -190,4 +190,24 @@ test('a hal check with sinceEnable passes on a value reached earlier', () => {
 
 test('numbered lines become an ordered list', () => {
   assert.equal(renderMarkdown('1. One\n2. Two\n   more\n- Dot\n\n2026. is a year'), '<ol><li>One</li><li>Two more</li></ol>\n<ul><li>Dot</li></ul>\n<p>2026. is a year</p>')
+})
+
+test('lessonState tells a new lesson from a started and a finished one', () => {
+  const lesson = {
+    id: 'l',
+    title: 'L',
+    version: 1,
+    steps: [
+      { id: 'read', title: 'Read', text: 'a.md' },
+      { id: 'do', title: 'Do', text: 'b.md', checks: [{ type: 'compiles' }] },
+      { id: 'recap', title: 'Recap', text: 'c.md' }
+    ]
+  }
+  assert.equal(lessonState(lesson, null), 'new')
+  assert.equal(lessonState(lesson, start(lesson)), 'new')
+  assert.equal(lessonState(lesson, { ...start(lesson), lesson: 'other', step: 2 }), 'new')
+  assert.equal(lessonState(lesson, { ...start(lesson), step: 1 }), 'started')
+  // Every check passed, but the learner has not reached the end
+  assert.equal(lessonState(lesson, { ...start(lesson), step: 1, done: ['do'] }), 'started')
+  assert.equal(lessonState(lesson, { ...start(lesson), step: 2, done: ['do'] }), 'done')
 })

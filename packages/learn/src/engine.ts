@@ -82,3 +82,14 @@ export function restore(lesson: Lesson, saved: unknown): Progress {
   const firstOpen = lesson.steps.findIndex((_, index) => !isStepDone(lesson, progress, index))
   return { ...progress, step: firstOpen === -1 ? lesson.steps.length - 1 : firstOpen }
 }
+
+export type LessonState = 'new' | 'started' | 'done'
+
+/** How far stored progress has taken a lesson, for a list of lessons. Done means every check passed and the last step was reached. */
+export function lessonState(lesson: Lesson, saved: unknown): LessonState {
+  const value = saved as Partial<Progress> | null
+  if (!value || typeof value !== 'object' || value.lesson !== lesson.id) return 'new'
+  const progress = restore(lesson, saved)
+  if (isComplete(lesson, progress) && progress.step === lesson.steps.length - 1) return 'done'
+  return progress.done.length || progress.step > 0 ? 'started' : 'new'
+}
