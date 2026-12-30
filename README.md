@@ -25,6 +25,10 @@ extension. From the command palette (Ctrl+Shift+P):
 A link opens a team repository directly: `https://frcdev.project516.dev/?github=owner/repo` asks to clone it
 and opens it, as vscode.dev/github/owner/repo does.
 
+**WPILib: Copy Link to This Project** copies such a link for the open project. For a project that is not on GitHub it
+makes a link that holds the code itself, which the server never sees. The reader gets a copy. Such a link is long: a
+small project fits in a chat message, a large one needs email or a shared document.
+
 Projects stay in your browser's storage. Push them to GitHub, or use **WPILib: Export Project as Zip** to keep a
 copy. For projects in the browser, all git traffic, including a GitHub token, passes through a proxy because
 GitHub sends no CORS headers for git. By default that is the project's own proxy (`packages/proxy`). To avoid

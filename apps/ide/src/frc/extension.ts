@@ -23,6 +23,7 @@ import { recordOutput } from '../learn/evidence'
 import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
+import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
 import { realGitFolder } from '../workspace'
 import { registerGitHubSessions } from '../git/githubSessions'
@@ -55,6 +56,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         ...DS_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
+        { command: 'wpilib.copyLink', title: 'Copy Link to This Project', category: CATEGORY },
         { command: 'wpilib.importZip', title: 'Import Project from Zip', category: CATEGORY },
         { command: 'wpilib.exportZip', title: 'Export Project as Zip', category: CATEGORY },
         { command: 'wpilib.clearCaches', title: 'Clear Caches', category: CATEGORY },
@@ -254,6 +256,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   api.commands.registerCommand(IMPORT_VENDOR_JARS, run(() => services.importVendorJars()))
   api.commands.registerCommand('wpilib.clearCaches', run(() => clearAllCaches(api, host, services)))
   api.commands.registerCommand('wpilib.clearSiteData', run(() => clearSiteData(api, services)))
+  api.commands.registerCommand('wpilib.copyLink', run(() => copyProjectLink(api, host)))
   api.commands.registerCommand('wpilib.importZip', run(() => importProjectFromZip(api)))
   api.commands.registerCommand('wpilib.exportZip', run(() => exportProjectAsZip(api)))
   registerLocalFolder(api)
@@ -296,9 +299,10 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   status.command = 'wpilib.showCommands'
   status.show()
 
+  const linkedProject = watchProjectLinks(api)
   const link = takeGitHubLink()
   if (link !== undefined) void openGitHubLink(api, link).catch((error: unknown) => api.window.showErrorMessage(plainText(`Could not open the link: ${String(error)}`)))
-  else void offerStoredProjects(api, services).catch(() => undefined)
+  else if (!linkedProject) void offerStoredProjects(api, services).catch(() => undefined)
 
   // After the runtime download, so the two never compete
   void prefetchRuntime(api, services.runtimeYear()).then(() => {
