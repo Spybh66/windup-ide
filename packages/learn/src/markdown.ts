@@ -5,7 +5,8 @@
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c])
 
-function inline(text: string): string {
+/** One line of lesson text, with inline code and bold. */
+export function renderInline(text: string): string {
   // Code spans first, so that ** inside code stays as typed
   return text
     .split(/(`[^`]+`)/)
@@ -25,12 +26,12 @@ export function renderMarkdown(source: string): string {
   let ordered = false
 
   const endParagraph = () => {
-    if (paragraph.length) out.push(`<p>${inline(paragraph.join(' '))}</p>`)
+    if (paragraph.length) out.push(`<p>${renderInline(paragraph.join(' '))}</p>`)
     paragraph = []
   }
   const endList = () => {
     const tag = ordered ? 'ol' : 'ul'
-    if (items) out.push(`<${tag}>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`)
+    if (items) out.push(`<${tag}>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</${tag}>`)
     items = undefined
   }
 
@@ -48,7 +49,7 @@ export function renderMarkdown(source: string): string {
     if (heading) {
       endParagraph()
       endList()
-      out.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`)
+      out.push(`<h${heading[1].length}>${renderInline(heading[2])}</h${heading[1].length}>`)
     } else if (line.startsWith('- ') || /^\d{1,2}\. /.test(line)) {
       endParagraph()
       const numbered = !line.startsWith('- ')

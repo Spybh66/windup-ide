@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
-import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { back, check, currentStep, exportProgress, hint, importProgress, isComplete, isStepDone, lessonState, next, renderInline, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
@@ -41,6 +41,9 @@ const STYLE = `
 .lesson .lesson-result::before { position: absolute; left: 0; font-weight: bold; }
 .lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
 .lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
+.lesson fieldset.lesson-question { border: 1px solid var(--vscode-widget-border, var(--vscode-textBlockQuote-border)); border-radius: 4px; margin: 14px 0 0; padding: 4px 12px 10px; min-width: 0; }
+.lesson .lesson-question legend { font-weight: bold; padding: 0 4px; }
+.lesson .lesson-question label { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; cursor: pointer; }
 .lesson .lesson-notice { border: 1px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); padding: 8px 10px; border-radius: 4px; margin-bottom: 12px; }
 .lesson button.lesson-link { background: none; color: var(--vscode-textLink-foreground); padding: 0; margin-bottom: 8px; }
 .lesson .lesson-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 18px; }
@@ -57,6 +60,8 @@ interface Open {
   progress: Progress
   results: CheckResult[]
   hints: string[]
+  /** The choice made for each question of the step on screen. */
+  answers: Record<string, number>
   recorder: ReturnType<typeof recordLesson>
 }
 
@@ -80,7 +85,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   const update = (progress: Progress, results: CheckResult[] = [], hints: string[] = []) => {
     if (!open) return
     const moved = progress.step !== open.progress.step
-    open = { ...open, progress, results, hints }
+    open = { ...open, progress, results, hints, answers: moved ? {} : open.answers }
     save()
     render()
     if (moved) openStepFile()
@@ -302,7 +307,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   function render(): void {
     if (listing) return renderList()
     if (!body || !open) return
-    const { entry, progress, results, hints } = open
+    const { entry, progress, results, hints, answers } = open
     const { lesson } = entry
     const step = currentStep(lesson, progress)
     const done = isStepDone(lesson, progress)
@@ -360,6 +365,28 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     row(...(step.actions ?? []).filter(actionLabel).map((action) => button(actionLabel(action), () => act(action))))
     if (progress.step === 0 && lesson.checkpoint?.length && api.workspace.workspaceFolders?.length) row(button("Start with this lesson's code", useCheckpoint))
 
+    for (const [index, item] of (step.checks ?? []).entries()) {
+      if (item.type !== 'question') continue
+      const box = document.createElement('fieldset')
+      box.className = 'lesson-question'
+      const legend = document.createElement('legend')
+      legend.innerHTML = renderInline(item.question)
+      box.append(legend)
+      item.choices.forEach((choice, place) => {
+        const label = document.createElement('label')
+        const input = document.createElement('input')
+        input.type = 'radio'
+        input.name = `lesson-question-${index}`
+        input.checked = answers[item.question] === place
+        input.addEventListener('change', () => (answers[item.question] = place))
+        const words = document.createElement('span')
+        words.innerHTML = renderInline(choice)
+        label.append(input, words)
+        box.append(label)
+      })
+      root.append(box)
+    }
+
     for (const shown of hints) {
       const element = document.createElement('div')
       element.className = 'lesson-hint'
@@ -368,11 +395,12 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     }
     // Two checks on one device give the same advice when the device is missing: it is shown once
     // Offered only after a check has failed, so it is help for someone stuck and not the first thing to reach for
-    if (results.some((result) => !result.passed) && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
+    // Results are in the order of the step's checks, and a question has no code to compare
+    if (results.some((result, i) => !result.passed && step.checks?.[i]?.type !== 'question') && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
     for (const result of results.filter((r, i) => results.findIndex((other) => other.message === r.message) === i)) {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`
-      element.textContent = result.message
+      element.innerHTML = renderInline(result.message)
       root.append(element)
     }
     if (last && isComplete(lesson, progress)) {
@@ -396,9 +424,9 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
 
   async function runCheck(): Promise<void> {
     if (!open) return
-    const { entry, progress, hints, recorder } = open
+    const { entry, progress, hints, answers, recorder } = open
     const evidence = await gather(api, host, currentStep(entry.lesson, progress), recorder.samples(), recorder.seen())
-    const outcome = check(entry.lesson, progress, evidence)
+    const outcome = check(entry.lesson, progress, { ...evidence, answers })
     update(outcome.progress, outcome.results, hints)
   }
 
@@ -407,7 +435,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     open?.recorder.dispose()
     listing = false
     const saved = fresh ? null : stored(entry.lesson.id)
-    open = { entry, progress: restore(entry.lesson, saved), results: [], hints: [], recorder: recordLesson(entry.lesson) }
+    open = { entry, progress: restore(entry.lesson, saved), results: [], hints: [], answers: {}, recorder: recordLesson(entry.lesson) }
     save()
     sessionStorage.setItem(ACTIVE_KEY, entry.lesson.id)
     ensureView()

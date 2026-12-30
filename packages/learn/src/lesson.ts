@@ -12,6 +12,8 @@ export type Check = Labelled &
   | { type: 'junit'; test?: string }
   | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
   | { type: 'console'; contains: string }
+  // Asked in the lesson view. `answer` is the place of the right choice in the list, from 0. `why` is shown once it is chosen
+  | { type: 'question'; question: string; choices: string[]; answer: number; why?: string }
   // Passes when the value was reached at any moment since the robot was enabled, which `sinceEnable` says out loud.
   // `latest` looks only at the newest sample. `forSeconds` wants the value to hold that long without a break.
   | {
@@ -104,6 +106,15 @@ function checkProblems(check: unknown, where: string): string[] {
     case 'console':
       need(isText(check.contains), 'contains must be text')
       break
+    case 'question': {
+      const choices = Array.isArray(check.choices) ? check.choices : []
+      need(isText(check.question), 'question must be text')
+      need(choices.length >= 2 && choices.every(isText) && new Set(choices).size === choices.length, 'choices must be a list of at least two different texts')
+      need(Number.isInteger(check.answer) && (check.answer as number) >= 0 && (check.answer as number) < choices.length, 'answer must be the place of a choice, counted from 0')
+      need(check.why === undefined || isText(check.why), 'why must be text')
+      need(check.label === undefined, 'a question has no label, use why')
+      break
+    }
     case 'nt':
       need(isText(check.topic) && check.topic.startsWith('/'), 'topic must start with /')
       need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
@@ -190,6 +201,9 @@ export function lessonProblems(lesson: unknown): string[] {
       if (!Array.isArray(items)) problems.push(`${where}.${list}: must be a list`)
       else items.forEach((item, i) => problems.push(...check(item, `${where}.${list}[${i}]`)))
     }
+    // Answers are kept by the question's text
+    const questions = (Array.isArray(step.checks) ? step.checks : []).flatMap((item) => (isObject(item) && item.type === 'question' ? [item.question] : []))
+    if (new Set(questions).size < questions.length) problems.push(`${where}.checks: asks the same question twice`)
   })
   return problems
 }

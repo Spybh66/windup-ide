@@ -18,6 +18,8 @@ export interface Evidence {
   hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
   /** The different values a HAL value has had since the robot was enabled, by `halKey`. */
   halSeen?: Record<string, unknown[]>
+  /** The choice the learner made, by question. */
+  answers?: Record<string, number>
 }
 
 /** Names one value of one HAL device, for `Evidence.halSeen`. */
@@ -70,6 +72,11 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     case 'console':
       if (evidence.console === undefined) return fail('Run the simulation to check this step.')
       return evidence.console.includes(check.contains) ? pass(`The program printed "${check.contains}".`) : fail(`The program has not printed "${check.contains}".`)
+    case 'question': {
+      const chosen = evidence.answers?.[check.question]
+      if (chosen === undefined) return fail(`Choose an answer first: ${check.question}`)
+      return chosen === check.answer ? pass(check.why ?? `Right: ${check.choices[check.answer]}`) : fail(`Not the right answer: ${check.choices[chosen]}`)
+    }
     case 'nt': {
       const samples = evidence.nt?.[check.topic]
       if (!samples?.length) return fail(`The robot has not published ${check.topic}. Run the simulation and enable the robot.`)

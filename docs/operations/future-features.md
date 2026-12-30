@@ -43,10 +43,6 @@ Each removes a workaround the lessons carry today.
 - Done: a page that reads several saved progress files and shows who is on which lesson. No server and no
   accounts.
 
-### Question steps
-
-- Done: a step type with a question and choices, checked in the panel, for ideas that have no code to check.
-
 ## Simulator and Driver Station
 
 ### Two gamepads from the keyboard

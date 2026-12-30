@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addSample, back, check, compare, currentStep, decodeStruct, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
+import { addSample, back, check, compare, currentStep, decodeStruct, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderInline, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -314,4 +314,42 @@ test('the fields of a NetworkTables check are validated', () => {
   assert.match(problems({ latest: true, withinSeconds: 5 }), /latest cannot be used with/)
   assert.match(problems({ latest: true, sinceEnable: true }), /latest cannot be used with/)
   assert.match(problems({ forSeconds: 0 }), /forSeconds must be above 0/)
+})
+
+const question = { type: 'question', question: 'Which stick drives?', choices: ['The left', 'The `right`'], answer: 0, why: 'The code reads the left stick.' }
+
+test('a question passes on the right choice', () => {
+  const answer = (place, extra) => evaluate({ ...question, ...extra }, { answers: { 'Which stick drives?': place } })
+  assert.deepEqual(answer(0), { passed: true, message: 'The code reads the left stick.' })
+  assert.equal(answer(0, { why: undefined }).message, 'Right: The left')
+  assert.deepEqual(answer(1), { passed: false, message: 'Not the right answer: The `right`' })
+  assert.deepEqual(evaluate(question, {}), { passed: false, message: 'Choose an answer first: Which stick drives?' })
+})
+
+test('a step with a question is done once it is answered', () => {
+  const l = lesson()
+  l.steps = [{ id: 'ask', title: 'Ask', text: 'steps/ask.md', checks: [question] }]
+  assert.deepEqual(lessonProblems(l), [])
+  let p = check(l, start(l), { answers: { [question.question]: 1 } }).progress
+  assert.equal(isComplete(l, p), false)
+  p = check(l, p, { answers: { [question.question]: 0 } }).progress
+  assert.equal(isComplete(l, p), true)
+})
+
+test('the fields of a question are validated', () => {
+  const problems = (...checks) => {
+    const l = lesson()
+    l.steps[2].checks = checks
+    return lessonProblems(l).join('\n')
+  }
+  assert.match(problems({ ...question, question: '' }), /question must be text/)
+  for (const choices of [undefined, ['One'], ['Same', 'Same'], ['One', 2]]) assert.match(problems({ ...question, choices }), /at least two different texts/)
+  for (const answer of [undefined, -1, 2, 0.5, 'The left']) assert.match(problems({ ...question, answer }), /answer must be the place of a choice/)
+  assert.match(problems({ ...question, label: 'x' }), /a question has no label/)
+  assert.match(problems({ ...question, why: 3 }), /why must be text/)
+  assert.match(problems(question, question), /asks the same question twice/)
+})
+
+test('one line of text is rendered without a paragraph, and escaped', () => {
+  assert.equal(renderInline('Use `a<b>` **now** <img>'), 'Use <code>a&lt;b&gt;</code> <strong>now</strong> &lt;img&gt;')
 })

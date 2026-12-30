@@ -60,7 +60,7 @@ the Simulation GUI. Both can be open at once, and the one that sent last wins.
 ## Lessons
 
 `packages/learn` is the lesson engine: the lesson format with its validation (`lessonProblems`), the check
-evaluators (`compiles`, `junit`, `source`, `console`, `nt`, `hal`) and the state machine that walks a learner through
+evaluators (`compiles`, `junit`, `source`, `console`, `nt`, `hal`, `question`) and the state machine that walks a learner through
 the steps and survives a reload. It has no browser or editor imports and is tested with `node --test`. Lessons live under `lessons/<track>/<folder>/`: a `lesson.json`, and one Markdown file for each step. A track's
 `track.json` gives the order. `pnpm check-lessons` validates all of them, and CI runs it through `test:scripts`.
 Lesson files are JSON, not YAML, so the checker needs no parser dependency.
@@ -81,6 +81,7 @@ What the checks look at:
 | `console` | text written to the WPILib terminal since the simulation last started |
 | `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable. `field` reads one field of a `Pose2d`, `Translation2d`, `Rotation2d` or `ChassisVelocities`, `latest` looks only at the newest sample and `forSeconds` wants the value to hold |
 | `hal` | the simulation host's device snapshot |
+| `question` | the choice the learner made in the lesson view. It is not stored, only that the step is done |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
 There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
