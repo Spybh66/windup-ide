@@ -22,10 +22,11 @@ export function repositoryPage(remote: string | undefined): string | undefined {
 }
 
 /** The pages the About dialog links to. `version` ends in the commit, as in `0.9.0 (abc1234)`. */
-export function aboutLinks(source: string | undefined, version: string): { source: string; exact?: string; license: string; fork: boolean } {
+export function aboutLinks(source: string | undefined, version: string): { source: string; exact?: string; license: string; privacy: string; fork: boolean } {
   const page = repositoryPage(source) ?? UPSTREAM
   const commit = /\(([0-9a-f]{7,40})\)\s*$/.exec(version)?.[1]
   return {
+    privacy: `${page}/blob/${commit ?? 'HEAD'}/docs/user/privacy.md`,
     source: page,
     exact: commit ? `${page}/tree/${commit}` : undefined,
     license: `${page}/blob/${commit ?? 'HEAD'}/LICENSE`,
@@ -43,8 +44,9 @@ export function registerAbout(api: typeof vscode): void {
       links.fork ? `It is built from ${links.source}, which is based on FRC Dev WASM (${UPSTREAM}).` : `It is built from ${links.source}.`,
       'WPILib, AdvantageScope, VS Code and the other projects it builds on keep their own licenses.'
     ].join('\n\n')
-    const choice = await api.window.showInformationMessage('About this site', { modal: true, detail }, 'Source Code', 'License')
+    const choice = await api.window.showInformationMessage('About this site', { modal: true, detail }, 'Source Code', 'License', 'Privacy')
     if (choice === 'Source Code') await api.env.openExternal(api.Uri.parse(links.exact ?? links.source))
+    if (choice === 'Privacy') await api.env.openExternal(api.Uri.parse(links.privacy))
     if (choice === 'License') await api.env.openExternal(api.Uri.parse(links.license))
   })
   const item = api.window.createStatusBarItem(api.StatusBarAlignment.Right, -100)

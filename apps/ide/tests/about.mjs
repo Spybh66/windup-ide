@@ -16,7 +16,7 @@ test('a remote in any common form gives the repository page', () => {
 
 test('the links point at the exact commit of the build', () => {
   const links = aboutLinks('https://github.com/owner/repo.git', '0.9.0 (abc1234)')
-  assert.deepEqual(links, { source: 'https://github.com/owner/repo', exact: 'https://github.com/owner/repo/tree/abc1234', license: 'https://github.com/owner/repo/blob/abc1234/LICENSE', fork: true })
+  assert.deepEqual(links, { source: 'https://github.com/owner/repo', exact: 'https://github.com/owner/repo/tree/abc1234', license: 'https://github.com/owner/repo/blob/abc1234/LICENSE', privacy: 'https://github.com/owner/repo/blob/abc1234/docs/user/privacy.md', fork: true })
 })
 
 test('an unknown source falls back to the upstream project', () => {
