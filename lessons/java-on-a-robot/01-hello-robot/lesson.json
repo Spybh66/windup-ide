@@ -9,7 +9,7 @@
       "id": "find-robot",
       "title": "Find Robot.java",
       "text": "steps/find-robot.md",
-      "actions": [{ "type": "open", "file": "src/main/java/frc/robot/Robot.java" }]
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }]
     },
     {
       "id": "first-print",
@@ -19,9 +19,9 @@
         "Find the line `public Robot() {`. Your new line goes between its `{` and the matching `}`.",
         "The line is `System.out.println(\"Hello, robot\");`. Check the quotes, both brackets and the semicolon at the end."
       ],
-      "actions": [{ "type": "open", "file": "src/main/java/frc/robot/Robot.java" }],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
       "checks": [
-        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "System\\.out\\.println\\(\\s*\"Hello, robot\"\\s*\\)\\s*;" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "System\\.out\\.println\\(\\s*\"Hello, robot\"\\s*\\)\\s*;" },
         { "type": "compiles" }
       ]
     },
@@ -41,9 +41,9 @@
         "Find `public void teleopStart() {}`. Put your line between the `{` and the `}`.",
         "It becomes `public void teleopStart() { System.out.println(\"Driver in control\"); }`. Then simulate again and enable teleop."
       ],
-      "actions": [{ "type": "open", "file": "src/main/java/frc/robot/Robot.java" }, { "type": "simulate" }],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
-        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "contains": "Driver in control" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "contains": "Driver in control" },
         { "type": "console", "contains": "Driver in control" }
       ]
     },

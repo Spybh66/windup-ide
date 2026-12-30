@@ -14,9 +14,9 @@
         "The line goes right after `public class Robot extends TimedRobot {`, before any block starts.",
         "The whole line is `int loops = 0;`."
       ],
-      "actions": [{ "type": "open", "file": "src/main/java/frc/robot/Robot.java" }],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
       "checks": [
-        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "\\bint\\s+loops\\s*(=\\s*0\\s*)?;" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bint\\s+loops\\s*(=\\s*0\\s*)?;" },
         { "type": "compiles" }
       ]
     },
@@ -29,7 +29,7 @@
         "It becomes `public void robotPeriodic() { loops = loops + 1; }`."
       ],
       "checks": [
-        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "loops\\s*=\\s*loops\\s*\\+\\s*1\\s*;|loops\\s*\\+=\\s*1\\s*;|loops\\+\\+\\s*;|\\+\\+loops\\s*;" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*=\\s*loops\\s*\\+\\s*1\\s*;|loops\\s*\\+=\\s*1\\s*;|loops\\+\\+\\s*;|\\+\\+loops\\s*;" },
         { "type": "compiles" }
       ]
     },
@@ -44,7 +44,7 @@
       ],
       "actions": [{ "type": "simulate" }],
       "checks": [
-        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "loops\\s*%\\s*50\\s*==\\s*0" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*%\\s*50\\s*==\\s*0" },
         { "type": "console", "contains": "Seconds: 3" }
       ]
     },

@@ -52,13 +52,34 @@ export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence[
   }
 }
 
-/** The file of a lesson path in the open project. */
-export function projectFile(api: typeof vscode, file: string): vscode.Uri | undefined {
+/**
+ * The file of a lesson path in the open project. Lessons name files as the current WPILib template lays them out
+ * (src/main/java/first/robot/Robot.java). A project from another season keeps its code in another package, so a
+ * path that is missing falls back to the one Java source file of the same name.
+ */
+export async function projectFile(api: typeof vscode, file: string): Promise<vscode.Uri | undefined> {
   const folder = api.workspace.workspaceFolders?.[0]
-  return folder && api.Uri.joinPath(folder.uri, file)
+  if (!folder) return undefined
+  const exact = api.Uri.joinPath(folder.uri, file)
+  try {
+    await api.workspace.fs.stat(exact)
+    return exact
+  } catch {
+    const name = file.slice(file.lastIndexOf('/') + 1)
+    const found = await api.workspace.findFiles(new api.RelativePattern(folder, `src/main/java/**/${name}`), null, 2)
+    return found.length === 1 ? found[0] : exact
+  }
 }
 
-export async function gather(api: typeof vscode, step: Step, nt: NonNullable<Evidence['nt']>): Promise<Evidence> {
+/** What the checks need from the IDE's build tools. */
+export interface LearnHost {
+  /** Builds the open project. Resolves to true when the build succeeded. */
+  build(): Promise<boolean>
+  /** Builds, then runs the tests that match, or all of them. Resolves to true when every one passed. */
+  test(tests?: string[]): Promise<boolean>
+}
+
+export async function gather(api: typeof vscode, host: LearnHost, step: Step, nt: NonNullable<Evidence['nt']>): Promise<Evidence> {
   const checks = step.checks ?? []
   const evidence: Evidence = { console: consoleText || undefined, nt, hal: simHost()?.snapshot() }
 
@@ -67,7 +88,7 @@ export async function gather(api: typeof vscode, step: Step, nt: NonNullable<Evi
   const files: Record<string, string> = {}
   for (const check of checks) {
     if (check.type !== 'source') continue
-    const uri = projectFile(api, check.file)
+    const uri = await projectFile(api, check.file)
     try {
       if (uri) files[check.file] = new TextDecoder().decode(await api.workspace.fs.readFile(uri))
     } catch {
@@ -76,13 +97,16 @@ export async function gather(api: typeof vscode, step: Step, nt: NonNullable<Evi
   }
   evidence.files = files
 
-  if (checks.some((check) => check.type === 'compiles')) {
-    // The Java language server reports the same errors a build would, without a build's wait
-    const folder = api.workspace.workspaceFolders?.[0]?.uri.path ?? ''
-    const errors = api.languages
-      .getDiagnostics()
-      .some(([uri, list]) => uri.path.startsWith(folder) && uri.path.endsWith('.java') && list.some((d) => d.severity === api.DiagnosticSeverity.Error))
-    evidence.build = { ok: !errors }
+  // A real build: the Java language server is off unless the user turns it on, so its errors cannot stand in
+  if (checks.some((check) => check.type === 'compiles')) evidence.build = { ok: await host.build().catch(() => false) }
+
+  const junit = checks.flatMap((check) => (check.type === 'junit' ? [check] : []))
+  if (junit.length) {
+    evidence.junit = { passed: [], failed: [] }
+    for (const check of junit) {
+      const ok = await host.test(check.test ? [check.test] : undefined).catch(() => false)
+      evidence.junit[ok ? 'passed' : 'failed'].push(check.test ?? 'the project tests')
+    }
   }
   return evidence
 }

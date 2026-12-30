@@ -75,14 +75,15 @@ What the checks look at:
 | Check | Evidence |
 | --- | --- |
 | `source` | the saved file in the open project |
-| `compiles` | no error from the Java language server in the project's `.java` files. No build is run |
+| `compiles` | a build of the project |
 | `console` | text written to the WPILib terminal since the simulation last started |
 | `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable |
 | `hal` | the simulation host's device snapshot |
-| `junit` | not gathered yet, so this check always asks the learner to run the tests |
+| `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
-None of the sidebar has run in a built IDE yet, and the one lesson so far, `hello-robot`, has not been walked
-through.
+`hello-robot` has been walked through in a locally served IDE with a 2027 Timed Robot project: every step, check
+and hint, the simulation and the Driver Station enable. `count-the-loops`, and the `nt`, `hal` and `junit` checks,
+have not run in an IDE.
 
 ## Not set up yet
 

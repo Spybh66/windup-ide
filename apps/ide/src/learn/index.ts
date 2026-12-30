@@ -3,7 +3,7 @@ import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vsc
 import { back, check, currentStep, hint, isComplete, isStepDone, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
-import { gather, projectFile, recordLesson } from './evidence'
+import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 
 // The lesson sidebar: one step of a lesson at a time, with its checks. It opens from ?lesson=<id> in the page
 // address or from the "Open Lesson" command.
@@ -45,7 +45,7 @@ interface Open {
   recorder: ReturnType<typeof recordLesson>
 }
 
-export function registerLearn(api: typeof vscode): void {
+export function registerLearn(api: typeof vscode, host: LearnHost): void {
   let open: Open | undefined
   let body: HTMLElement | undefined
   let view: { dispose(): void } | undefined
@@ -53,15 +53,22 @@ export function registerLearn(api: typeof vscode): void {
   const save = () => open && localStorage.setItem(STORAGE_PREFIX + open.entry.lesson.id, JSON.stringify(open.progress))
   const update = (progress: Progress, results: CheckResult[] = [], hints: string[] = []) => {
     if (!open) return
+    const moved = progress.step !== open.progress.step
     open = { ...open, progress, results, hints }
     save()
     render()
+    if (moved) openStepFile()
+  }
+  // A step that names a file shows it as the step opens
+  const openStepFile = () => {
+    const action = open && currentStep(open.entry.lesson, open.progress).actions?.find((a) => a.type === 'open')
+    if (action && api.workspace.workspaceFolders?.length) void act(action)
   }
 
   async function act(action: StepAction): Promise<void> {
     if (action.type === 'simulate') return void (await api.commands.executeCommand('wpilibcore.simulateCode'))
     if (action.type === 'layout') return
-    const uri = projectFile(api, action.file)
+    const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
     const editor = await api.window.showTextDocument(uri, { preview: false })
     if (action.type === 'open') {
@@ -161,7 +168,7 @@ export function registerLearn(api: typeof vscode): void {
   async function runCheck(): Promise<void> {
     if (!open) return
     const { entry, progress, hints, recorder } = open
-    const evidence = await gather(api, currentStep(entry.lesson, progress), recorder.samples())
+    const evidence = await gather(api, host, currentStep(entry.lesson, progress), recorder.samples())
     const outcome = check(entry.lesson, progress, evidence)
     update(outcome.progress, outcome.results, hints)
   }
@@ -196,8 +203,7 @@ export function registerLearn(api: typeof vscode): void {
     }
     render()
     void api.commands.executeCommand(`${VIEW_ID}.focus`)
-    const first = currentStep(entry.lesson, open.progress).actions?.find((action) => action.type === 'open')
-    if (first) void act(first)
+    openStepFile()
   }
 
   api.commands.registerCommand('wpilib.learn.open', async () => {
