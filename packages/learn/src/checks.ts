@@ -1,4 +1,5 @@
 import { compare, type Check } from './lesson.ts'
+import { heldFor, type Sample } from './samples.ts'
 
 // What the IDE collected for a check run. Each part is optional: a check whose evidence is missing fails with a
 // message that says what to do, it does not throw.
@@ -11,8 +12,8 @@ export interface Evidence {
   files?: Record<string, string>
   /** Everything the robot program printed. */
   console?: string
-  /** NetworkTables samples by topic. `t` is seconds since the robot was enabled. */
-  nt?: Record<string, Array<{ t: number; value: unknown }>>
+  /** NetworkTables samples by topic. A struct value is an object of its fields (`decodeStruct`). */
+  nt?: Record<string, Sample[]>
   /** HAL device state, as the sim host's snapshot gives it. */
   hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
   /** The different values a HAL value has had since the robot was enabled, by `halKey`. */
@@ -72,10 +73,16 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     case 'nt': {
       const samples = evidence.nt?.[check.topic]
       if (!samples?.length) return fail(`The robot has not published ${check.topic}. Run the simulation and enable the robot.`)
+      const { field, index, latest, forSeconds } = check
+      const fieldOf = (value: unknown) => (value as Record<string, unknown> | null)?.[field!]
+      if (field !== undefined && samples.every((s) => fieldOf(s.value) === undefined)) return fail(`${check.topic} has no field ${field}. Check that the code logs the type this step asks for.`)
       const inTime = check.withinSeconds === undefined ? samples : samples.filter((s) => s.t <= check.withinSeconds!)
-      const pick = (value: unknown) => (check.index === undefined ? value : Array.isArray(value) ? value[check.index] : undefined)
-      const goal = `${check.topic}${check.index === undefined ? '' : `[${check.index}]`} ${check.op} ${String(check.value)}`
-      if (inTime.some((s) => compare(pick(s.value), check.op, check.value))) return pass(`Reached ${goal}.`)
+      const pick = (value: unknown) => (field !== undefined ? fieldOf(value) : index === undefined ? value : Array.isArray(value) ? value[index] : undefined)
+      const matches = (value: unknown) => compare(pick(value), check.op, check.value)
+      const place = field !== undefined ? `.${field}` : index === undefined ? '' : `[${index}]`
+      const goal = `${check.topic}${place} ${check.op} ${String(check.value)}${forSeconds === undefined ? '' : ` for ${forSeconds} s`}${latest ? ' at the end' : ''}`
+      // Holding for no time at all is reaching the value at one sample
+      if (heldFor(inTime, forSeconds ?? 0, matches, latest)) return pass(`Reached ${goal}.`)
       return fail(check.withinSeconds === undefined ? `Not reached yet: ${goal}.` : `Not reached within ${check.withinSeconds} s of enabling: ${goal}.`)
     }
     case 'hal': {

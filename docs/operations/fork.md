@@ -79,7 +79,7 @@ What the checks look at:
 | `source` | the saved file in the open project |
 | `compiles` | a build of the project |
 | `console` | text written to the WPILib terminal since the simulation last started |
-| `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable |
+| `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable. `field` reads one field of a `Pose2d`, `Translation2d`, `Rotation2d` or `ChassisVelocities`, `latest` looks only at the newest sample and `forSeconds` wants the value to hold |
 | `hal` | the simulation host's device snapshot |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 

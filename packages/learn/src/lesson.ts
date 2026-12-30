@@ -1,3 +1,5 @@
+import { STRUCT_FIELDS } from './structs.ts'
+
 // The lesson format. A lesson is plain data (written as YAML, loaded as an object) so it can be checked at build
 // time and run by the engine without any browser or editor code.
 
@@ -10,7 +12,22 @@ export type Check = Labelled &
   | { type: 'junit'; test?: string }
   | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
   | { type: 'console'; contains: string }
-  | { type: 'nt'; topic: string; op: Comparison; value: number | boolean | string; index?: number; withinSeconds?: number }
+  // Passes when the value was reached at any moment since the robot was enabled, which `sinceEnable` says out loud.
+  // `latest` looks only at the newest sample. `forSeconds` wants the value to hold that long without a break.
+  | {
+      type: 'nt'
+      topic: string
+      op: Comparison
+      value: number | boolean | string
+      /** An item of an array topic. */
+      index?: number
+      /** A field of a struct topic, for example x of a Pose2d. */
+      field?: string
+      withinSeconds?: number
+      sinceEnable?: true
+      latest?: boolean
+      forSeconds?: number
+    }
   // `sinceEnable` passes when the value was reached at any moment since the robot was enabled, not only right now
   | { type: 'hal'; device: string; id: string; key: string; op: Comparison; value: number | boolean | string; sinceEnable?: boolean }
   )
@@ -92,6 +109,12 @@ function checkProblems(check: unknown, where: string): string[] {
       need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
       need(scalar(check.value), 'value must be a number, a boolean or text')
       need(check.index === undefined || (Number.isInteger(check.index) && (check.index as number) >= 0), 'index must be a whole number')
+      need(check.field === undefined || STRUCT_FIELDS.includes(check.field as string), `field must be one of ${STRUCT_FIELDS.join(' ')}`)
+      need(check.field === undefined || check.index === undefined, 'needs at most one of index and field')
+      need(check.sinceEnable === undefined || check.sinceEnable === true, 'sinceEnable can only be true, use latest to look at the newest value')
+      need(check.latest === undefined || typeof check.latest === 'boolean', 'latest must be true or false')
+      need(!check.latest || (check.sinceEnable === undefined && check.withinSeconds === undefined), 'latest cannot be used with sinceEnable or withinSeconds')
+      need(check.forSeconds === undefined || (typeof check.forSeconds === 'number' && check.forSeconds > 0), 'forSeconds must be above 0')
       need(check.withinSeconds === undefined || (typeof check.withinSeconds === 'number' && check.withinSeconds > 0), 'withinSeconds must be above 0')
       break
     case 'hal':

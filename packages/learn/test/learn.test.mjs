@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { back, check, compare, currentStep, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
+import { addSample, back, check, compare, currentStep, decodeStruct, evaluate, exportProgress, hint, importProgress, isComplete, isStepDone, lessonProblems, lessonState, next, renderMarkdown, resetStep, restore, start } from '../src/index.ts'
 
 const lesson = () => ({
   id: 'hello-robot',
@@ -245,4 +245,73 @@ test('a progress file is cleaned as it is read', () => {
   assert.match(importProgress('not json', [lesson]).problem, /JSON/)
   assert.match(importProgress('{"format":"something else"}', [lesson]).problem, /not a lesson progress file/)
   assert.match(importProgress('null', [lesson]).problem, /not a lesson progress file/)
+})
+
+const doubles = (...values) => new Uint8Array(new Float64Array(values).buffer)
+
+test('geometry structs are read by field', () => {
+  assert.deepEqual(decodeStruct('struct:Pose2d', doubles(1.5, -2, Math.PI / 2)), { x: 1.5, y: -2, radians: Math.PI / 2, degrees: 90 })
+  assert.deepEqual(decodeStruct('struct:Translation2d', doubles(3, 4)), { x: 3, y: 4 })
+  assert.deepEqual(decodeStruct('struct:Rotation2d', doubles(-Math.PI)), { radians: -Math.PI, degrees: -180 })
+  assert.deepEqual(decodeStruct('struct:ChassisVelocities', doubles(1, 2, 3)), { vx: 1, vy: 2, omega: 3 })
+  // A value is often a view into a larger message, at an offset that is not a multiple of 8
+  const message = new Uint8Array(19)
+  message.set(doubles(3, 4), 3)
+  assert.deepEqual(decodeStruct('struct:Translation2d', message.subarray(3)), { x: 3, y: 4 })
+  for (const [type, bytes] of [['struct:Pose3d', doubles(1, 2, 3)], ['struct:Pose2d', doubles(1, 2)], ['struct:Pose2d[]', doubles(1, 2, 3)], ['Pose2d', doubles(1, 2, 3)], ['struct:toString', doubles(1)]]) {
+    assert.equal(decodeStruct(type, bytes), undefined, type)
+  }
+})
+
+test('a NetworkTables check can name a struct field', () => {
+  const nt = { '/Pose': [{ t: 0, value: { x: 0, y: 0, degrees: 0, radians: 0 } }, { t: 1, value: { x: 2, y: 0, degrees: 90, radians: 1.57 } }], '/Raw': [{ t: 0, value: {} }], '/Number': [{ t: 0, value: 4 }] }
+  const run = (topic, field, op, value) => evaluate({ type: 'nt', topic, field, op, value }, { nt })
+  assert.equal(run('/Pose', 'x', '>', 1.5).passed, true)
+  assert.equal(run('/Pose', 'degrees', '>=', 90).passed, true)
+  assert.deepEqual(run('/Pose', 'y', '>', 1), { passed: false, message: 'Not reached yet: /Pose.y > 1.' })
+  for (const topic of ['/Raw', '/Number']) assert.match(run(topic, 'x', '!=', 9).message, /has no field x/)
+})
+
+test('a NetworkTables check can look at the newest value and at how long it held', () => {
+  const series = (...values) => ({ nt: { '/Speed': values.map((value, i) => ({ t: i / 2, value })) } })
+  const run = (extra, evidence, op = '==', value = 0) => evaluate({ type: 'nt', topic: '/Speed', op, value, ...extra }, evidence).passed
+  const moving = series(0, 5, 5)
+  const stopped = series(0, 5, 5, 0, 0, 0)
+  assert.equal(run({}, moving), true)
+  assert.equal(run({ sinceEnable: true }, moving), true)
+  assert.equal(run({ latest: true }, moving), false)
+  assert.equal(run({ latest: true }, stopped), true)
+  // Held for a second: from the first matching sample to the last, without a break
+  assert.equal(run({ forSeconds: 1 }, series(5, 0, 5, 0, 5)), false)
+  assert.equal(run({ forSeconds: 1 }, series(5, 0, 0, 0, 5)), true)
+  assert.equal(run({ forSeconds: 1, latest: true }, series(5, 0, 0, 0, 5)), false)
+  assert.equal(run({ forSeconds: 1, latest: true }, stopped), true)
+  assert.equal(run({ forSeconds: 1.5, latest: true }, stopped), false)
+  assert.equal(run({ forSeconds: 1, withinSeconds: 1 }, series(5, 0, 0, 0)), false)
+  // Nobody saw the value between these samples
+  assert.equal(run({ forSeconds: 3 }, { nt: { '/Speed': [{ t: 0, value: 0 }, { t: 60, value: 0 }] } }), false)
+  assert.equal(evaluate({ type: 'nt', topic: '/Speed', op: '==', value: 0, latest: true, forSeconds: 2 }, moving).message, 'Not reached yet: /Speed == 0 for 2 s at the end.')
+})
+
+test('a long run keeps its first and its newest samples', () => {
+  const list = []
+  for (let t = 0; t < 10; t++) addSample(list, { t, value: t }, 4)
+  assert.equal(list.length, 4)
+  assert.deepEqual([list[0].t, list[1].t, list.at(-1).t], [0, 1, 9])
+})
+
+test('the fields of a NetworkTables check are validated', () => {
+  const problems = (extra) => {
+    const l = lesson()
+    l.steps[2].checks = [{ type: 'nt', topic: '/a', op: '==', value: 0, ...extra }]
+    return lessonProblems(l).join('\n')
+  }
+  for (const good of [{ field: 'x' }, { latest: true, forSeconds: 1 }, { sinceEnable: true, withinSeconds: 5 }]) assert.equal(problems(good), '')
+  assert.match(problems({ field: 'heading' }), /field must be one of x y radians degrees vx vy omega/)
+  assert.match(problems({ field: 'x', index: 0 }), /at most one of index and field/)
+  assert.match(problems({ sinceEnable: false }), /sinceEnable can only be true/)
+  assert.match(problems({ latest: 'yes' }), /latest must be true or false/)
+  assert.match(problems({ latest: true, withinSeconds: 5 }), /latest cannot be used with/)
+  assert.match(problems({ latest: true, sinceEnable: true }), /latest cannot be used with/)
+  assert.match(problems({ forSeconds: 0 }), /forSeconds must be above 0/)
 })

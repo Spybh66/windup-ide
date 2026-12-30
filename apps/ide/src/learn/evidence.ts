@@ -1,13 +1,13 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
-import { halKey, type Evidence, type Lesson, type Step } from '@frc-dev-wasm/learn'
+import { addSample, decodeStruct, halKey, type Evidence, type Lesson, type Step } from '@frc-dev-wasm/learn'
 
 // Gathers what a step's checks look at: project files, the build state, the program's output, NetworkTables
 // values over time and HAL device state.
 
 const globals = window as unknown as Record<string, unknown>
 const simHost = () => globals[SIM_HOST_GLOBAL] as SimHost | undefined
-const ntTopics = () => (globals.frcDevWasmNt4 as { getTopics(): Array<{ name: string; value?: unknown }> } | undefined)?.getTopics() ?? []
+const ntTopics = () => (globals.frcDevWasmNt4 as { getTopics(): Array<{ name: string; type: string; value?: unknown }> } | undefined)?.getTopics() ?? []
 
 // Output of the build and the robot program since the simulation last started
 const MAX_CONSOLE = 200_000
@@ -22,7 +22,7 @@ export function recordOutput(text: string): void {
 export const outputText = (): string => consoleText
 
 const SAMPLE_MS = 100
-const MAX_SAMPLES = 3000
+const MAX_VALUES = 3000
 
 /** Samples the NetworkTables topics a lesson's checks name, with time counted from when the robot was enabled. */
 export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence['nt']>; seen(): NonNullable<Evidence['halSeen']>; dispose(): void } {
@@ -49,14 +49,15 @@ export function recordLesson(lesson: Lesson): { samples(): NonNullable<Evidence[
     for (const check of watched) {
       const value = devices.find((d) => d.type === check.device && d.device === check.id)?.data[check.key]
       const list = (seen[halKey(check)] ??= [])
-      if (value !== undefined && list[list.length - 1] !== value && list.length < MAX_SAMPLES) list.push(value)
+      if (value !== undefined && list[list.length - 1] !== value && list.length < MAX_VALUES) list.push(value)
     }
     if (topics.size === 0) return
     const t = (performance.now() - enabledAt) / 1000
     for (const topic of ntTopics()) {
-      if (!topics.has(topic.name) || topic.value === undefined || topic.value instanceof Uint8Array) continue
-      const list = (samples[topic.name] ??= [])
-      if (list.length < MAX_SAMPLES) list.push({ t, value: topic.value })
+      if (!topics.has(topic.name) || topic.value === undefined) continue
+      // A struct that cannot be read has no fields, which the check reports
+      const value = topic.value instanceof Uint8Array ? (decodeStruct(topic.type, topic.value) ?? {}) : topic.value
+      addSample((samples[topic.name] ??= []), { t, value })
     }
   }, SAMPLE_MS)
   return {

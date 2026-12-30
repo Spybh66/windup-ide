@@ -8,13 +8,12 @@ Work goes on a branch stacked on the newest open pull request of `Spybh66/windup
 fork, never upstream. Commits follow Conventional Commits. `pnpm lint`, `pnpm check-lessons`, the learn tests and
 `tsc --noEmit` must pass.
 
-## Suggested first three
+## Suggested first
 
 1. A lesson action that opens AdvantageScope on the right tab.
-2. Checks that read poses, and checks that look at time.
-3. Two gamepads from the keyboard.
+2. Two gamepads from the keyboard.
 
-Each one removes a workaround the lessons carry today.
+Each removes a workaround the lessons carry today.
 
 ## Lesson panel
 
@@ -30,24 +29,6 @@ Each one removes a workaround the lessons carry today.
   button opens AdvantageScope beside the simulator with a stored layout: a 3D field with the KitBot model on
   `Odometry/EstimatedPose`, a swerve tab on `SwerveStates/Measured`, and a line graph. Layout files live with the
   track. The KitBot lessons that mention AdvantageScope use it.
-
-### Checks that read poses and other structs
-
-- Gap: an `nt` check reads numbers, booleans and text. A struct topic such as `Pose2d` or `ChassisVelocities`
-  arrives as bytes (the dev bridge shows `{bytes: 24}`). The KitBot track has the learner log x, y and heading as
-  three numbers so the checks can read them.
-- Where: `packages/learn/src/checks.ts` (`nt`), `apps/ide/src/learn/evidence.ts` (what the panel samples),
-  `packages/runtime/src/nt4-server.ts` (topic types such as `struct:Pose2d`).
-- Done: an `nt` check can name a field of a struct, for example `"field": "x"` on a `struct:Pose2d` topic, for at
-  least `Pose2d`, `Translation2d`, `Rotation2d` and `ChassisVelocities`. Unit tests cover the decoding.
-
-### Checks about time
-
-- Gap: an `nt` check passes if any sample since enable matched (`checks.ts`, lines 72 to 79). `withinSeconds` is
-  the only time condition. There is no way to check "the robot stopped", "the value stayed above 10 for a second"
-  or "this happened after that".
-- Done: `nt` gains `sinceEnable` (as `hal` has), a `latest` mode that looks only at the newest sample, and
-  `forSeconds`. The KitBot checks that could not say "back to zero" use them.
 
 ### Show the answer as a diff
 
