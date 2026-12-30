@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, formatElapsed, gamepadMessage, isDriveKey, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
+import { Battery, DISABLED, DRIVER_KEYS, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, formatElapsed, gamepadMessage, povBits, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -49,7 +49,7 @@ test('held keys become gamepad axes and buttons', () => {
   // Forward on a stick is negative Y. The right stick is axes 2 and 3, the triggers 4 and 5
   assert.deepEqual(message.data['>axes'], [1, -1, -1, 0, 0, 1])
   // Face down (A) is button 0, the right bumper button 10
-  assert.deepEqual(message.data['>buttons'], [true, false, false, false, false, false, false, false, false, false, true])
+  assert.deepEqual(message.data['>buttons'], [true, false, false, false, false, false, false, false, false, false, true, false, false, false, false])
   assert.deepEqual(message.data['>povs'], [0])
   // Opposite keys cancel
   stick.set('KeyS', true)
@@ -61,9 +61,9 @@ test('held keys become gamepad axes and buttons', () => {
 
 test('keys that are not driving keys are left alone', () => {
   const stick = new KeyboardJoystick()
-  assert.equal(isDriveKey('KeyZ'), false)
+  assert.equal(stick.has('KeyZ'), false)
   assert.equal(stick.set('KeyZ', true), false)
-  assert.equal(isDriveKey('Enter'), false)
+  assert.equal(stick.has('Enter'), false)
 })
 
 test('Driver Station keys: Enter disables, Space e-stops, the three brackets enable', () => {
@@ -114,6 +114,8 @@ test('a real controller is sent in the layout WPILib reads', () => {
   // Face down 0, guide 5, start 6, right bumper 10, D-pad up 11
   assert.deepEqual(pressed, [0, 5, 6, 10, 11])
   assert.equal(message.data['>buttons'].length, 15)
+  // The D-pad is a POV too
+  assert.deepEqual(message.data['>povs'], [1])
   assert.equal(gamepadMessage({ axes: [], buttons: [] }, 1).device, '1')
 })
 
@@ -146,4 +148,61 @@ test('a typed practice length is held to sensible whole seconds', () => {
   assert.equal(practiceSeconds('99999', 15), 600)
   assert.equal(practiceSeconds('', 15), 15)
   assert.equal(practiceSeconds('soon', 15), 15)
+})
+
+test('a D-pad is sent as POVDirection bits', () => {
+  assert.equal(povBits(false, false, false, false), 0)
+  assert.equal(povBits(true, false, false, false), 1)
+  assert.equal(povBits(true, true, false, false), 3)
+  assert.equal(povBits(false, false, true, true), 12)
+  // Opposite directions cancel, since a D-pad cannot point both ways
+  assert.equal(povBits(true, true, true, false), 2)
+  const stick = new KeyboardJoystick()
+  stick.set('Digit2', true)
+  stick.set('Digit4', true)
+  const data = stick.message().data
+  assert.deepEqual(data['>povs'], [6])
+  assert.deepEqual([11, 12, 13, 14].map((button) => data['>buttons'][button]), [false, true, false, true])
+})
+
+test('the operator has keys of its own', () => {
+  const keys = (map) => [...map.axes.flatMap((k) => [k.negative, k.positive]), ...map.triggers.map((k) => k.key), ...map.buttons.map((k) => k.key)]
+  const all = [...keys(DRIVER_KEYS), ...keys(OPERATOR_KEYS)]
+  assert.equal(new Set(all).size, all.length, 'a key plays one gamepad')
+  // The Driver Station's own keys stay free
+  for (const key of ['Enter', 'NumpadEnter', 'Space', 'BracketLeft', 'BracketRight', 'Backslash']) assert.equal(all.includes(key), false, key)
+  const operator = new KeyboardJoystick(OPERATOR_KEYS)
+  assert.equal(operator.set('KeyW', true), false)
+  for (const key of ['KeyT', 'KeyH', 'KeyY', 'KeyZ', 'KeyN', 'Digit9']) assert.equal(operator.set(key, true), true, key)
+  const { device, data } = operator.message(1)
+  assert.equal(device, '1')
+  assert.deepEqual(data['>axes'], [1, -1, 0, 0, 0, 1])
+  assert.deepEqual(data['>buttons'].flatMap((down, index) => (down ? [index] : [])), [0, 10, 13])
+  assert.deepEqual(data['>povs'], [8])
+})
+
+test('each gamepad number has one player', () => {
+  assert.deepEqual(assignGamepads(false, []), [])
+  assert.deepEqual(assignGamepads(true, []), [{ kind: 'driverKeys' }, { kind: 'operatorKeys' }])
+  assert.deepEqual(assignGamepads(false, [0, 2]), [{ kind: 'controller', index: 0 }, { kind: 'controller', index: 2 }])
+  // A controller plays gamepad 1 while the keyboard is gamepad 0
+  assert.deepEqual(assignGamepads(true, [3]), [{ kind: 'driverKeys' }, { kind: 'controller', index: 3 }])
+})
+
+test('the battery browns out below 6.75 V and recovers above 7.25 V', () => {
+  const battery = new Battery()
+  assert.equal(battery.volts, undefined)
+  for (const volts of [12, 7, 6.7, 7.1]) battery.update(volts)
+  assert.equal(battery.brownedOut, true)
+  assert.equal(battery.brownouts, 1)
+  battery.update(7.3)
+  assert.equal(battery.brownedOut, false)
+  assert.equal(battery.lowest, 6.7)
+  battery.update(6)
+  assert.equal(battery.brownouts, 2)
+  battery.update(12)
+  battery.restart()
+  assert.deepEqual([battery.lowest, battery.brownouts], [12, 0])
+  battery.clear()
+  assert.equal(battery.lowest, undefined)
 })

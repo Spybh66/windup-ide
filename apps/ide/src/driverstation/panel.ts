@@ -1,4 +1,4 @@
-import { STATIONS, describe, formatElapsed, practiceSeconds, type DsState, type PracticePhase, type PracticeTimes, type RobotMode, type Station } from './core'
+import { STATIONS, describe, formatElapsed, practiceSeconds, type Battery, type DsState, type PracticePhase, type PracticeTimes, type RobotMode, type Station } from './core'
 
 // The Driver Station panel: the controls a driver has at a match, drawn with the workbench's own colors.
 // It holds no state of its own. Everything it shows comes from the model, and every button calls the model.
@@ -10,8 +10,10 @@ export interface DsPanelModel {
   /** True while a robot program runs. */
   running(): boolean
   keyboard(): boolean
-  /** The name of the connected controller, or undefined when the browser reports none. */
-  controller(): string | undefined
+  /** What plays each gamepad, by number from 0. */
+  gamepads(): string[]
+  /** The simulated battery. Its voltage is undefined until the robot program reports one. */
+  battery(): Pick<Battery, 'volts' | 'lowest' | 'brownedOut' | 'brownouts'>
   station(): Station | undefined
   /** Seconds since the robot was enabled, or undefined while it is disabled. */
   enabledSeconds(): number | undefined
@@ -46,6 +48,8 @@ const STYLE = `
 .ds-panel .ds-status { font-size: 1.25em; font-weight: 600; }
 .ds-panel .ds-status.enabled { color: var(--vscode-charts-green); }
 .ds-panel .ds-status.estopped { color: var(--vscode-charts-red); }
+.ds-panel .ds-volts { font-size: 1.25em; font-weight: 600; }
+.ds-panel .ds-volts.low { color: var(--vscode-charts-red); }
 .ds-panel .ds-seconds { width: 5em; font: inherit; padding: 3px 6px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); }
 .ds-panel .ds-note { color: var(--vscode-descriptionForeground); max-width: 46ch; line-height: 1.4; }
 .ds-panel label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
@@ -58,7 +62,9 @@ const MODES: Array<{ mode: RobotMode; label: string }> = [
 ]
 const STATION_LABELS: Record<Station, string> = { red1: 'Red 1', red2: 'Red 2', red3: 'Red 3', blue1: 'Blue 1', blue2: 'Blue 2', blue3: 'Blue 3' }
 export const KEYS_NOTE =
-  'W A S D is the left stick, the arrow keys the right stick, Q and E the triggers, J K U I the A B X Y buttons. Enter disables and Space e-stops. Keys typed into an editor are left alone.'
+  'W A S D is the left stick, the arrow keys the right stick, Q and E the triggers, J K U I the A B X Y buttons, O and P the bumpers, 1 2 3 4 the D-pad up, down, left and right. Enter disables, Space e-stops, and [ ] \\ held together enable. Keys typed into an editor or a text box are left alone.'
+export const OPERATOR_NOTE =
+  'A second set of keys plays gamepad 1 for an operator: T F G H is the left stick, R and Y the triggers, Z X C V the A B X Y buttons, B and N the bumpers, 7 8 9 0 the D-pad.'
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag)
@@ -95,6 +101,10 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
     button.addEventListener('click', () => model.selectMode(mode))
     return { mode, button }
   })
+  const volts = make('div', 'ds-volts')
+  const lowest = make('div', 'ds-note')
+  group('Battery', volts, lowest)
+
   group('Mode', row(...modeButtons.map((m) => m.button)))
 
   const enable = make('button', 'ds-enable', 'Enable')
@@ -118,9 +128,11 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   keyboard.type = 'checkbox'
   keyboard.addEventListener('change', () => model.setKeyboard(keyboard.checked))
   const keyboardLabel = make('label')
-  keyboardLabel.append(keyboard, 'Use the keyboard as a gamepad')
-  const controller = make('div', 'ds-note')
-  group('Gamepad', controller, keyboardLabel, make('div', 'ds-note', KEYS_NOTE))
+  keyboardLabel.append(keyboard, 'Use the keyboard as gamepads')
+  const gamepads = make('div', 'ds-note')
+  gamepads.style.whiteSpace = 'pre-line'
+  const operatorNote = make('div', 'ds-note', OPERATOR_NOTE)
+  group('Gamepads', gamepads, keyboardLabel, make('div', 'ds-note', KEYS_NOTE), operatorNote)
 
   const practice = make('button', undefined, 'Start a practice match')
   practice.addEventListener('click', () => (model.practice() ? model.stopPractice() : model.startPractice()))
@@ -174,14 +186,23 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
       input.disabled = phase !== undefined
       if (document.activeElement !== input) input.value = String(model.practiceTimes()[key])
     }
-    const name = model.controller()
-    controller.textContent = name ? `Controller: ${name}. It is joystick ${model.keyboard() ? 1 : 0}.` : 'No controller found. Plug one in and press any of its buttons.'
+    const players = model.gamepads()
+    gamepads.textContent = [
+      ...players.map((name, number) => `Gamepad ${number}: ${name}`),
+      ...(players.some((name) => !name.startsWith('keyboard')) ? [] : ['No controller found. Plug one in and press any of its buttons.'])
+    ].join('\n')
+    operatorNote.textContent = model.keyboard() && players.length > 1 && !players[1].startsWith('keyboard') ? 'The controller plays gamepad 1, so the operator keys are off.' : OPERATOR_NOTE
+    const battery = model.battery()
+    volts.textContent = battery.volts === undefined ? 'Not reported' : `${battery.volts.toFixed(1)} V${battery.brownedOut ? ' Brownout' : ''}`
+    volts.classList.toggle('low', battery.brownedOut)
+    const times = battery.brownouts === 1 ? 'once' : `${battery.brownouts} times`
+    lowest.textContent = battery.lowest === undefined ? '' : `Lowest since enabled: ${battery.lowest.toFixed(1)} V${battery.brownouts ? `. Browned out ${times}.` : ''}`
   }
   update()
   const subscription = model.onChange(update)
-  // The clock moves without any change in the model
+  // The clock and the battery move without any change in the model
   const tick = window.setInterval(() => {
-    if (model.enabledSeconds() !== undefined || model.practice()) update()
+    if (model.running()) update()
   }, 500)
 
   return {

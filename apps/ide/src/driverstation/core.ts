@@ -106,42 +106,92 @@ export function describe(state: DsState): string {
 }
 
 // A gamepad in the layout WPILib 2027's Gamepad class reads: axes left X, left Y, right X, right Y, left trigger,
-// right trigger. Stick Y is negative when pushed forward.
-const AXIS_KEYS: Array<{ axis: number; negative: string; positive: string }> = [
-  { axis: 0, negative: 'KeyA', positive: 'KeyD' },
-  { axis: 1, negative: 'KeyW', positive: 'KeyS' },
-  { axis: 2, negative: 'ArrowLeft', positive: 'ArrowRight' },
-  { axis: 3, negative: 'ArrowUp', positive: 'ArrowDown' }
-]
-const TRIGGER_KEYS: Array<{ axis: number; key: string }> = [
-  { axis: 4, key: 'KeyQ' },
-  { axis: 5, key: 'KeyE' }
-]
-// Gamepad's button numbers: the face buttons down (A), right (B), left (X), up (Y), then the bumpers
-const BUTTON_KEYS: Array<{ button: number; key: string }> = [
-  { button: 0, key: 'KeyJ' },
-  { button: 1, key: 'KeyK' },
-  { button: 2, key: 'KeyU' },
-  { button: 3, key: 'KeyI' },
-  { button: 9, key: 'KeyO' },
-  { button: 10, key: 'KeyP' }
-]
-const BUTTON_COUNT = 11
-
-const DRIVE_KEYS = new Set([...AXIS_KEYS.flatMap((k) => [k.negative, k.positive]), ...TRIGGER_KEYS.map((k) => k.key), ...BUTTON_KEYS.map((k) => k.key)])
-
-/** True for a key (KeyboardEvent.code) the keyboard joystick reads. */
-export function isDriveKey(code: string): boolean {
-  return DRIVE_KEYS.has(code)
+// right trigger. Stick Y is negative when pushed forward. Button numbers: the face buttons down (A), right (B),
+// left (X), up (Y), the bumpers 9 and 10, then the D-pad up, down, left and right from 11.
+interface KeyMap {
+  axes: Array<{ axis: number; negative: string; positive: string }>
+  triggers: Array<{ axis: number; key: string }>
+  buttons: Array<{ button: number; key: string }>
 }
 
-/** A joystick driven by held keys: WASD is the left stick, the arrows the right stick. */
+/** The driver's keys, for gamepad 0. */
+export const DRIVER_KEYS: KeyMap = {
+  axes: [
+    { axis: 0, negative: 'KeyA', positive: 'KeyD' },
+    { axis: 1, negative: 'KeyW', positive: 'KeyS' },
+    { axis: 2, negative: 'ArrowLeft', positive: 'ArrowRight' },
+    { axis: 3, negative: 'ArrowUp', positive: 'ArrowDown' }
+  ],
+  triggers: [
+    { axis: 4, key: 'KeyQ' },
+    { axis: 5, key: 'KeyE' }
+  ],
+  buttons: [
+    { button: 0, key: 'KeyJ' },
+    { button: 1, key: 'KeyK' },
+    { button: 2, key: 'KeyU' },
+    { button: 3, key: 'KeyI' },
+    { button: 9, key: 'KeyO' },
+    { button: 10, key: 'KeyP' },
+    { button: 11, key: 'Digit1' },
+    { button: 12, key: 'Digit2' },
+    { button: 13, key: 'Digit3' },
+    { button: 14, key: 'Digit4' }
+  ]
+}
+
+/** The operator's keys, for gamepad 1. There are too few keys left for a right stick. */
+export const OPERATOR_KEYS: KeyMap = {
+  axes: [
+    { axis: 0, negative: 'KeyF', positive: 'KeyH' },
+    { axis: 1, negative: 'KeyT', positive: 'KeyG' }
+  ],
+  triggers: [
+    { axis: 4, key: 'KeyR' },
+    { axis: 5, key: 'KeyY' }
+  ],
+  buttons: [
+    { button: 0, key: 'KeyZ' },
+    { button: 1, key: 'KeyX' },
+    { button: 2, key: 'KeyC' },
+    { button: 3, key: 'KeyV' },
+    { button: 9, key: 'KeyB' },
+    { button: 10, key: 'KeyN' },
+    { button: 11, key: 'Digit7' },
+    { button: 12, key: 'Digit8' },
+    { button: 13, key: 'Digit9' },
+    { button: 14, key: 'Digit0' }
+  ]
+}
+
+const BUTTON_COUNT = 15
+const keysOf = (map: KeyMap) => [...map.axes.flatMap((k) => [k.negative, k.positive]), ...map.triggers.map((k) => k.key), ...map.buttons.map((k) => k.key)]
+
+/** A D-pad as WPILib's POVDirection bits: 1 up, 2 right, 4 down, 8 left. Opposite directions cancel. */
+export function povBits(up: boolean, right: boolean, down: boolean, left: boolean): number {
+  return (up && !down ? 1 : 0) + (right && !left ? 2 : 0) + (down && !up ? 4 : 0) + (left && !right ? 8 : 0)
+}
+const buttonsPov = (buttons: boolean[]) => povBits(buttons[11], buttons[14], buttons[12], buttons[13])
+
+/** A gamepad played with held keys (KeyboardEvent.code). */
 export class KeyboardJoystick {
   private readonly held = new Set<string>()
+  private readonly keys: Set<string>
+  private readonly map: KeyMap
+
+  constructor(map: KeyMap = DRIVER_KEYS) {
+    this.map = map
+    this.keys = new Set(keysOf(map))
+  }
+
+  /** True for a key this gamepad reads. */
+  has(code: string): boolean {
+    return this.keys.has(code)
+  }
 
   /** Records a key going down or up. Returns true when the joystick changed. */
   set(code: string, down: boolean): boolean {
-    if (!isDriveKey(code) || this.held.has(code) === down) return false
+    if (!this.has(code) || this.held.has(code) === down) return false
     if (down) this.held.add(code)
     else this.held.delete(code)
     return true
@@ -156,15 +206,60 @@ export class KeyboardJoystick {
 
   message(device = 0): DsMessage {
     const axes = [0, 0, 0, 0, 0, 0]
-    for (const { axis, negative, positive } of AXIS_KEYS) axes[axis] = (this.held.has(positive) ? 1 : 0) - (this.held.has(negative) ? 1 : 0)
-    for (const { axis, key } of TRIGGER_KEYS) axes[axis] = this.held.has(key) ? 1 : 0
+    for (const { axis, negative, positive } of this.map.axes) axes[axis] = (this.held.has(positive) ? 1 : 0) - (this.held.has(negative) ? 1 : 0)
+    for (const { axis, key } of this.map.triggers) axes[axis] = this.held.has(key) ? 1 : 0
     const buttons = new Array<boolean>(BUTTON_COUNT).fill(false)
-    for (const { button, key } of BUTTON_KEYS) buttons[button] = this.held.has(key)
+    for (const { button, key } of this.map.buttons) buttons[button] = this.held.has(key)
     return {
       type: 'Joystick',
       device: String(device),
-      data: { '>axes': axes, '>buttons': buttons, '>povs': [0] }
+      data: { '>axes': axes, '>buttons': buttons, '>povs': [buttonsPov(buttons)] }
     }
+  }
+}
+
+export type GamepadSource = { kind: 'driverKeys' } | { kind: 'operatorKeys' } | { kind: 'controller'; index: number }
+
+/**
+ * What plays each gamepad number, given the browser's indexes of the connected controllers. Keyboard driving
+ * takes gamepad 0. The operator's keys take gamepad 1 only while no controller wants it.
+ */
+export function assignGamepads(keyboard: boolean, controllers: readonly number[]): GamepadSource[] {
+  const pads = controllers.map((index): GamepadSource => ({ kind: 'controller', index }))
+  if (!keyboard) return pads
+  return [{ kind: 'driverKeys' }, ...(pads.length ? pads : [{ kind: 'operatorKeys' } as const])]
+}
+
+// The Systemcore's own limits (SystemcoreData): it browns out below the first and recovers above the second
+const BROWNOUT_VOLTS = 6.75
+const RECOVERY_VOLTS = 7.25
+
+/** Follows the simulated battery's voltage. The lowest value counts from the last `restart`. */
+export class Battery {
+  volts: number | undefined
+  lowest: number | undefined
+  brownedOut = false
+  brownouts = 0
+
+  update(volts: number): void {
+    this.volts = volts
+    this.lowest = Math.min(this.lowest ?? volts, volts)
+    if (!this.brownedOut && volts < BROWNOUT_VOLTS) {
+      this.brownedOut = true
+      this.brownouts++
+    } else if (this.brownedOut && volts > RECOVERY_VOLTS) this.brownedOut = false
+  }
+
+  /** Starts the lowest value and the count again, for when the robot is enabled. */
+  restart(): void {
+    this.lowest = this.volts
+    this.brownouts = this.brownedOut ? 1 : 0
+  }
+
+  clear(): void {
+    this.volts = this.lowest = undefined
+    this.brownedOut = false
+    this.brownouts = 0
   }
 }
 
@@ -186,13 +281,14 @@ const clampAxis = (value: number | undefined) => Math.round(Math.max(-1, Math.mi
  * 0 to 1, and WPILib reads them as axes 4 and 5. Axes are rounded to two places so a resting stick sends nothing new.
  */
 export function gamepadMessage(pad: BrowserGamepad, device = 0): DsMessage {
+  const buttons = STANDARD_BUTTONS.map((index) => pad.buttons[index]?.pressed ?? false)
   return {
     type: 'Joystick',
     device: String(device),
     data: {
       '>axes': [clampAxis(pad.axes[0]), clampAxis(pad.axes[1]), clampAxis(pad.axes[2]), clampAxis(pad.axes[3]), clampAxis(pad.buttons[6]?.value), clampAxis(pad.buttons[7]?.value)],
-      '>buttons': STANDARD_BUTTONS.map((index) => pad.buttons[index]?.pressed ?? false),
-      '>povs': [0]
+      '>buttons': buttons,
+      '>povs': [buttonsPov(buttons)]
     }
   }
 }

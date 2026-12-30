@@ -15,6 +15,16 @@ Start a simulation first. The status bar then shows the robot's state, for examp
 - **E-Stop** stops the robot until the robot program is started again. A new simulation clears it.
 - **Alliance station** tells the robot program which alliance and position it has.
 
+## Battery
+
+The panel shows the voltage of the simulated battery, and the lowest it has been since the robot was enabled. Below
+6.75 V it says **Brownout** until the voltage is back above 7.25 V, which are the Systemcore's own limits. The robot
+program is not told and its motors keep running, unlike on a real robot, and limits the program sets for itself are
+not read.
+
+The voltage only moves when the robot program works it out from the current its motors draw, as the KitBot track's
+program does. Until then the panel says **Not reported**.
+
 ## Practice match
 
 **Start a practice match** runs autonomous, a pause of one second with the robot disabled, then teleop, and
@@ -26,15 +36,21 @@ Enabling, disabling or e-stopping by hand ends a practice match.
 
 ## Driving from the keyboard
 
-Tick **Use the keyboard as a gamepad**, then click anywhere outside a text editor so the keys go to the robot.
+Tick **Use the keyboard as gamepads**, then click anywhere outside a text editor so the keys go to the robot.
 
-| Keys | Gamepad |
+The keyboard plays two gamepads: one for the driver and one for an operator.
+
+| Control | Driver, gamepad 0 | Operator, gamepad 1 |
+|---|---|---|
+| Left stick | W A S D | T F G H |
+| Right stick | arrow keys | none |
+| Left and right trigger | Q and E | R and Y |
+| A B X Y (bottom, right, left, top) | J K U I | Z X C V |
+| Left and right bumper | O and P | B and N |
+| D-pad up, down, left, right | 1 2 3 4 | 7 8 9 0 |
+
+| Keys | Driver Station |
 |---|---|
-| W A S D | left stick |
-| Arrow keys | right stick |
-| Q and E | left and right trigger |
-| J K U I | the A B X Y buttons (bottom, right, left, top) |
-| O and P | left and right bumper |
 | Enter | disable |
 | Space | e-stop |
 | `[` `]` `\` held together | enable |
@@ -45,17 +61,16 @@ code while keyboard driving is on.
 ## Driving with a controller
 
 Plug in a controller and press any of its buttons: browsers only show a controller to a page after that. The
-panel then names the controller. It is joystick 0. While keyboard driving is on, the keyboard is joystick 0 and
-the controller is joystick 1.
+panel then names each controller beside its gamepad number, counted from 0. While keyboard driving is on, the
+driver's keys are gamepad 0, the controllers follow from gamepad 1, and the operator's keys are off.
 
-Sticks, triggers, bumpers, face buttons and the D-pad arrive in the order WPILib 2027's `Gamepad` class reads
+The D-pad is sent both as buttons and as a POV. Sticks, triggers, bumpers, face buttons and the D-pad arrive in the order WPILib 2027's `Gamepad` class reads
 them, so `new Gamepad(0)` works with no mapping step.
 
 Limits:
 
 - Only a controller the browser reports with its standard layout is read. Most Xbox and PlayStation controllers
   are. An unusual one may need the Simulation GUI's own joystick mapping.
-- Only the first controller is read.
 - The browser stops reporting input while the tab is hidden. Unplugging the controller sends the robot a resting
   stick.
 

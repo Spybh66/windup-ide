@@ -2,8 +2,8 @@ import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
-import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isDriveKey, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type RobotMode, type Station } from './core'
-import { renderDsPanel } from './panel'
+import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
+import { KEYS_NOTE, OPERATOR_NOTE, renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
 // alliance station and keyboard driving, without the Simulation GUI. It talks to the robot program through the sim host, as the Simulation GUI does.
@@ -22,8 +22,7 @@ export const DS_COMMANDS = [
   { command: 'wpilib.ds.toggleKeyboard', title: 'Driver Station: Toggle Keyboard Driving', category: CATEGORY }
 ]
 
-const KEYBOARD_HELP =
-  'Keyboard driving: W A S D is the left stick, the arrow keys the right stick, Q and E the triggers, J K U I the A B X Y buttons. Enter disables, Space e-stops, and [ ] \\ held together enable. Keys typed into an editor or a text box are left alone.'
+const KEYBOARD_HELP = `Keyboard driving: ${KEYS_NOTE} ${OPERATOR_NOTE}`
 
 function isEditable(target: EventTarget | null): boolean {
   const element = target as { tagName?: string; isContentEditable?: boolean } | null
@@ -55,13 +54,15 @@ export function registerDriverStation(api: typeof vscode): void {
   let station: Station | undefined
   let enabledAt: number | undefined
   const listeners = new Set<() => void>()
-  const joystick = new KeyboardJoystick()
+  const driverKeys = new KeyboardJoystick()
+  const operatorKeys = new KeyboardJoystick(OPERATOR_KEYS)
+  const battery = new Battery()
   const keys = new DsKeys()
 
   const item = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 99)
   item.command = 'wpilib.ds.show'
   const render = () => {
-    item.text = `$(${state.enabled ? 'play' : 'debug-stop'}) ${describe(state)}${keyboard ? ' $(keyboard)' : ''}${controller ? ' $(game)' : ''}`
+    item.text = `$(${state.enabled ? 'play' : 'debug-stop'}) ${describe(state)}${keyboard ? ' $(keyboard)' : ''}${pads.length ? ' $(game)' : ''}${battery.brownedOut ? ' $(warning) Brownout' : ''}`
     item.tooltip = keyboard ? KEYBOARD_HELP : 'Driver Station'
     item.backgroundColor = state.estopped ? new api.ThemeColor('statusBarItem.errorBackground') : state.enabled ? new api.ThemeColor('statusBarItem.warningBackground') : undefined
     if (host.status() === 'stopped') item.hide()
@@ -112,12 +113,39 @@ export function registerDriverStation(api: typeof vscode): void {
     state = reduce(state, action)
     if (state.enabled) lastMode = state.mode
     if (state.enabled !== was) enabledAt = state.enabled ? performance.now() : undefined
+    if (state.enabled && !was) battery.restart()
     host.send(dsMessage(state, station))
     render()
   }
-  const sendJoystick = () => {
-    host.send(joystick.message())
-    host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
+  // Every gamepad, by number: the keyboard's two and the real controllers. A number is sent when its state changes,
+  // and one that nothing plays any more is sent at rest, so the robot is not left with its last stick position.
+  let sources: GamepadSource[] = []
+  const lastSent = new Map<number, DsMessage>()
+  const REST = { axes: [], buttons: [] }
+  const readSource = (source: GamepadSource, device: number): DsMessage | undefined => {
+    if (source.kind === 'controller') {
+      const pad = pads.find((p) => p.index === source.index)
+      return pad && gamepadMessage(pad, device)
+    }
+    const message = (source.kind === 'driverKeys' ? driverKeys : operatorKeys).message(device)
+    // Keys that were never pressed leave the number alone: the Simulation GUI may play it
+    return lastSent.has(device) || !sameJoystick(message, new KeyboardJoystick().message(device)) ? message : undefined
+  }
+  const sendGamepads = () => {
+    if (host.status() !== 'running') return
+    let changed = false
+    for (const device of new Set([...lastSent.keys(), ...sources.keys()])) {
+      const source = sources[device] as GamepadSource | undefined
+      const message = source ? readSource(source, device) : gamepadMessage(REST, device)
+      if (!message) continue
+      if (!sameJoystick(lastSent.get(device), message)) {
+        host.send(message)
+        changed = true
+      }
+      if (source) lastSent.set(device, message)
+      else lastSent.delete(device)
+    }
+    if (changed) host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
   }
 
   const onKey = (down: boolean) => (event: KeyboardEvent) => {
@@ -128,8 +156,10 @@ export function registerDriverStation(api: typeof vscode): void {
       event.preventDefault()
       return
     }
-    if (!isDriveKey(event.code)) return
-    if (joystick.set(event.code, down)) sendJoystick()
+    // The operator's keys do nothing while a controller plays gamepad 1, and are left to the page
+    const played = driverKeys.has(event.code) ? driverKeys : operatorKeys.has(event.code) && sources.some((source) => source.kind === 'operatorKeys') ? operatorKeys : undefined
+    if (!played) return
+    if (played.set(event.code, down)) sendGamepads()
     event.preventDefault()
     event.stopPropagation()
   }
@@ -137,7 +167,9 @@ export function registerDriverStation(api: typeof vscode): void {
   const keyUp = onKey(false)
   const release = () => {
     keys.clear()
-    if (joystick.clear() && host.status() === 'running') sendJoystick()
+    driverKeys.clear()
+    operatorKeys.clear()
+    sendGamepads()
   }
   const listening = new WeakSet<Window>()
   const listen = () => {
@@ -153,6 +185,7 @@ export function registerDriverStation(api: typeof vscode): void {
   const setKeyboard = (on: boolean) => {
     if (on === keyboard) return
     keyboard = on
+    sources = assignGamepads(keyboard, pads.map((pad) => pad.index))
     window.clearInterval(scan)
     if (on) {
       listen()
@@ -165,36 +198,25 @@ export function registerDriverStation(api: typeof vscode): void {
     render()
   }
 
-  // A real controller, read through the browser's Gamepad API. It is joystick 0, or joystick 1 while the keyboard
-  // stands in as joystick 0. The browser only reports a controller once one of its buttons has been pressed.
-  let controller: string | undefined
-  let lastPad: DsMessage | undefined
+  // Real controllers, read through the browser's Gamepad API. They follow the keyboard's gamepad 0 while keyboard
+  // driving is on. The browser only reports a controller once one of its buttons has been pressed.
+  let pads: Gamepad[] = []
   let padTimer: number | undefined
-  const firstPad = () => [...(navigator.getGamepads?.() ?? [])].find((pad) => pad?.connected && pad.mapping === 'standard') ?? undefined
+  const padName = (pad: Gamepad) => pad.id.replace(/\s*\(.*\)\s*$/, '') || 'Controller'
   const pollPad = () => {
-    const pad = firstPad()
-    const name = pad?.id.replace(/\s*\(.*\)\s*$/, '') || (pad ? 'Controller' : undefined)
-    // A controller that goes away mid-drive must not leave its last stick position with the robot
-    if (!pad && lastPad && host.status() === 'running') {
-      host.send(gamepadMessage({ axes: [], buttons: [] }, Number(lastPad.device)))
-      host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
+    const before = pads.map((pad) => pad.index).join()
+    pads = [...(navigator.getGamepads?.() ?? [])].filter((pad): pad is Gamepad => pad !== null && pad.connected && pad.mapping === 'standard')
+    const changed = pads.map((pad) => pad.index).join() !== before
+    if (changed) {
+      sources = assignGamepads(keyboard, pads.map((pad) => pad.index))
+      operatorKeys.clear()
     }
-    if (name !== controller) {
-      controller = name
-      lastPad = undefined
-      render()
-    }
-    if (!pad) {
+    sendGamepads()
+    if (changed) render()
+    if (pads.length === 0) {
       window.clearInterval(padTimer)
       padTimer = undefined
-      return
     }
-    if (host.status() !== 'running') return
-    const message = gamepadMessage(pad, keyboard ? 1 : 0)
-    if (sameJoystick(lastPad, message)) return
-    lastPad = message
-    host.send(message)
-    host.send({ type: 'DriverStation', device: '', data: { '>new_data': true } })
   }
   const watchPad = () => {
     // One robot loop is 20 ms, so reading faster gains nothing
@@ -204,16 +226,28 @@ export function registerDriverStation(api: typeof vscode): void {
   window.addEventListener('gamepadconnected', watchPad)
   window.addEventListener('gamepaddisconnected', pollPad)
 
+  // The panel's clock redraws the voltage, so only a brownout that begins or ends draws at once
+  host.listen((messages) => {
+    const was = battery.brownedOut
+    for (const message of messages) {
+      const volts = message.type === 'Systemcore' ? message.data['>vin_voltage'] : undefined
+      if (typeof volts === 'number') battery.update(volts)
+    }
+    if (battery.brownedOut !== was) render()
+  })
+
   host.onStatus((status) => {
-    // A new robot program has not seen the controller yet
-    lastPad = undefined
+    // A new robot program has not seen any gamepad yet
+    lastSent.clear()
     // A new robot program starts disabled, and an e-stop ends with the program
     if (status !== 'running') {
       endPractice()
       state = DISABLED
       enabledAt = undefined
-      joystick.clear()
+      driverKeys.clear()
+      operatorKeys.clear()
       keys.clear()
+      battery.clear()
     }
     render()
   })
@@ -236,7 +270,13 @@ export function registerDriverStation(api: typeof vscode): void {
         mode: () => lastMode,
         running: () => host.status() === 'running',
         keyboard: () => keyboard,
-        controller: () => controller,
+        gamepads: () =>
+          sources.map((source) => {
+            if (source.kind !== 'controller') return source.kind === 'driverKeys' ? 'keyboard, driver keys' : 'keyboard, operator keys'
+            const pad = pads.find((p) => p.index === source.index)
+            return pad ? padName(pad) : 'Controller'
+          }),
+        battery: () => battery,
         practice: () => practice?.phase,
         practiceTimes: () => practiceTimes,
         setPracticeTimes(times) {
