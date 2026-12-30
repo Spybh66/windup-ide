@@ -67,7 +67,8 @@ Lesson files are JSON, not YAML, so the checker needs no parser dependency.
 
 `apps/ide/src/learn` shows a lesson in the secondary side bar. It opens from `?lesson=<id>` in the page address or
 from the command `Lessons: Open Lesson`, and keeps progress in the browser's local storage. A lesson works on the
-project that is open: it does not create one yet.
+project that is open. With none open, the view offers to create or open one, and the lesson returns after the page
+reloads because the tab remembers it. `Lessons: Close the Lesson` ends it.
 
 What the checks look at:
 

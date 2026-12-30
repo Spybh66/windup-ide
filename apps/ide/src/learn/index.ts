@@ -11,10 +11,13 @@ import { gather, projectFile, recordLesson } from './evidence'
 const CATEGORY = 'Lessons'
 export const LEARN_COMMANDS = [
   { command: 'wpilib.learn.open', title: 'Open Lesson', category: CATEGORY },
-  { command: 'wpilib.learn.restart', title: 'Restart This Lesson', category: CATEGORY }
+  { command: 'wpilib.learn.restart', title: 'Restart This Lesson', category: CATEGORY },
+  { command: 'wpilib.learn.close', title: 'Close the Lesson', category: CATEGORY }
 ]
 const VIEW_ID = 'wpilib.learn.view'
 const STORAGE_PREFIX = 'frc-dev-wasm.lesson.'
+// The lesson open in this tab. Opening a project reloads the page, and the lesson comes back from here.
+const ACTIVE_KEY = 'frc-dev-wasm.lesson.active'
 
 const STYLE = `
 .lesson { padding: 12px 16px 24px; line-height: 1.5; user-select: text; }
@@ -30,6 +33,7 @@ const STYLE = `
 .lesson .lesson-result::before { position: absolute; left: 0; font-weight: bold; }
 .lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
 .lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
+.lesson .lesson-notice { border: 1px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); padding: 8px 10px; border-radius: 4px; margin-bottom: 12px; }
 .lesson .lesson-hint { border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); padding: 6px 10px; margin: 8px 0; }
 `
 
@@ -44,7 +48,7 @@ interface Open {
 export function registerLearn(api: typeof vscode): void {
   let open: Open | undefined
   let body: HTMLElement | undefined
-  let registered = false
+  let view: { dispose(): void } | undefined
 
   const save = () => open && localStorage.setItem(STORAGE_PREFIX + open.entry.lesson.id, JSON.stringify(open.progress))
   const update = (progress: Progress, results: CheckResult[] = [], hints: string[] = []) => {
@@ -85,10 +89,29 @@ export function registerLearn(api: typeof vscode): void {
     const where = document.createElement('div')
     where.className = 'lesson-where'
     where.textContent = `${lesson.title} · step ${progress.step + 1} of ${lesson.steps.length}`
+    if (!api.workspace.workspaceFolders?.length) {
+      const notice = document.createElement('div')
+      notice.className = 'lesson-notice'
+      const words = document.createElement('div')
+      words.textContent = `This lesson changes a robot project, and none is open. Create one from the ${lesson.template ?? 'Timed Robot'} template, or open one you have. The lesson comes back when the project opens.`
+      const buttons = document.createElement('div')
+      buttons.className = 'lesson-row'
+      for (const [label, command] of [
+        ['Create a project', 'wpilibcore.createNewProject'],
+        ['Open a project', 'wpilib.openRobotProject']
+      ]) {
+        const element = document.createElement('button')
+        element.textContent = label
+        element.addEventListener('click', () => void api.commands.executeCommand(command))
+        buttons.append(element)
+      }
+      notice.append(words, buttons)
+      root.append(where, notice)
+    } else root.append(where)
     const text = document.createElement('div')
     // renderMarkdown escapes all text of the lesson file
     text.innerHTML = renderMarkdown(entry.text(step.id))
-    root.append(where, text)
+    root.append(text)
 
     const button = (label: string, run: () => void | Promise<void>, primary = false, disabled = false) => {
       const element = document.createElement('button')
@@ -154,9 +177,9 @@ export function registerLearn(api: typeof vscode): void {
     }
     open = { entry, progress: restore(entry.lesson, saved), results: [], hints: [], recorder: recordLesson(entry.lesson) }
     save()
-    if (!registered) {
-      registered = true
-      registerCustomView({
+    sessionStorage.setItem(ACTIVE_KEY, entry.lesson.id)
+    if (!view) {
+      view = registerCustomView({
         id: VIEW_ID,
         name: 'Lesson',
         location: ViewContainerLocation.AuxiliaryBar,
@@ -187,8 +210,16 @@ export function registerLearn(api: typeof vscode): void {
   api.commands.registerCommand('wpilib.learn.restart', () => {
     if (open) show(open.entry, true)
   })
+  api.commands.registerCommand('wpilib.learn.close', () => {
+    open?.recorder.dispose()
+    open = undefined
+    sessionStorage.removeItem(ACTIVE_KEY)
+    view?.dispose()
+    view = undefined
+  })
+  api.workspace.onDidChangeWorkspaceFolders(render)
 
-  const wanted = new URLSearchParams(window.location.search).get('lesson')
+  const wanted = new URLSearchParams(window.location.search).get('lesson') ?? sessionStorage.getItem(ACTIVE_KEY)
   const entry = wanted ? findLesson(wanted) : undefined
   if (entry) show(entry)
 }
