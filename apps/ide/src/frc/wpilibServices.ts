@@ -35,6 +35,7 @@ import {
   type VendorRequirement
 } from '@frc-dev-wasm/runtime'
 import type * as vscode from 'vscode'
+import { explainError } from './compilerHelp'
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcTool, type RunOptions } from './services'
 import { compileKey, storeBuild, storedBuild } from './buildCache'
 import { writeGeneratedSources } from './generatedSources'
@@ -565,11 +566,12 @@ function reportDiagnostics(
     const severity = d.kind === 'ERROR' ? api.DiagnosticSeverity.Error : api.DiagnosticSeverity.Warning
     const label = d.kind === 'ERROR' ? `${RED}error${RESET}` : `${YELLOW}warning${RESET}`
     const path = d.file ? `${sourceRoot}/${d.file}` : undefined
-    write(`${path ? `${path}:${d.line}: ` : ''}${label}: ${d.message}\n`)
+    const help = d.kind === 'ERROR' ? explainError(d.message) : undefined
+    write(`${path ? `${path}:${d.line}: ` : ''}${label}: ${d.message}\n${help ? `  ${help}\n` : ''}`)
     if (!path) continue
     const line = Math.max(0, d.line - 1)
     const column = Math.max(0, d.column - 1)
-    const diagnostic = new api.Diagnostic(new api.Range(line, column, line, column + 1), d.message, severity)
+    const diagnostic = new api.Diagnostic(new api.Range(line, column, line, column + 1), help ? `${d.message}\n\n${help}` : d.message, severity)
     diagnostic.source = 'javac'
     const list = byFile.get(path) ?? []
     list.push(diagnostic)

@@ -98,6 +98,15 @@ export interface LearnHost {
   showLayout(layout: object): Promise<void>
 }
 
+/** The first error of the last build, as the Problems view has it. javac reports the errors of a file in order. */
+function firstError(api: typeof vscode): NonNullable<Evidence['build']>['error'] {
+  for (const [uri, diagnostics] of api.languages.getDiagnostics()) {
+    const error = diagnostics.find((diagnostic) => diagnostic.source === 'javac' && diagnostic.severity === api.DiagnosticSeverity.Error)
+    if (error) return { file: uri.path.slice(uri.path.lastIndexOf('/') + 1), line: error.range.start.line + 1, message: error.message.replace(/\s+/g, ' ') }
+  }
+  return undefined
+}
+
 export async function gather(
   api: typeof vscode,
   host: LearnHost,
@@ -123,7 +132,10 @@ export async function gather(
   evidence.files = files
 
   // A real build: the Java language server is off unless the user turns it on, so its errors cannot stand in
-  if (checks.some((check) => check.type === 'compiles')) evidence.build = { ok: await host.build().catch(() => false) }
+  if (checks.some((check) => check.type === 'compiles')) {
+    const ok = await host.build().catch(() => false)
+    evidence.build = { ok, error: ok ? undefined : firstError(api) }
+  }
 
   const junit = checks.flatMap((check) => (check.type === 'junit' ? [check] : []))
   if (junit.length) {

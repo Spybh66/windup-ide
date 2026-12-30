@@ -13,6 +13,7 @@
     "test:year": "node tests/wpilibYear.mjs",
     "test:security": "node tests/security.mjs",
     "test:sim-view": "node tests/simView.mjs",
+    "test:compiler-help": "node tests/compilerHelp.mjs",
     "test:driver-station": "node tests/driverStation.mjs",
     "test:learn-catalog": "node tests/learnCatalog.mjs",
     "test:about": "node tests/about.mjs",

@@ -6,7 +6,7 @@ import type { TestResult } from './testResults.ts'
 // message that says what to do, it does not throw.
 export interface Evidence {
   /** Result of the last build of the project. */
-  build?: { ok: boolean }
+  build?: { ok: boolean; /** An error of a failed build: its place, and what the compiler said. */ error?: { file: string; line: number; message: string } }
   /**
    * Which test runs passed and failed, by the check's `test`, or `ALL_TESTS` for a check without one. `results`
    * holds the result of every test of a run.
@@ -58,7 +58,10 @@ function measure(check: Check, evidence: Evidence): CheckResult {
   switch (check.type) {
     case 'compiles':
       if (!evidence.build) return fail('Build the project to check this step.')
-      return evidence.build.ok ? pass('The project builds.') : fail('The project does not build yet. Read the first error in the terminal.')
+      if (evidence.build.ok) return pass('The project builds.')
+      if (!evidence.build.error) return fail('The project does not build yet. Read the first error in the terminal.')
+      const { file, line, message } = evidence.build.error
+      return fail(`The project does not build yet. ${file}, line ${line}: ${message}`)
     case 'junit': {
       if (!evidence.junit) return fail('Run the tests to check this step.')
       const { passed, failed } = evidence.junit

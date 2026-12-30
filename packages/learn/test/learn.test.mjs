@@ -90,6 +90,7 @@ test('checks without evidence fail with what to do', () => {
 test('each check type passes on matching evidence', () => {
   assert.equal(evaluate({ type: 'compiles' }, { build: { ok: true } }).passed, true)
   assert.equal(evaluate({ type: 'compiles' }, { build: { ok: false } }).passed, false)
+  assert.match(evaluate({ type: 'compiles' }, { build: { ok: false, error: { file: 'A.java', line: 3, message: "';' expected" } } }).message, /A.java, line 3: ';' expected/)
   assert.equal(evaluate({ type: 'junit' }, { junit: { passed: ['a'], failed: [] } }).passed, true)
   assert.equal(evaluate({ type: 'junit' }, { junit: { passed: ['a'], failed: ['b'] } }).passed, false)
   assert.equal(evaluate({ type: 'junit' }, { junit: { passed: [], failed: [] } }).passed, false)
