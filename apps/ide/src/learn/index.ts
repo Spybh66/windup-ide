@@ -151,7 +151,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       element.innerHTML = renderMarkdown(shown)
       root.append(element)
     }
-    for (const result of results) {
+    // Two checks on one device give the same advice when the device is missing: it is shown once
+    for (const result of results.filter((r, i) => results.findIndex((other) => other.message === r.message) === i)) {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`
       element.textContent = result.message
