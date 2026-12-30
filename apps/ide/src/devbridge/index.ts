@@ -62,10 +62,19 @@ function handlers(api: typeof vscode): BridgeHandlers {
   }
 }
 
+let stop: (() => void) | undefined
+let lessonOpen = false
+
+/** Ends the bridge for this page load. A lesson calls it when it opens: a learner's page is not driven from outside. */
+export function stopDevBridge(): void {
+  lessonOpen = true
+  stop?.()
+}
+
 /** Starts the bridge when the page address asks for it. */
 export function startDevBridge(api: typeof vscode): void {
   const target = bridgeTarget(window.location.search)
-  if (!target) return
+  if (!target || lessonOpen) return
   const base = `http://127.0.0.1:${target.port}`
   const headers = { 'content-type': 'application/json', 'x-dev-bridge-token': target.token }
   const table = handlers(api)
@@ -80,10 +89,17 @@ export function startDevBridge(api: typeof vscode): void {
   }
   show(false)
 
+  const abort = new AbortController()
+  stop = () => {
+    abort.abort()
+    item.text = '$(plug) Dev bridge off'
+    item.tooltip = 'The development bridge stops while a lesson is open. Reload the page without the lesson to use it again.'
+  }
+
   const loop = async () => {
-    for (;;) {
+    while (!abort.signal.aborted) {
       try {
-        const response = await fetch(`${base}/poll`, { method: 'POST', headers, body: '{}' })
+        const response = await fetch(`${base}/poll`, { method: 'POST', headers, body: '{}', signal: abort.signal })
         if (response.status === 403) {
           item.text = '$(plug) Dev bridge refused'
           return
@@ -92,9 +108,11 @@ export function startDevBridge(api: typeof vscode): void {
         show(true)
         const requests = (await response.json()) as BridgeRequest[]
         for (const request of requests) {
+          if (abort.signal.aborted) break
           void dispatch(table, request).then((result) => fetch(`${base}/result`, { method: 'POST', headers, body: JSON.stringify(result) }).catch(() => undefined))
         }
       } catch {
+        if (abort.signal.aborted) return
         show(false)
         await new Promise((resolve) => setTimeout(resolve, 2000))
       }

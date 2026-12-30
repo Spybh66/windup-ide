@@ -267,8 +267,9 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerCopilot(gitHandle, createAgentTerminal(api, services, gitHandle)).catch((error: unknown) => host.log(`GitHub Copilot did not start: ${String(error)}\n`))
 
   registerDriverStation(api)
-  startDevBridge(api)
+  // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api)
+  startDevBridge(api)
 
   const status = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 100)
   status.text = '$(circuit-board) WPILib'

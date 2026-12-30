@@ -44,8 +44,8 @@ request and posts the result back. `call` hands one request to the server and wa
 - **Whoever has the token has the page.** `vscode.command` can run any workbench command and `fs.write` can
   overwrite any project file, including git commands that push with the signed-in account. Use it on your own
   machine with your own projects.
-- **Never in a lesson.** An address with `lesson=` does not start the bridge, so a learner's page cannot be driven
-  from outside.
+- **Never in a lesson.** An address with `lesson=` does not start the bridge, and opening a lesson from the command
+  palette stops a running bridge until the page is reloaded. A learner's page cannot be driven from outside.
 - **A deployed site needs the browser's permission.** A page from the internet may call 127.0.0.1 only when the
   browser allows it. Chrome asks with a "local network access" prompt. An embedded browser that gives no such
   prompt refuses the calls, and the status bar stays on "Dev bridge waiting". A page from `pnpm dev` is local

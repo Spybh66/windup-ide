@@ -1,6 +1,7 @@
 import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { back, check, currentStep, hint, isComplete, isStepDone, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson } from './evidence'
 
@@ -143,6 +144,7 @@ export function registerLearn(api: typeof vscode): void {
   }
 
   function show(entry: CatalogLesson, fresh = false): void {
+    stopDevBridge()
     open?.recorder.dispose()
     let saved: unknown = null
     try {
