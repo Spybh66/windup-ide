@@ -83,7 +83,7 @@ What the checks look at:
 | `hal` | the simulation host's device snapshot |
 | `junit` | a test run, of the named test or of all tests. Only pass or fail is known, not each test's result |
 
-All ten lessons have been walked through in a locally served IDE with a 2027 Timed Robot project: every step and
+All eleven lessons have been walked through in a locally served IDE with a 2027 Timed Robot project: every step and
 check, the simulation and the Driver Station enable. Lessons 3 to 5 and 7 to 9 use `hal` checks, which read the simulated PWM
 port, and `see-inside-the-robot` uses `nt` checks, which read NetworkTables. From lesson 4 on, the keys were sent by
 script, not pressed. The `junit` check has not run in an IDE, because no lesson uses it yet.
