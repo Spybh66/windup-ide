@@ -12,7 +12,7 @@
     "fetch-deps": "node scripts/fetch-deps.mjs",
     "fetch-runtime": "node scripts/fetch-runtime.mjs",
     "dev-bridge": "node scripts/dev-bridge.mjs",
-    "test:scripts": "node --test scripts/fetch-runtime.test.mjs scripts/dev-bridge.test.mjs scripts/check-lessons.test.mjs scripts/proxy-url.test.mjs",
+    "test:scripts": "node --test scripts/fetch-runtime.test.mjs scripts/dev-bridge.test.mjs scripts/check-lessons.test.mjs scripts/proxy-url.test.mjs hosting/site-worker/test/range.test.mjs",
     "check-lessons": "node scripts/check-lessons.mjs",
     "dev": "pnpm --filter @frc-dev-wasm/ide dev",
     "build": "node packages/wpigui-tools/source.mjs apps/ide/public/runtime && pnpm --filter @frc-dev-wasm/ide build && git describe --always --dirty --abbrev=40 > apps/ide/dist/.commit",
