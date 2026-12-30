@@ -10,6 +10,7 @@
   "scripts": {
     "lint": "node scripts/lint.mjs",
     "fetch-deps": "node scripts/fetch-deps.mjs",
+    "fetch-runtime": "node scripts/fetch-runtime.mjs",
     "dev": "pnpm --filter @frc-dev-wasm/ide dev",
     "build": "node packages/wpigui-tools/source.mjs apps/ide/public/runtime && pnpm --filter @frc-dev-wasm/ide build && git describe --always --dirty --abbrev=40 > apps/ide/dist/.commit",
     "preview": "pnpm --filter @frc-dev-wasm/ide preview",

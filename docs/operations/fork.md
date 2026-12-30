@@ -1,0 +1,51 @@
+# This fork
+
+Windup IDE is a fork of [Project516/frc-dev-wasm](https://github.com/Project516/frc-dev-wasm), kept by FRC Team 3467.
+It adds AdvantageScope as the main simulation view, a small Driver Station and a tutorial mode. The licence is
+AGPL-3.0, the same as upstream: anyone who uses a deployed copy must be offered this repository's source.
+
+## Rules for changes
+
+- **Additive.** Our code lives in new folders (`apps/ide/src/learn`, `apps/ide/src/driverstation`, `packages/learn`,
+  `packages/lessons`) and new patch files. Edits to upstream files stay small: a registration line, a setting, a
+  script entry. This is what keeps the weekly upstream merge cheap.
+- **Generic fixes go upstream.** A fix that is not about our features is offered to upstream first, and to
+  AdvantageScope when it is in a patch under `tools/advantagescope/patches`.
+- Everything in [AGENTS.md](../../AGENTS.md) still applies, except rule 6 ("No custom landing pages or
+  dashboards"), which our tutorial sidebar and Driver Station break on purpose.
+
+## Merging upstream
+
+`.github/workflows/upstream-sync.yml` opens a pull request from the branch `upstream-sync` every Tuesday when
+upstream has new commits. Merge it with a merge commit, not a squash, so the next sync sees upstream's commits.
+
+Two cases need a merge by hand:
+
+- The merge has conflicts, so the job fails.
+- Upstream changed a workflow file. The token of a workflow may not push such a change, so the push is refused.
+
+```sh
+git remote add upstream https://github.com/Project516/frc-dev-wasm.git
+git fetch upstream
+git checkout -B upstream-sync origin/master
+git merge upstream/master
+git push --force origin upstream-sync
+```
+
+After a merge, check that every file in `tools/advantagescope/patches` still applies (`pnpm build:advantagescope`).
+
+## Working without the full build
+
+`pnpm build:all` needs bash, tar, python3, a C linker, emsdk and Rust, and does not run on Windows outside WSL.
+`pnpm fetch-runtime` downloads the built `apps/ide/public/runtime/` from the latest successful CI run of master, so
+`pnpm dev` works without that toolchain. It needs the GitHub CLI, signed in. CI keeps the artifact for one day, so
+run CI on master again when the download reports that it is gone.
+
+## Not set up yet
+
+- **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has
+  its own, the `nightly` job of CI fails on pushes to master and the deploy workflows cannot run.
+- **Proxy.** `wpilib.vendorProxy` still defaults to upstream's proxy. GitHub tokens pass through it, so a team
+  deployment needs its own Worker from `packages/proxy` as the default.
+- **Name.** The interface still says "FRC Dev WASM". Storage keys use the same name and must not change, or users
+  lose their projects.
