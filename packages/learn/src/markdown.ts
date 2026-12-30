@@ -1,5 +1,7 @@
+import { VISUAL_FENCE, parseVisual } from './visuals.ts'
+
 // Turns the Markdown of a lesson step into HTML. It covers what lesson text uses and nothing more: headings,
-// paragraphs, bullet and numbered lists, fenced code, inline code and bold. All text is escaped, so a lesson file cannot put
+// paragraphs, bullet and numbered lists, fenced code, inline code, bold and the places of visuals. All text is escaped, so a lesson file cannot put
 // markup or script into the page.
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -24,6 +26,7 @@ export function renderMarkdown(source: string): string {
   let paragraph: string[] = []
   let items: string[] | undefined
   let ordered = false
+  let visuals = 0
 
   const endParagraph = () => {
     if (paragraph.length) out.push(`<p>${renderInline(paragraph.join(' '))}</p>`)
@@ -42,6 +45,13 @@ export function renderMarkdown(source: string): string {
       endList()
       const code: string[] = []
       for (i++; i < lines.length && !lines[i].startsWith('```'); i++) code.push(lines[i])
+      const fence = VISUAL_FENCE.exec(line)
+      if (fence) {
+        // The IDE draws into the figure. Until then, and where it cannot, the description stands alone
+        const { visual } = parseVisual((fence[1] ?? '').trim(), code)
+        out.push(`<figure class="lesson-visual" data-visual="${visuals++}"><figcaption>${renderInline(visual.description)}</figcaption></figure>`)
+        continue
+      }
       out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`)
       continue
     }

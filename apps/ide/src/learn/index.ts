@@ -6,6 +6,7 @@ import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 import { FUEL_SETTING } from '../fieldfuel'
 import { plainText } from '../plainText'
+import { VISUAL_STYLE, drawVisuals } from '../visuals'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
 
@@ -76,6 +77,22 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   let view: { dispose(): void } | undefined
   // True while the view shows the list of lessons in place of a lesson
   let listing = false
+  // The text of the step on screen. It is kept while the step is, so a check does not reset its visuals
+  let shown: { entry: CatalogLesson; step: string; text: HTMLElement; stop(): void } | undefined
+  const forgetText = () => {
+    shown?.stop()
+    shown = undefined
+  }
+  const stepText = (entry: CatalogLesson, step: string): HTMLElement => {
+    if (shown?.entry.lesson.id === entry.lesson.id && shown.step === step) return shown.text
+    forgetText()
+    const text = document.createElement('div')
+    const source = entry.text(step)
+    // renderMarkdown escapes all text of the lesson file
+    text.innerHTML = renderMarkdown(source)
+    shown = { entry, step, text, stop: drawVisuals(text, source) }
+    return text
+  }
 
   const stored = (id: string): unknown => {
     try {
@@ -270,6 +287,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   function renderList(): void {
+    forgetText()
     if (!body) return
     const root = document.createElement('div')
     root.className = 'lesson'
@@ -372,10 +390,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       notice.append(words, buttons)
       root.append(where, notice)
     } else root.append(where)
-    const text = document.createElement('div')
-    // renderMarkdown escapes all text of the lesson file
-    text.innerHTML = renderMarkdown(entry.text(step.id))
-    root.append(text)
+    root.append(stepText(entry, step.id))
 
     const button = (label: string, run: () => void | Promise<void>, primary = false, disabled = false) => {
       const element = document.createElement('button')
@@ -417,10 +432,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       root.append(box)
     }
 
-    for (const shown of hints) {
+    for (const text of hints) {
       const element = document.createElement('div')
       element.className = 'lesson-hint'
-      element.innerHTML = renderMarkdown(shown)
+      element.innerHTML = renderMarkdown(text)
       root.append(element)
     }
     // Two checks on one device give the same advice when the device is missing: it is shown once
@@ -493,13 +508,18 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
         default: true,
         renderBody(container) {
           const style = document.createElement('style')
-          style.textContent = STYLE
+          style.textContent = STYLE + VISUAL_STYLE
           body = document.createElement('div')
           // The pane lays its content out as a flex row: without this the view takes the width of its longest line
           body.className = 'lesson-pane'
           container.append(style, body)
           render()
-          return { dispose: () => (body = undefined) }
+          return {
+            dispose() {
+              body = undefined
+              forgetText()
+            }
+          }
         }
       })
     }

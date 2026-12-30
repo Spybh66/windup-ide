@@ -20,6 +20,7 @@
     "test:run-help": "node tests/runHelp.mjs",
     "test:tuning": "node tests/liveValues.mjs && node tests/tuning.mjs",
     "test:driver-station": "node tests/driverStation.mjs",
+    "test:visuals": "node tests/visuals.mjs",
     "test:learn-catalog": "node tests/learnCatalog.mjs",
     "test:about": "node tests/about.mjs",
     "test:git": "node tests/git.mjs",

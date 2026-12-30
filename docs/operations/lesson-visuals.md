@@ -1,0 +1,57 @@
+# Visuals in lessons
+
+A lesson step can hold drawings that the learner can move, play and read. This page is for lesson authors.
+[lessons/README.md](../../lessons/README.md) explains the rest of a lesson.
+
+## Format
+
+In the Markdown of a step, write a fenced block that starts with `visual` and a name:
+
+````markdown
+```visual field-relative
+description: A robot that is turned to the left. One arrow shows where it drives robot-relative, one field-relative.
+heading: 90
+```
+````
+
+- Each line is `name: value`. An option can be left out unless the table says it is needed.
+- `description` is always needed. It is shown as the caption and is all that a screen reader or a broken drawing
+  leaves, so say what the drawing shows and not only its title.
+- A step can hold several visuals. One or two fit the panel.
+- `pnpm check-lessons` reports an unknown visual, an unknown option, a value out of range and a missing description, with the line.
+
+Nothing moves until the learner presses a button. When the system asks for less motion, the button shows the end at
+once. Every control works with the keyboard.
+
+## Drawings
+
+Angles are in degrees, counterclockwise. 0 points away from the driver.
+
+| Name | Shows | Options |
+| --- | --- | --- |
+| `field-relative` | Where one stick direction drives a turned robot, robot-relative and field-relative | `heading`: -180 to 180, at the start |
+| `proportional-control` | A robot that drives to a target with speed = error * kP. It creeps, stops cleanly or overshoots | `kp`: 0.2 to 6, at the start |
+| `x-stance` | A pushed robot with straight wheels and with wheels in an X | `push`: -180 to 180, at the start |
+| `command-timeline` | The steps of a command, with a time to play or drag | `step`: needed, 2 to 8 times |
+
+A `step` is a name, its seconds, and what happens, with commas between:
+
+````markdown
+```visual command-timeline
+description: The launch command. It spins up for one second and then feeds until the button is released.
+step: Spin up, 1, the launcher speeds up while the feeder holds the fuel back
+step: Feed, 3, the feeder pushes fuel into the launcher
+step: Released, 0.5, both rollers stop
+```
+````
+
+The robot in `proportional-control` is made up. Tell learners to find the kP of their own robot in the simulator.
+
+## Lessons that could use them
+
+| Visual | Lesson of the KitBot track |
+| --- | --- |
+| `field-relative` | 08 Field-relative driving |
+| `command-timeline` | 09 A command with steps |
+| `proportional-control` | 12 Slow down to stop |
+| `x-stance` | 13 Hold your ground |

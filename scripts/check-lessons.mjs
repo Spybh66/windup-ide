@@ -3,7 +3,7 @@
 // check must pass on it. Run by CI, and by `pnpm check-lessons`.
 import fs from 'node:fs'
 import path from 'node:path'
-import { evaluate, lessonProblems } from '../packages/learn/src/index.ts'
+import { evaluate, lessonProblems, textProblems } from '../packages/learn/src/index.ts'
 
 const readJson = (file) => {
   try {
@@ -72,7 +72,11 @@ export function checkLessons(root) {
       for (const step of value.steps) {
         const textFile = path.join(root, trackName, folder, step.text)
         if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)
-        else if (!fs.readFileSync(textFile, 'utf8').startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
+        else {
+          const text = fs.readFileSync(textFile, 'utf8')
+          if (!text.startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
+          problems.push(...textProblems(text).map((problem) => `${textFile}: ${problem}`))
+        }
         for (const action of step.actions ?? []) {
           if (action.type === 'add' && !fs.existsSync(path.join(root, trackName, folder, action.from))) problems.push(`${lessonFile}: step ${step.id} adds ${action.from}, which is missing`)
           if (action.type === 'layout') {

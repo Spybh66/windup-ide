@@ -23,6 +23,10 @@ need is built.
 - Done: the KitBot track has a layout file, the lessons that describe AdvantageScope in words have its button, and the
   checks that could not say "back to zero" use `latest`.
 
+### Lessons that use the visuals
+
+- Gap: no lesson holds a visual. [lesson-visuals.md](lesson-visuals.md) has the format and the lessons that could use each one.
+
 ### Progress for mentors
 
 - Gap: progress lives in one browser's storage and can be saved to a file by hand.

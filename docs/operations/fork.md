@@ -177,6 +177,18 @@ Every lesson state has been built in a locally served IDE, and every lesson walk
 fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
 simulated classes, so that lesson's checks are `source` and `compiles`.
 
+### Visuals in a step
+
+A step's Markdown can hold a drawing the learner can play with, as a fenced block that starts with `visual` and a name.
+[lesson-visuals.md](lesson-visuals.md) lists them for lesson authors. `packages/learn/src/visuals.ts` has the names and
+options, so `pnpm check-lessons` reports an unknown visual, a bad option or a missing description. `renderMarkdown`
+turns the block into a figure that holds only the escaped description, and `apps/ide/src/visuals` draws into that
+figure: `math.ts` has the numbers without browser imports (`pnpm --filter @frc-dev-wasm/ide test:visuals`), `kit.ts` the
+sliders, buttons and the clock, and each other file is one drawing. The lesson panel keeps a step's text and drawings
+while the step is on screen, and stops them when it changes.
+
+To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
+
 ## Not set up yet
 
 - **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has

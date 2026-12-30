@@ -74,3 +74,15 @@ test('a layout action must name an AdvantageScope layout of the track', () => {
   assert.match(checkLessons(tree(files))[0], /opens the layout field, and .*field\.json is missing/)
   assert.match(checkLessons(tree({ ...files, 't/layouts/field.json': { tabs: [] } }))[0], /field\.json: is not an AdvantageScope layout/)
 })
+
+test('a visual with a problem is reported with its file and line', () => {
+  const root = tree({
+    't/track.json': { id: 't', title: 'T', lessons: ['01-a'] },
+    't/01-a/lesson.json': lesson('a'),
+    't/01-a/steps/a.md': '# A\n\n```visual x-stance\npush: 500\n```\n'
+  })
+  const problems = checkLessons(root)
+  assert.equal(problems.length, 2)
+  assert.match(problems[0], /a\.md: line 3: push must be a number from -180 to 180$/)
+  assert.match(problems[1], /line 3: needs a description/)
+})
