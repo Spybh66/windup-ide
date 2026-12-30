@@ -24,7 +24,7 @@ import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
 import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
-import { MAP_COMMANDS, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
+import { MAP_COMMANDS, MAP_PROPERTIES, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
 import { realGitFolder } from '../workspace'
@@ -93,6 +93,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
               markdownDescription: 'What opens when a simulation starts. The Simulation GUI is still what enables the robot, so `advantagescope` alone suits a program that needs no Driver Station input.'
             },
             ...FUEL_PROPERTIES,
+            ...MAP_PROPERTIES,
             'wpilib.vendorProxy': {
               type: 'string',
               default: 'https://frc-proxy.project516.dev',

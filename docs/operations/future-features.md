@@ -110,6 +110,28 @@ need is built.
 - Done: the first line of the trace that is the team's own code is a link, with a sentence on what the common
   exceptions mean.
 
+### Live values in the code
+
+- Gap: a logged value is seen in AdvantageScope, away from the line that logs it.
+- Done: while a simulation runs, the line shows the newest value at its end, from the page's NetworkTables server.
+
+### Tuning that saves
+
+- Gap: a tunable number found while driving has to be typed into the constants file by hand.
+- Done: a slider for each tunable, and a button that writes the value back to its constant.
+
+### More that the source tells
+
+- Gap: the Robot Map (`apps/ide/src/robotmap`) knows the buttons and the constants, and does little with them.
+- Done, each on its own: a drawing of the gamepad with what each button does, to print for the drive team. Units beside
+  plain numbers, with a warning for degrees where radians are expected. New mechanisms and hardware layers from a
+  template in the team's style.
+
+### Slow loops
+
+- Gap: a loop overrun prints a list of times in the terminal.
+- Done: the slowest method, as a link to its line.
+
 ## Team use
 
 - Rename the product. The page still says "FRC Dev WASM".

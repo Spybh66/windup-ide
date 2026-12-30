@@ -2,9 +2,10 @@ import type * as vscode from 'vscode'
 import { parseJava, type JavaFile } from './java.ts'
 import { freeId, portText, readRobotMap, type Location, type RobotMap } from './map.ts'
 import { Project } from './project.ts'
+import { robotWarnings, sharedPorts } from './warnings.ts'
 
-// The Robot Map view in the Explorer: the robot's devices, mechanisms and controls, read from the project's source.
-// It works without a build and without the Java language server.
+// The Robot Map view in the Explorer: the robot's devices, mechanisms and controls, read from the project's source,
+// and warnings in the Problems view about mistakes that compile. They work without a build and without the Java language server.
 
 const SOURCES = 'src/main/java/**/*.java'
 const READ_DELAY_MS = 600
@@ -12,6 +13,14 @@ const MAX_FILES = 2000
 
 export const MAP_VIEW = { id: 'wpilib.robotMap', name: 'Robot Map', visibility: 'collapsed' as const }
 export const MAP_WELCOME = { view: MAP_VIEW.id, contents: 'Open a robot project to see its motors, sensors, ports and button bindings.' }
+const WARNINGS_SETTING = 'wpilib.robotWarnings'
+export const MAP_PROPERTIES = {
+  [WARNINGS_SETTING]: {
+    type: 'boolean' as const,
+    default: true,
+    markdownDescription: 'Warns in the editor and the Problems view about mistakes that compile and go wrong on a robot, such as two motors with the same CAN ID or code that stops the main loop.'
+  }
+}
 export const MAP_COMMANDS = [{ command: 'wpilib.showRobotMap', title: 'Show Robot Map', category: 'WPILib' }]
 
 interface Node {
@@ -40,7 +49,8 @@ export function mapNodes(map: RobotMap): Node[] {
   if (others.length) controls.push({ label: 'Other triggers', icon: 'zap', children: others.map((b) => ({ label: b.trigger, detail: `${b.command}, ${b.event}`, tooltip: `${b.trigger}, ${b.event}:\n${b.command}`, icon: 'zap', at: b.at })) })
   if (controls.length) nodes.push({ label: 'Controls', icon: 'game', children: controls, open: true })
 
-  const deviceNode = (d: RobotMap['devices'][number]): Node => ({ label: d.name, detail: `${d.port} ${d.number ?? d.written}, ${d.type}`, tooltip: `${d.name}: ${d.type}, ${portText(d)}`, icon: /encoder|coder|pigeon|imu|input|range|potentiometer/i.test(d.type) ? 'dashboard' : 'circuit-board', at: d.at })
+  const shared = new Set(sharedPorts(map.devices).flat())
+  const deviceNode = (d: RobotMap['devices'][number]): Node => ({ label: d.name, detail: `${d.port} ${d.number ?? d.written}, ${d.type}`, tooltip: `${d.name}: ${d.type}, ${portText(d)}`, icon: shared.has(d) ? 'warning' : /encoder|coder|pigeon|imu|input|range|potentiometer/i.test(d.type) ? 'dashboard' : 'circuit-board', at: d.at })
   const owners = [...new Set([...map.mechanisms.map((m) => m.name), ...map.devices.map((d) => d.owner)])]
   for (const owner of owners) {
     const mechanism = map.mechanisms.find((m) => m.name === owner)
@@ -64,7 +74,7 @@ export function mapNodes(map: RobotMap): Node[] {
         label,
         detail: devices[0].port === 'CAN' ? `next free ID: ${freeId(map.devices, devices[0].bus!)}` : undefined,
         icon: 'plug',
-        children: devices.sort((a, b) => a.number! - b.number!).map((d) => ({ label: String(d.number), detail: `${d.name}, ${d.owner}`, tooltip: d.type, icon: 'circle-small', at: d.at }))
+        children: devices.sort((a, b) => a.number! - b.number!).map((d) => ({ label: String(d.number), detail: `${d.name}, ${d.owner}`, tooltip: d.type, icon: shared.has(d) ? 'warning' : 'circle-small', at: d.at }))
       }))
     })
   }
@@ -78,6 +88,8 @@ export function registerRobotMap(api: typeof vscode): void {
   const parsed = new Map<string, JavaFile>()
   const decoder = new TextDecoder()
   let latest = 0
+  const problems = api.languages.createDiagnosticCollection('robot')
+  const warns = () => api.workspace.getConfiguration().get<boolean>(WARNINGS_SETTING) !== false
 
   const uriOf = (at: Location) => uris.get(at.path)
   const view = api.window.createTreeView<Node>(MAP_VIEW.id, {
@@ -120,15 +132,31 @@ export function registerRobotMap(api: typeof vscode): void {
   }
 
   function show(files: JavaFile[]): void {
-    nodes = mapNodes(readRobotMap(new Project(files)))
+    const project = new Project(files)
+    const map = readRobotMap(project)
+    nodes = mapNodes(map)
     changed.fire()
+
+    const found = new Map<string, vscode.Diagnostic[]>()
+    for (const { code, message, at } of warns() ? robotWarnings(project, map) : []) {
+      const file = files.find((f) => f.path === at.path)!
+      const position = (offset: number) => {
+        const before = file.text.slice(0, offset).split('\n')
+        return new api.Position(before.length - 1, before[before.length - 1].length)
+      }
+      const diagnostic = new api.Diagnostic(new api.Range(position(at.start), position(at.end)), message, api.DiagnosticSeverity.Warning)
+      diagnostic.source = 'Robot'
+      diagnostic.code = code
+      found.set(at.path, [...(found.get(at.path) ?? []), diagnostic])
+    }
+    problems.clear()
+    for (const [path, list] of found) problems.set(uris.get(path)!, list)
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined
   const later = () => {
     clearTimeout(timer)
-    // Nothing shows the result while the view is closed
-    if (view.visible) timer = setTimeout(() => void read().catch(() => undefined), READ_DELAY_MS)
+    if (view.visible || warns()) timer = setTimeout(() => void read().catch(() => undefined), READ_DELAY_MS)
   }
 
   const isSource = (uri: vscode.Uri) => uri.path.endsWith('.java') && uri.path.includes('/src/main/java/')
@@ -141,6 +169,11 @@ export function registerRobotMap(api: typeof vscode): void {
     watcher.onDidDelete(later)
   }
   view.onDidChangeVisibility(later)
+  api.workspace.onDidChangeConfiguration((e) => {
+    if (!e.affectsConfiguration(WARNINGS_SETTING)) return
+    if (!warns()) problems.clear()
+    later()
+  })
   later()
 
   api.commands.registerCommand('wpilib.showRobotMap', () => api.commands.executeCommand(`${MAP_VIEW.id}.focus`))
