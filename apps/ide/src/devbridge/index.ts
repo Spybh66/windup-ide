@@ -1,5 +1,6 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
+import { outputText } from '../learn/evidence'
 import { bridgeTarget, dispatch, stringParam, type BridgeHandlers, type BridgeRequest } from './protocol'
 
 // The page side of the development bridge (protocol.ts). It runs only when the address carries
@@ -27,7 +28,15 @@ function need<T>(value: T | undefined, what: string): T {
 // Binary values would not survive JSON
 const jsonValue = (value: unknown) => (value instanceof Uint8Array ? { bytes: value.length } : value)
 
-function handlers(api: typeof vscode): BridgeHandlers {
+/** The IDE's build tools, which run without the dialogs their commands show. */
+export interface BridgeTools {
+  build(): Promise<boolean>
+  test(tests?: string[]): Promise<boolean>
+  simulate(): Promise<boolean>
+  stop(): Promise<void>
+}
+
+function handlers(api: typeof vscode, tools: BridgeTools): BridgeHandlers {
   const uri = (params: Record<string, unknown>) => api.Uri.file(stringParam(params, 'path'))
   return {
     ping: () => ({ page: window.location.origin, folder: api.workspace.workspaceFolders?.[0]?.uri.path ?? null, sim: simHost()?.status() ?? null }),
@@ -39,6 +48,13 @@ function handlers(api: typeof vscode): BridgeHandlers {
     },
     'vscode.command': (params) => api.commands.executeCommand(stringParam(params, 'command'), ...(Array.isArray(params.args) ? (params.args as unknown[]) : [])),
     'vscode.commands': async (params) => (await api.commands.getCommands(true)).filter((id) => id.includes(typeof params.filter === 'string' ? params.filter : '')),
+    'console.tail': (params) => outputText().slice(-(typeof params.chars === 'number' ? params.chars : 4000)),
+    build: () => tools.build(),
+    test: (params) => tools.test(Array.isArray(params.tests) ? (params.tests as string[]) : undefined),
+    'sim.start': () => tools.simulate(),
+    'sim.stop': () => tools.stop(),
+    'config.get': (params) => api.workspace.getConfiguration().get(stringParam(params, 'key')),
+    'config.set': (params) => api.workspace.getConfiguration().update(stringParam(params, 'key'), params.value, api.ConfigurationTarget.Global),
     'sim.status': () => need(simHost(), 'the simulation host').status(),
     'sim.snapshot': () => need(simHost(), 'the simulation host').snapshot(),
     'sim.send': (params) => {
@@ -72,12 +88,12 @@ export function stopDevBridge(): void {
 }
 
 /** Starts the bridge when the page address asks for it. */
-export function startDevBridge(api: typeof vscode): void {
+export function startDevBridge(api: typeof vscode, tools: BridgeTools): void {
   const target = bridgeTarget(window.location.search)
   if (!target || lessonOpen) return
   const base = `http://127.0.0.1:${target.port}`
   const headers = { 'content-type': 'application/json', 'x-dev-bridge-token': target.token }
-  const table = handlers(api)
+  const table = handlers(api, tools)
 
   // Anyone looking at the page can see that it is being driven
   const item = api.window.createStatusBarItem(api.StatusBarAlignment.Right, 1000)
@@ -96,16 +112,19 @@ export function startDevBridge(api: typeof vscode): void {
     item.tooltip = 'The development bridge stops while a lesson is open. Reload the page without the lesson to use it again.'
   }
 
+  let first = true
   const loop = async () => {
     while (!abort.signal.aborted) {
       try {
-        const response = await fetch(`${base}/poll`, { method: 'POST', headers, body: '{}', signal: abort.signal })
+        // The first poll asks for an answer at once, so the status bar shows the connection without a call
+        const response = await fetch(`${base}/poll${first ? '?now' : ''}`, { method: 'POST', headers, body: '{}', signal: abort.signal })
         if (response.status === 403) {
           item.text = '$(plug) Dev bridge refused'
           return
         }
         if (!response.ok) throw new Error(String(response.status))
         show(true)
+        first = false
         const requests = (await response.json()) as BridgeRequest[]
         for (const request of requests) {
           if (abort.signal.aborted) break

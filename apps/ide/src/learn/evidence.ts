@@ -18,6 +18,9 @@ export function recordOutput(text: string): void {
   consoleText = (consoleText + text).slice(-MAX_CONSOLE)
 }
 
+/** The recorded output, for the development bridge. */
+export const outputText = (): string => consoleText
+
 const SAMPLE_MS = 100
 const MAX_SAMPLES = 3000
 

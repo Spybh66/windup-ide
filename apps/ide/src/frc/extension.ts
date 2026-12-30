@@ -269,7 +269,12 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerDriverStation(api)
   // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api, { build: () => services.build(), test: (tests) => services.test({ tests }) })
-  startDevBridge(api)
+  startDevBridge(api, {
+    build: () => services.build(),
+    test: (tests) => services.test({ tests }),
+    simulate: () => services.simulate(),
+    stop: () => services.stop()
+  })
 
   const status = api.window.createStatusBarItem(api.StatusBarAlignment.Left, 100)
   status.text = '$(circuit-board) WPILib'

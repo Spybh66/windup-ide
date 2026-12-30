@@ -47,6 +47,11 @@ test('a poll that waits gets the next call, and an idle poll ends empty', async 
   assert.equal((await answer).result, 'running')
 })
 
+test('a first poll answers at once', async () => {
+  const bridge = createBridge({ pollMs: 60000, callMs: 1000 })
+  assert.deepEqual(await bridge.poll(true), [])
+})
+
 test('a call with no page ends with an error', async () => {
   const bridge = createBridge({ pollMs: 20, callMs: 20 })
   const answer = await bridge.call('ping')

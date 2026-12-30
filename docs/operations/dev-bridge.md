@@ -28,6 +28,13 @@ pnpm dev-bridge call nt.get '{"name":"/SmartDashboard/Speed"}'
 | `fs.write` | `path`, `text` | writes the file |
 | `vscode.command` | `command`, `args` | runs a workbench command, for example a WPILib build or simulate |
 | `vscode.commands` | `filter` | command ids that contain the filter |
+| `console.tail` | `chars` | the end of the build and robot output, 4000 characters unless told otherwise |
+| `build` | | builds the project, `true` when it succeeded |
+| `test` | `tests` | builds and runs the tests, `true` when all passed |
+| `config.get` | `key` | a setting's value |
+| `config.set` | `key`, `value` | changes a user setting |
+| `sim.start` | | builds and starts the simulation without the extension prompt |
+| `sim.stop` | | stops the simulation |
 | `sim.status` | | `stopped`, `starting` or `running` |
 | `sim.snapshot` | | the state of every HAL device |
 | `sim.send` | `message` | sends a bridge message to the robot program |

@@ -4,8 +4,8 @@
 //   node scripts/dev-bridge.mjs serve [--port 5179]     start the server, print the address to open
 //   node scripts/dev-bridge.mjs call <method> [json]     run one method in the page and print the result
 //
-// Methods: ping, fs.list, fs.read, fs.write, vscode.command, vscode.commands, sim.status, sim.snapshot, sim.send,
-// nt.topics, nt.get. See docs/operations/dev-bridge.md.
+// Methods: ping, fs.list, fs.read, fs.write, vscode.command, vscode.commands, console.tail, build, test, config.get, config.set,
+// sim.start, sim.stop, sim.status, sim.snapshot, sim.send, nt.topics, nt.get. See docs/operations/dev-bridge.md.
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -50,12 +50,12 @@ export function createBridge({ pollMs = POLL_MS, callMs = CALL_MS } = {}) {
       })
     },
     /** The page asks for work. Resolves with the queued requests, or an empty list after pollMs. */
-    poll() {
+    poll(now = false) {
       if (waitingPoll) {
         clearTimeout(waitingPoll.timer)
         waitingPoll.resolve([])
       }
-      if (queued.length) return Promise.resolve(queued.splice(0))
+      if (queued.length || now) return Promise.resolve(queued.splice(0))
       return new Promise((resolve) => {
         const timer = setTimeout(() => {
           waitingPoll = undefined
@@ -110,7 +110,7 @@ export function createHandler(bridge, token) {
     if (request.method !== 'POST') return send(405, { error: 'POST only' })
     try {
       const body = await readBody(request)
-      if (request.url === '/poll') return send(200, await bridge.poll())
+      if (request.url === '/poll' || request.url === '/poll?now') return send(200, await bridge.poll(request.url.endsWith('?now')))
       if (request.url === '/result') return send(200, { accepted: bridge.result(body) })
       if (request.url === '/call') {
         if (typeof body.method !== 'string') return send(400, { error: 'method must be a string' })
