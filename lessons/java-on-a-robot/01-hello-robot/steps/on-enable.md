@@ -16,6 +16,6 @@ The block is empty: there is nothing between `{` and `}`. Put a print inside it:
 public void teleopStart() { System.out.println("Driver in control"); }
 ```
 
-Simulate again. This time nothing new is printed at first, because the robot starts disabled. To enable the
-robot, press F1 and run `WPILib: Driver Station: Enable Teleop`, or select the Driver Station item in the status bar
-at the bottom of the page. Then select **Check**.
+Simulate again. This time nothing new is printed at first, because the robot starts disabled. Select
+**Enable teleop** below to enable the robot, then select **Check**. The status bar at the bottom of the page shows
+whether the robot is enabled.

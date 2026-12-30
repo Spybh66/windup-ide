@@ -43,7 +43,7 @@ test('problems name the place and the rule', () => {
   bad.steps[1].id = 'read'
   bad.steps[1].checks.push({ type: 'source', file: '../secrets.txt', contains: 'x' }, { type: 'nt', topic: 'Pose', op: '~', value: 1 }, { type: 'telepathy' })
   bad.steps[2].text = '/etc/passwd'
-  bad.steps[2].actions = [{ type: 'open', file: '/abs' }, { type: 'dance' }]
+  bad.steps[2].actions = [{ type: 'open', file: '/abs' }, { type: 'dance' }, { type: 'enable', mode: 'test' }, { type: 'enable', mode: 'teleop' }]
   const problems = lessonProblems(bad)
   for (const expected of [
     'id: must be lower case words joined by hyphens',
@@ -55,7 +55,8 @@ test('problems name the place and the rule', () => {
     'steps[1].checks[5]: unknown check type telepathy',
     'steps[2].text: must name a Markdown file in the lesson folder',
     'steps[2].actions[0]: file must be a path inside the project',
-    'steps[2].actions[1]: unknown action type dance'
+    'steps[2].actions[1]: unknown action type dance',
+    'steps[2].actions[2]: mode must be teleop or autonomous'
   ]) {
     assert.ok(problems.includes(expected), `missing: ${expected}\n${problems.join('\n')}`)
   }
@@ -165,4 +166,15 @@ test('stored progress survives a reload and a changed lesson', () => {
   assert.deepEqual(restore(moved, { ...saved, done: ['print', 'drive', 'gone', 7] }), { lesson: 'hello-robot', version: 2, step: 2, done: ['print', 'drive'], hints: { print: 2 } })
   for (const junk of [null, 'x', {}, { lesson: 'other', done: [] }, { lesson: 'hello-robot' }]) assert.deepEqual(restore(l, junk), start(l))
   assert.equal(restore(l, { ...saved, step: 99 }).step, 2)
+})
+
+test('a label replaces the wording of a check, but not an instruction', () => {
+  const check = { type: 'hal', device: 'PWM', id: '0', key: '<raw', op: '>', value: 1600, label: 'the motor is turning forward' }
+  const hal = (raw) => [{ type: 'PWM', device: '0', data: { '<raw': raw } }]
+  assert.deepEqual(evaluate(check, { hal: hal(1752) }), { passed: true, message: 'The motor is turning forward.' })
+  assert.deepEqual(evaluate(check, { hal: hal(1500) }), { passed: false, message: 'Not yet: the motor is turning forward.' })
+  assert.match(evaluate(check, { hal: [] }).message, /PWM 0 is not in use/)
+  assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'x', label: 'the code uses x' }, { files: { 'A.java': 'y' } }).message, 'Not yet: the code uses x.')
+  assert.match(evaluate({ type: 'console', contains: 'x', label: 'the robot printed x' }, {}).message, /Run the simulation/)
+  assert.ok(lessonProblems({ id: 'a', title: 'A', version: 1, steps: [{ id: 'a', title: 'A', text: 'a.md', checks: [{ type: 'compiles', label: 3 }] }] })[0].includes('label must be text'))
 })

@@ -1,0 +1,151 @@
+{
+  "id": "spin-a-motor",
+  "title": "Objects: spin a motor",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "count-the-loops"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "What a motor controller is",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "create",
+      "title": "Make a motor object",
+      "text": "steps/create.md",
+      "hints": [
+        "The `import` line goes near the top of the file, next to the other lines that start with `import`.",
+        "The motor line goes right after `public class Robot extends TimedRobot {`: `PWMSparkMax motor = new PWMSparkMax(0);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "import\\s+org\\.wpilib\\.drivers\\.motor\\.PWMSparkMax\\s*;",
+          "label": "Robot.java imports PWMSparkMax"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "PWMSparkMax\\s+motor\\s*=\\s*new\\s+PWMSparkMax\\(\\s*0\\s*\\)\\s*;",
+          "label": "the motor object is made on port 0"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "title": "Keep the speed in a variable",
+      "text": "steps/speed.md",
+      "hints": [
+        "The line is `double speed = 0.5;`, on the line after the motor."
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "\\bdouble\\s+speed\\s*=\\s*-?[0-9.]+\\s*;",
+          "label": "a double named speed holds a number"
+        },
+        {
+          "type": "compiles"
+        }
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "title": "Tell the motor to turn",
+      "text": "steps/drive.md",
+      "hints": [
+        "Find `public void teleopPeriodic() {}` and put the statement between its `{` and `}`.",
+        "It becomes `public void teleopPeriodic() { motor.setThrottle(speed); }`.",
+        "The motor turns only while the robot is enabled in teleop. Simulate, enable teleop, then check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "motor\\s*\\.\\s*setThrottle\\(\\s*speed\\s*\\)\\s*;",
+          "label": "teleopPeriodic sets the motor's throttle to speed"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": ">",
+          "value": 1600,
+          "label": "the motor on port 0 is turning forward"
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "Turn it the other way",
+      "text": "steps/reverse.md",
+      "hints": [
+        "Change the number in `double speed = 0.5;` to a negative one, such as `-0.5`.",
+        "Simulate again and enable teleop: a changed program has to be started again."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
+      "checks": [
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "0",
+          "key": "<raw",
+          "op": "<",
+          "value": 1400,
+          "label": "the motor on port 0 is turning backward"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

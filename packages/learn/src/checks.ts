@@ -26,7 +26,16 @@ export interface CheckResult {
 const pass = (message: string): CheckResult => ({ passed: true, message })
 const fail = (message: string): CheckResult => ({ passed: false, message })
 
+/** The result of a check, in the lesson's own words when the check has a label. */
 export function evaluate(check: Check, evidence: Evidence): CheckResult {
+  const result = measure(check, evidence)
+  if (!check.label) return result
+  if (result.passed) return pass(`${check.label[0].toUpperCase()}${check.label.slice(1)}.`)
+  // A message that says what to do first ("Run the simulation") stays as it is
+  return /^(Not reached|.* does not have|.* still has)/.test(result.message) ? fail(`Not yet: ${check.label}.`) : result
+}
+
+function measure(check: Check, evidence: Evidence): CheckResult {
   switch (check.type) {
     case 'compiles':
       if (!evidence.build) return fail('Build the project to check this step.')

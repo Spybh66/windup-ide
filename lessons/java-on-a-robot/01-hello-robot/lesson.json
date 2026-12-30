@@ -4,12 +4,21 @@
   "version": 1,
   "template": "Timed Robot",
   "steps": [
-    { "id": "welcome", "title": "What a robot program is", "text": "steps/welcome.md" },
+    {
+      "id": "welcome",
+      "title": "What a robot program is",
+      "text": "steps/welcome.md"
+    },
     {
       "id": "find-robot",
       "title": "Find Robot.java",
       "text": "steps/find-robot.md",
-      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }]
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ]
     },
     {
       "id": "first-print",
@@ -19,19 +28,42 @@
         "Find the line `public Robot() {`. Your new line goes between its `{` and the matching `}`.",
         "The line is `System.out.println(\"Hello, robot\");`. Check the quotes, both brackets and the semicolon at the end."
       ],
-      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
       "checks": [
-        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "System\\.out\\.println\\(\\s*\"Hello, robot\"\\s*\\)\\s*;" },
-        { "type": "compiles" }
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "System\\.out\\.println\\(\\s*\"Hello, robot\"\\s*\\)\\s*;"
+        },
+        {
+          "type": "compiles"
+        }
       ]
     },
     {
       "id": "run-it",
       "title": "Run it in the simulator",
       "text": "steps/run-it.md",
-      "hints": ["Open the command palette with F1 and run `WPILib: Simulate Robot Code`.", "The first run takes longer, because the project is built first."],
-      "actions": [{ "type": "simulate" }],
-      "checks": [{ "type": "console", "contains": "Hello, robot" }]
+      "hints": [
+        "Open the command palette with F1 and run `WPILib: Simulate Robot Code`.",
+        "The first run takes longer, because the project is built first."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        }
+      ],
+      "checks": [
+        {
+          "type": "console",
+          "contains": "Hello, robot"
+        }
+      ]
     },
     {
       "id": "on-enable",
@@ -41,12 +73,35 @@
         "Find `public void teleopStart() {}`. Put your line between the `{` and the `}`.",
         "It becomes `public void teleopStart() { System.out.println(\"Driver in control\"); }`. Then simulate again and enable teleop."
       ],
-      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
       "checks": [
-        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "contains": "Driver in control" },
-        { "type": "console", "contains": "Driver in control" }
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "contains": "Driver in control"
+        },
+        {
+          "type": "console",
+          "contains": "Driver in control"
+        }
       ]
     },
-    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
   ]
 }

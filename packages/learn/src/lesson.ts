@@ -1,13 +1,18 @@
 // The lesson format. A lesson is plain data (written as YAML, loaded as an object) so it can be checked at build
 // time and run by the engine without any browser or editor code.
 
-export type Check =
+/** What a check means to the learner, shown in place of the check's own wording: "the motor is turning forward". */
+export type Labelled = { label?: string }
+
+export type Check = Labelled &
+  (
   | { type: 'compiles' }
   | { type: 'junit'; test?: string }
   | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
   | { type: 'console'; contains: string }
   | { type: 'nt'; topic: string; op: Comparison; value: number | boolean | string; index?: number; withinSeconds?: number }
   | { type: 'hal'; device: string; id: string; key: string; op: Comparison; value: number | boolean | string }
+  )
 
 export type Comparison = '==' | '!=' | '>' | '>=' | '<' | '<='
 const COMPARISONS: Comparison[] = ['==', '!=', '>', '>=', '<', '<=']
@@ -16,6 +21,7 @@ export type StepAction =
   | { type: 'open'; file: string; line?: number }
   | { type: 'insert'; file: string; after: string; text: string }
   | { type: 'simulate' }
+  | { type: 'enable'; mode: 'teleop' | 'autonomous' }
   | { type: 'layout'; name: string }
 
 export interface Step {
@@ -50,6 +56,7 @@ function checkProblems(check: unknown, where: string): string[] {
   const problems: string[] = []
   const need = (ok: boolean, message: string) => void (ok || problems.push(`${where}: ${message}`))
   const scalar = (value: unknown) => ['number', 'boolean', 'string'].includes(typeof value)
+  need(check.label === undefined || isText(check.label), 'label must be text')
   switch (check.type) {
     case 'compiles':
       break
@@ -103,6 +110,8 @@ function actionProblems(action: unknown, where: string): string[] {
       ]
     case 'simulate':
       return []
+    case 'enable':
+      return action.mode === 'teleop' || action.mode === 'autonomous' ? [] : [`${where}: mode must be teleop or autonomous`]
     case 'layout':
       return isText(action.name) ? [] : [`${where}: name must be text`]
     default:

@@ -70,6 +70,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       await api.workspace.saveAll(false)
       return void (await host.simulate())
     }
+    if (action.type === 'enable') return void (await api.commands.executeCommand(action.mode === 'teleop' ? 'wpilib.ds.enableTeleop' : 'wpilib.ds.enableAutonomous'))
     if (action.type === 'layout') return
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
@@ -84,7 +85,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     await editor.edit((edit) => edit.insert(new api.Position(line + 1, 0), `${action.text}\n`))
   }
 
-  const ACTION_LABELS: Record<StepAction['type'], string> = { open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', layout: '' }
+  const actionLabel = (action: StepAction): string =>
+    ({ open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', layout: '' })[action.type]
 
   function render(): void {
     if (!body || !open) return
@@ -138,7 +140,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       if (children.length) root.append(element)
     }
 
-    row(...(step.actions ?? []).filter((action) => ACTION_LABELS[action.type]).map((action) => button(ACTION_LABELS[action.type], () => act(action))))
+    row(...(step.actions ?? []).filter(actionLabel).map((action) => button(actionLabel(action), () => act(action))))
 
     for (const shown of hints) {
       const element = document.createElement('div')
