@@ -6,6 +6,6 @@ The robot now keeps time by counting its own loop. You used:
 - **Assignment**: `=` puts the value on the right into the variable on the left.
 - **Arithmetic**: `+`, `/` and `%`. Dividing two `int` values gives a whole number.
 - **Comparison**: `==` asks whether two values are equal.
-- **`if`**: run a block only when a condition is true.
+- `if`: run a block only when a condition is true.
 
-Next, a variable will hold a speed, and the speed will turn a motor.
+Next, the robot will compare a number with a limit and decide what to do.

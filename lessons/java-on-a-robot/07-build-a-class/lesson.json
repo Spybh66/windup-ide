@@ -1,0 +1,69 @@
+{
+  "id": "build-a-class",
+  "title": "Classes: describe a battery",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["do-it-again"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "One file is not enough", "text": "steps/why.md" },
+    {
+      "id": "file",
+      "title": "A file for the class",
+      "text": "steps/file.md",
+      "hints": [
+        "Select Add the file for me. A file named Battery.java opens next to Robot.java."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/Battery.java", "from": "starter/Battery.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "public\\s+class\\s+Battery\\b", "label": "the project has the Battery class" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "field",
+      "title": "What a battery remembers",
+      "text": "steps/field.md",
+      "hints": [
+        "The line goes in `Battery.java`, on a new line between `public class Battery {` and the closing `}`.",
+        "The whole line is `private double volts;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Battery.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "private\\s+double\\s+volts\\s*;", "label": "Battery has a private field named volts" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "constructor",
+      "title": "The constructor",
+      "text": "steps/constructor.md",
+      "hints": [
+        "The constructor goes under `private double volts;`, inside the class.",
+        "Its first line is `public Battery(double volts) {`. There is no `void` in it.",
+        "The line inside is `this.volts = volts;`, and a `}` closes the constructor."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Battery.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "public\\s+Battery\\s*\\(\\s*double\\s+volts\\s*\\)\\s*\\{", "label": "Battery has a constructor that takes the voltage" },
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "this\\s*\\.\\s*volts\\s*=\\s*volts\\s*;", "label": "the constructor stores the voltage in the field" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "method",
+      "title": "What a battery can do",
+      "text": "steps/method.md",
+      "hints": [
+        "The method goes after the `}` that ends the constructor, and before the last `}` of the file.",
+        "It reads `public boolean isLow() { return volts < 12.0; }`. The round brackets are empty."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Battery.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "public\\s+boolean\\s+isLow\\s*\\(\\s*\\)\\s*\\{", "label": "Battery has a public isLow method with no parameter" },
+        { "type": "compiles" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}
