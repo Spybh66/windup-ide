@@ -2,6 +2,7 @@ import type * as vscode from 'vscode'
 import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
+import { FUEL_SETTING } from '../fieldfuel'
 import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
 import { KEYS_NOTE, OPERATOR_NOTE, renderDsPanel } from './panel'
 
@@ -260,6 +261,8 @@ export function registerDriverStation(api: typeof vscode): void {
   api.commands.registerCommand('wpilib.ds.practice', startPractice)
   // A caller such as a lesson passes true or false to set it; the command palette passes nothing and toggles
   api.commands.registerCommand('wpilib.ds.toggleKeyboard', (on?: unknown) => setKeyboard(typeof on === 'boolean' ? on : !keyboard))
+  const setFuel = (on: boolean) => void api.workspace.getConfiguration().update(FUEL_SETTING, on, api.ConfigurationTarget.Global)
+  api.workspace.onDidChangeConfiguration((event) => event.affectsConfiguration(FUEL_SETTING) && render())
   registerCustomView({
     id: VIEW_ID,
     name: 'Driver Station',
@@ -299,6 +302,8 @@ export function registerDriverStation(api: typeof vscode): void {
         disable: () => apply({ type: 'disable' }),
         estop: () => apply({ type: 'estop' }),
         setKeyboard,
+        fuel: () => api.workspace.getConfiguration().get(FUEL_SETTING) === true,
+        setFuel,
         setStation(next) {
           station = next
           if (host.status() === 'running') host.send(dsMessage(state, station))

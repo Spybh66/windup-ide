@@ -22,6 +22,9 @@ export interface DsPanelModel {
   disable(): void
   estop(): void
   setKeyboard(on: boolean): void
+  /** Whether fuel lies on the simulated field. */
+  fuel(): boolean
+  setFuel(on: boolean): void
   /** The part of the practice match now running, or undefined when none is. */
   practice(): PracticePhase | undefined
   practiceTimes(): PracticeTimes
@@ -156,6 +159,13 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
   const practiceNote = make('div', 'ds-note')
   group('Practice match', row(practice), row(autoSeconds.wrap, teleopSeconds.wrap), practiceNote)
 
+  const fuel = make('input')
+  fuel.type = 'checkbox'
+  fuel.addEventListener('change', () => model.setFuel(fuel.checked))
+  const fuelLabel = make('label')
+  fuelLabel.append(fuel, 'Put fuel on the field')
+  group('Field', fuelLabel, make('div', 'ds-note', 'For a robot with the KitBot rollers. It appears once the program reports where the robot is, and AdvantageScope draws it from the topic /FieldFuel/Positions.'))
+
   const PHASES = { autonomous: 'Autonomous', gap: 'Pause before teleop', teleop: 'Teleop', done: 'Match over' }
   const update = () => {
     const state = model.state()
@@ -175,6 +185,7 @@ export function renderDsPanel(container: HTMLElement, model: DsPanelModel): { di
     station.disabled = !running
     station.value = model.station() ?? ''
     keyboard.checked = model.keyboard()
+    fuel.checked = model.fuel()
     const phase = model.practice()
     practice.textContent = phase ? 'Stop the practice match' : 'Start a practice match'
     practice.disabled = !running || state.estopped

@@ -23,6 +23,7 @@ import { recordOutput } from '../learn/evidence'
 import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
+import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
 import { realGitFolder } from '../workspace'
@@ -90,6 +91,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
               default: DEFAULT_SIM_VIEW,
               markdownDescription: 'What opens when a simulation starts. The Simulation GUI is still what enables the robot, so `advantagescope` alone suits a program that needs no Driver Station input.'
             },
+            ...FUEL_PROPERTIES,
             'wpilib.vendorProxy': {
               type: 'string',
               default: 'https://frc-proxy.project516.dev',
@@ -271,6 +273,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerCopilot(gitHandle, createAgentTerminal(api, services, gitHandle)).catch((error: unknown) => host.log(`GitHub Copilot did not start: ${String(error)}\n`))
 
   registerDriverStation(api)
+  registerFieldFuel(api)
   registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api, {

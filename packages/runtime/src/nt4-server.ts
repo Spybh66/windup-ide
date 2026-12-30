@@ -261,13 +261,13 @@ export class Nt4Server {
     return [...this.topics.values()];
   }
 
-  /** Sets a value from an in-page tool, as a dashboard would. */
-  publish(name: string, type: string, value: NtValue): void {
+  /** Sets a value from an in-page tool, as a dashboard would. `toRobot: false` keeps it from the robot program. */
+  publish(name: string, type: string, value: NtValue, { toRobot = true }: { toRobot?: boolean } = {}): void {
     let topic = this.topics.get(name);
     if (!topic) topic = this.create(name, type, {});
     if (topic.type !== type) return;
     this.setValue(topic, value, this.now(), undefined);
-    this.forwardToRobot(topic, value);
+    if (toRobot) this.forwardToRobot(topic, value);
   }
 
   private coveredBy(sub: Subscription): Topic[] {

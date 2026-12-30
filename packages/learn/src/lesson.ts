@@ -46,6 +46,8 @@ export type StepAction =
   | { type: 'enable'; mode: 'teleop' | 'autonomous' }
   // Turns on keyboard driving, so the keyboard stands in for a gamepad
   | { type: 'keyboard' }
+  // Puts fuel on the simulated field
+  | { type: 'fuel' }
   // Opens AdvantageScope with a layout file of the track, named without .json
   | { type: 'layout'; name: string }
 
@@ -161,6 +163,7 @@ function actionProblems(action: unknown, where: string): string[] {
       ]
     case 'simulate':
     case 'keyboard':
+    case 'fuel':
       return []
     case 'enable':
       return action.mode === 'teleop' || action.mode === 'autonomous' ? [] : [`${where}: mode must be teleop or autonomous`]

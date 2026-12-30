@@ -10,13 +10,15 @@ fork, never upstream. Commits follow Conventional Commits. `pnpm lint`, `pnpm ch
 
 ## Suggested first
 
-Two gamepads from the keyboard. It removes a workaround the lessons carry today.
+The lessons that use the newer checks and buttons, with the fuel buttons moved to an operator gamepad. Everything they
+need is built.
 
 ## Lesson panel
 
 ### Lessons that use the newer checks and buttons
 
-- Gap: no lesson has a `question` check, a `layout` button, or an `nt` check with `field`, `latest` or `forSeconds`.
+- Gap: no lesson has a `question` or `junit` check, a `layout` or `fuel` button, or an `nt` check with `field`, `latest`
+  or `forSeconds`. The fuel mechanism is on the driver's gamepad, and the operator's keys play gamepad 1.
   `lessons/README.md` does not describe them. `docs/operations/fork.md` does.
 - Done: the KitBot track has a layout file, the lessons that describe AdvantageScope in words have its button, and the
   checks that could not say "back to zero" use `latest`.
@@ -27,56 +29,94 @@ Two gamepads from the keyboard. It removes a workaround the lessons carry today.
 - Done: a page that reads several saved progress files and shows who is on which lesson. No server and no
   accounts.
 
+### Predict, then run
+
+- Gap: a step can ask a question, and nothing compares the learner's guess with what the robot then does.
+- Done: a check that asks for a number, such as how far the robot will go in two seconds, and shows it beside the
+  measured one.
+
+### Find the bug
+
+- Gap: every lesson adds code. None hands over a program with a fault, which is most of what a team does in April.
+- Done: a lesson type whose starting code has one planted fault, with checks on what the robot does and hints that
+  teach where to look: the terminal, the logged values, then the code.
+
+### Checkpoints the learner can return to
+
+- Gap: going back means the `lesson-backup` folder, by hand.
+- Done: the panel keeps a copy of the lesson's files as each step is passed, and offers to go back to one.
+
 ## Simulator and Driver Station
-
-### Two gamepads from the keyboard
-
-- Gap: the keyboard is gamepad 0 only (`apps/ide/src/driverstation/core.ts`, lines 110 to 128). The KitBot's own
-  code uses a driver and an operator controller, so the lessons put everything on one.
-- Done: a second key set drives gamepad 1, the panel shows both, and the KitBot track can move the fuel buttons to
-  an operator controller.
-
-### D-pad
-
-- Gap: `>povs` is always `[0]`, from the keyboard and from a real controller (`core.ts`, near line 193).
-- Done: POV values from a real controller's D-pad and from four keys.
 
 ### A simulated gyro for the swerve drive
 
-- Gap: the handed-out drive is built with an empty gyro in simulation, so heading comes from wheel odometry and
-  drifts a few degrees at start.
-- Where: `lessons/kitbot-2026/shared/src/main/java/frc/robot/subsystems/drive/DriveConstants.java` (`get()`), and
-  the gyro classes in `frc/lib/io/gyro`. The source of these files is the team's W8-Library, so the change belongs
-  there first.
-- Done: a simulated gyro that integrates the measured turn rate, and a lesson line that says so.
+- Gap: the handed-out drive is built with an empty gyro in simulation, so `Drive/Gyro` logs nothing and heading comes
+  from the wheels alone.
+- Measured in the finished KitBot program: the heading stays the same to a hundredth of a degree while driving forward
+  and sideways, also after a turn. A gyro that adds up the turn rate the wheels report would agree with them always, so
+  it would add a log entry and no better heading.
+- Where: `DriveConstants.get()` and `frc/lib/io/gyro` in the handed-out files. Their source is the team's W8-Library,
+  so the change belongs there first.
+- Done: wheels that slip in simulation and a gyro that does not, so a lesson can show why a robot has one.
 
-### Game pieces on the field
+### The robot against the field
 
-- Gap: the 3D field shows the robot and nothing it can pick up.
-- Done: fuel on the field that the intake collects and the launcher throws, logged as poses so AdvantageScope
-  draws them, with a count of scored pieces a lesson can check.
+- Gap: the simulated robot drives through walls and hubs. Fuel (`apps/ide/src/fieldfuel`) is pushed by the robot and
+  pieces pass through each other.
+- Done: the robot stops at what it hits. This needs the drive simulation to take a position from outside.
 
-### Alliance and starting position
+### Record a drive and play it again
 
-- Done: the Driver Station panel picks red or blue and a station number, the robot program reads them, and a
-  lesson teaches the flip for field-relative driving on the red alliance.
+- Gap: tuning means driving by hand, a little differently each time.
+- Done: the Driver Station records the gamepads and the mode with their times, and plays them back, so two versions of
+  the code meet the same input. The state to send is already in one place (`sendGamepads` in
+  `apps/ide/src/driverstation/index.ts`).
 
-### Battery sag on the Driver Station
+### Faults on purpose
 
-- Done: the panel shows the simulated battery voltage and marks a brownout.
+- Gap: nothing ever breaks in simulation.
+- Done: Driver Station switches for a weak battery, a motor that does not answer and a lost gamepad, for the lessons on
+  alerts and fault checking.
+
+### A score and a match summary
+
+- Gap: a practice match ends with nothing to look at. The fuel in each hub is counted.
+- Done: after a practice match the panel shows fuel scored in autonomous and teleop, the lowest battery voltage and
+  the brownouts, and keeps the best of the day.
+
+### Brownouts the robot feels
+
+- Gap: the panel marks a brownout and the robot program is not told: `HALImpl.getBrownedOut()` always gives false.
+- Done: the shim follows the voltage with the program's own limits and turns outputs off, as a Systemcore does.
 
 ## Editor
 
-- Run unit tests from the lesson panel, with a result per test (the `junit` check type exists and no KitBot lesson
-  uses it).
-- Share a project by link, and open a project from a GitHub repository.
-- Plain-words help for compiler errors.
+### Projects from a link in a class
+
+- Gap: a link that holds a project (`apps/ide/src/frc/projectLink.ts`) is long, 82,000 characters for the finished
+  KitBot program.
+- Done: a link that holds only what differs from a lesson's code, which is short enough for a chat message, so a
+  student can send a mentor the step they are stuck on.
+
+### Tests from the editor
+
+- Gap: a lesson lists the result of each unit test. Outside lessons the results are lines in the terminal.
+- Done: the Testing view shows them, with a run button beside each test. `parseTestResults` in `packages/learn` reads
+  the results.
+
+### Crashes in plain words
+
+- Gap: compiler errors are explained (`apps/ide/src/frc/compilerHelp.ts`). A program that crashes prints a stack trace.
+- Done: the first line of the trace that is the team's own code is a link, with a sentence on what the common
+  exceptions mean.
 
 ## Team use
 
 - Rename the product. The page still says "FRC Dev WASM".
 - A landing page with the team's tracks, colours and this season's robot model.
 - Deploy to a real robot from the browser. Whether this is possible is not known.
+- A match checklist: a page that builds the code, runs its tests and lists what is still set for simulation or another
+  robot, before the code goes on the real one.
 
 ## Lessons not written
 

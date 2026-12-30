@@ -4,6 +4,7 @@ import { back, check, currentStep, exportProgress, hint, importProgress, isCompl
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
+import { FUEL_SETTING } from '../fieldfuel'
 import { plainText } from '../plainText'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
@@ -139,6 +140,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       return void (await host.simulate())
     }
     if (action.type === 'enable') return void (await api.commands.executeCommand(action.mode === 'teleop' ? 'wpilib.ds.enableTeleop' : 'wpilib.ds.enableAutonomous'))
+    if (action.type === 'fuel') return void (await api.workspace.getConfiguration().update(FUEL_SETTING, true, api.ConfigurationTarget.Global))
     if (action.type === 'keyboard') return void (await api.commands.executeCommand('wpilib.ds.toggleKeyboard', true))
     if (action.type === 'layout') {
       const layout = open?.entry.layout(action.name)
@@ -223,7 +225,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   const actionLabel = (action: StepAction): string =>
-    ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', layout: 'Open AdvantageScope' })[action.type]
+    ({ open: 'Show the file', insert: 'Add the code for me', add: 'Add the file for me', simulate: 'Simulate', enable: action.type === 'enable' && action.mode === 'autonomous' ? 'Enable autonomous' : 'Enable teleop', keyboard: 'Use the keyboard as a gamepad', fuel: 'Put fuel on the field', layout: 'Open AdvantageScope' })[action.type]
 
   // Progress lives in this browser's storage. A file carries it to another browser or computer.
   function saveProgress(): void {

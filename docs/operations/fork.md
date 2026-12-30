@@ -66,10 +66,33 @@ The key carries AdvantageScope's version. Open every layout again after Advantag
 ## Driver Station
 
 `apps/ide/src/driverstation` adds Driver Station commands (enable teleop, autonomous or test, disable, emergency
-stop) and a status bar item that shows the robot state while a simulation runs. Keyboard driving maps W A S D and
-the arrow keys to the two sticks of joystick 0, and takes the real Driver Station keys: Enter disables, Space
-e-stops, and `[` `]` `\\` held together enable. It sends the same `DriverStation` and `Joystick` bridge messages as
+stop) and a status bar item that shows the robot state while a simulation runs. Keyboard driving plays gamepad 0 with
+the driver's keys and gamepad 1 with the operator's (`DRIVER_KEYS` and `OPERATOR_KEYS` in `core.ts`, listed for users in
+`docs/user/driver-station.md`), and takes the real Driver Station keys: Enter disables, Space
+e-stops, and `[` `]` `\\` held together enable. A real controller takes gamepad 1 from the operator's keys. The panel shows
+the battery from the `Systemcore` device's `>vin_voltage`. It sends the same `DriverStation` and `Joystick` bridge messages as
 the Simulation GUI. Both can be open at once, and the one that sent last wins.
+
+## Fuel on the field
+
+`apps/ide/src/fieldfuel` simulates fuel, the 2026 game piece, beside a running program when `wpilib.fieldFuel` is on. The
+Driver Station panel and a lesson's `fuel` button set it. The robot program has no code for it: the page reads the
+robot's pose and its two rollers from NetworkTables and publishes under `/FieldFuel`:
+
+| Topic | Value |
+| --- | --- |
+| `Positions` | every piece on the field, as `Translation3d[]`. An AdvantageScope 3D field draws it as a game piece |
+| `Held` | pieces in the robot. It starts with 8 and holds 30 |
+| `ScoredBlue`, `ScoredRed` | pieces that fell into each hub, which an `nt` check can read |
+
+`wpilib.fieldFuelTopics` names the topics it reads, by default those of the KitBot lessons. Intake is the launcher
+pulling in with the feeder turning back, a launch is both turning forward, and the launcher's speed sets how far the
+fuel goes. Facing a hub, a launcher at 65 turns per second scores from 2.5 to 3 meters and one at 78, its full speed at
+the KitBot's launch voltage, from 4 to 4.5, so fuel sent before the launcher is up to speed falls short. Nothing is published
+before the program reports a pose, because the server takes the robot's clock from its first value.
+
+It leaves out a lot: pieces pass through each other, the robot drives through a hub, and the count, the hopper's size
+and the launch angle are plausible numbers, not measured ones.
 
 ## Lessons
 
@@ -101,8 +124,7 @@ What the checks look at:
 There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
 and `console` checks. `kitbot-2026` has fourteen lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a
 swerve drive with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the
-number topics AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check, so neither
-runs in an IDE through a lesson.
+number topics AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check.
 
 The KitBot's drive is four swerve modules. Its code is the files under `src/main/java/frc`, which come from the
 team's W8-Library. The lessons hand them out and never have the learner change them: the learner writes the

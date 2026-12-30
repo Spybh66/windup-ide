@@ -44,7 +44,7 @@ test('problems name the place and the rule', () => {
   bad.steps[1].id = 'read'
   bad.steps[1].checks.push({ type: 'source', file: '../secrets.txt', contains: 'x' }, { type: 'nt', topic: 'Pose', op: '~', value: 1 }, { type: 'telepathy' })
   bad.steps[2].text = '/etc/passwd'
-  bad.steps[2].actions = [{ type: 'open', file: '/abs' }, { type: 'dance' }, { type: 'enable', mode: 'test' }, { type: 'enable', mode: 'teleop' }]
+  bad.steps[2].actions = [{ type: 'open', file: '/abs' }, { type: 'dance' }, { type: 'enable', mode: 'test' }, { type: 'enable', mode: 'teleop' }, { type: 'fuel' }]
   const problems = lessonProblems(bad)
   for (const expected of [
     'id: must be lower case words joined by hyphens',

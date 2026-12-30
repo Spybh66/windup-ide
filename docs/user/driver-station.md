@@ -25,6 +25,17 @@ not read.
 The voltage only moves when the robot program works it out from the current its motors draw, as the KitBot track's
 program does. Until then the panel says **Not reported**.
 
+## Fuel on the field
+
+**Put fuel on the field** adds this season's game piece to the simulation, for a robot with the KitBot's two rollers.
+Drive into fuel with the intake running to collect it, and launch it at a hub to score. A robot starts with 8 pieces.
+The fuel appears once the program reports where the robot is.
+
+AdvantageScope draws it: drag `/FieldFuel/Positions` onto a 3D field, where it is a game piece. `Held`, `ScoredBlue`
+and `ScoredRed` beside it are the counts. Shots land when the launcher's speed fits the distance, 3 to 4 meters from
+the hub for the KitBot's numbers. It is a simple model: pieces pass through each other, and the robot can drive
+through a hub.
+
 ## Practice match
 
 **Start a practice match** runs autonomous, a pause of one second with the robot disabled, then teleop, and
