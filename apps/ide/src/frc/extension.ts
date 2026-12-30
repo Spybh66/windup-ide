@@ -16,6 +16,7 @@ import { closeSimGui, getSimFrame, openSimGui } from './simView'
 import { DEFAULT_SIM_VIEW, SIM_VIEWS, simViews } from './advantageScopeHost'
 import { showAdvantageScope } from './advantageScopeView'
 import { DS_COMMANDS, registerDriverStation } from '../driverstation'
+import { ABOUT_COMMANDS, registerAbout } from './about'
 import { startDevBridge } from '../devbridge'
 import { LEARN_COMMANDS, registerLearn } from '../learn'
 import { recordOutput } from '../learn/evidence'
@@ -51,7 +52,7 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         { command: 'wpilib.openRobotProject', title: 'Open Robot Project', category: CATEGORY },
         { command: 'wpilib.stopSimulation', title: 'Stop Robot Simulation', category: CATEGORY },
         { command: 'wpilib.openSimGui', title: 'Open Simulation GUI', category: CATEGORY },
-        ...DS_COMMANDS, ...LEARN_COMMANDS,
+        ...DS_COMMANDS, ...LEARN_COMMANDS, ...ABOUT_COMMANDS,
         ...(ownStartTool ? [{ command: 'wpilib.startTool', title: 'Start Tool', category: CATEGORY }] : []),
         { command: IMPORT_VENDOR_JARS, title: 'Import Vendor Jars from Disk', category: CATEGORY },
         { command: 'wpilib.importZip', title: 'Import Project from Zip', category: CATEGORY },
@@ -267,6 +268,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerCopilot(gitHandle, createAgentTerminal(api, services, gitHandle)).catch((error: unknown) => host.log(`GitHub Copilot did not start: ${String(error)}\n`))
 
   registerDriverStation(api)
+  registerAbout(api)
   // A lesson named in the address opens here and keeps the bridge from starting
   registerLearn(api, { build: () => services.build(), test: (tests) => services.test({ tests }), simulate: () => services.simulate() })
   startDevBridge(api, {

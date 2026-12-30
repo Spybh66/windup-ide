@@ -101,6 +101,8 @@ jobs:
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter @frc-dev-wasm/ide test:learn-catalog
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm --filter @frc-dev-wasm/ide test:about
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/fileops.mjs
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/ide/tests/ghcli.mjs

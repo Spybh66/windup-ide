@@ -65,8 +65,19 @@ function commit(): string {
   }
 }
 
+// Where this build's source is, for the About dialog: the repository CI builds from, or the clone's origin
+function source(): string {
+  if (process.env.GITHUB_REPOSITORY) return `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}`
+  try {
+    return execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim()
+  } catch {
+    return ''
+  }
+}
+
 export default defineConfig({
   define: {
+    __APP_SOURCE__: JSON.stringify(source()),
     __APP_VERSION__: JSON.stringify(`${version}${process.env.FRC_DEV_CHANNEL ? `-${process.env.FRC_DEV_CHANNEL}` : ''} (${commit()})`),
     __APP_DATE__: JSON.stringify(new Date().toISOString())
   },
