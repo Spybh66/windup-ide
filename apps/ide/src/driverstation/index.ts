@@ -1,5 +1,6 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
+import { plainText } from '../plainText'
 import { DISABLED, DsKeys, KeyboardJoystick, describe, dsMessage, isDriveKey, reduce, type DsState, type RobotMode } from './core'
 
 // A small Driver Station for the running simulation: enable, disable, e-stop and keyboard driving, without the
@@ -112,7 +113,7 @@ export function registerDriverStation(api: typeof vscode): void {
       listen()
       // Tool tabs opened later get the listeners too
       scan = window.setInterval(listen, 2000)
-      void api.window.showInformationMessage(KEYBOARD_HELP)
+      void api.window.showInformationMessage(plainText(KEYBOARD_HELP))
     } else {
       release()
     }
