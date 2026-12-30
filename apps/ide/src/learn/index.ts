@@ -66,7 +66,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
 
   async function act(action: StepAction): Promise<void> {
-    if (action.type === 'simulate') return void (await api.commands.executeCommand('wpilibcore.simulateCode'))
+    if (action.type === 'simulate') {
+      await api.workspace.saveAll(false)
+      return void (await host.simulate())
+    }
     if (action.type === 'layout') return
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')

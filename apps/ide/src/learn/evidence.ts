@@ -80,6 +80,8 @@ export interface LearnHost {
   build(): Promise<boolean>
   /** Builds, then runs the tests that match, or all of them. Resolves to true when every one passed. */
   test(tests?: string[]): Promise<boolean>
+  /** Builds and starts the simulation without asking which extensions to run. */
+  simulate(): Promise<boolean>
 }
 
 export async function gather(api: typeof vscode, host: LearnHost, step: Step, nt: NonNullable<Evidence['nt']>): Promise<Evidence> {
