@@ -1,0 +1,53 @@
+{
+  "id": "count-the-loops",
+  "title": "Variables: count the loops",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["hello-robot"],
+  "steps": [
+    { "id": "why", "title": "Why a robot needs memory", "text": "steps/why.md" },
+    {
+      "id": "declare",
+      "title": "Make a variable",
+      "text": "steps/declare.md",
+      "hints": [
+        "The line goes right after `public class Robot extends TimedRobot {`, before any block starts.",
+        "The whole line is `int loops = 0;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/frc/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "\\bint\\s+loops\\s*(=\\s*0\\s*)?;" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "add-one",
+      "title": "Add one, every loop",
+      "text": "steps/add-one.md",
+      "hints": [
+        "Find `public void robotPeriodic() {}` and put the new line between its `{` and `}`.",
+        "It becomes `public void robotPeriodic() { loops = loops + 1; }`."
+      ],
+      "checks": [
+        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "loops\\s*=\\s*loops\\s*\\+\\s*1\\s*;|loops\\s*\\+=\\s*1\\s*;|loops\\+\\+\\s*;|\\+\\+loops\\s*;" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "print-seconds",
+      "title": "Print once each second",
+      "text": "steps/print-seconds.md",
+      "hints": [
+        "The `if` line goes inside `robotPeriodic`, after the line that adds one.",
+        "The block reads `{ loops = loops + 1; if (loops % 50 == 0) { System.out.println(\"Seconds: \" + loops / 50); } }`.",
+        "Simulate and wait until the terminal shows `Seconds: 3`."
+      ],
+      "actions": [{ "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/frc/robot/Robot.java", "matches": "loops\\s*%\\s*50\\s*==\\s*0" },
+        { "type": "console", "contains": "Seconds: 3" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

@@ -55,3 +55,11 @@ test('problems name the file', () => {
   }
   assert.match(checkLessons(path.join(root, 'none'))[0], /has no tracks/)
 })
+
+test('source checks must pass on the solution', () => {
+  const checked = (contains) => lesson('a', { steps: [{ id: 'a', title: 'A', text: 'steps/a.md', checks: [{ type: 'source', file: 'A.java', contains }] }] })
+  const files = { 't/track.json': { id: 't', title: 'T', lessons: ['01-a'] }, 't/01-a/steps/a.md': '# A\n' }
+  assert.deepEqual(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int a'), 't/01-a/solution/A.java': 'int a = 1;' })), [])
+  assert.match(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int b'), 't/01-a/solution/A.java': 'int a = 1;' }))[0], /step a has a source check that fails on the solution/)
+  assert.match(checkLessons(tree({ ...files, 't/01-a/lesson.json': checked('int a') }))[0], /which the solution folder does not have/)
+})

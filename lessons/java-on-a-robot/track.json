@@ -2,5 +2,5 @@
   "id": "java-on-a-robot",
   "title": "Java from zero, on a robot",
   "summary": "Learn Java by making a simulated robot do things. No programming experience needed.",
-  "lessons": ["01-hello-robot"]
+  "lessons": ["01-hello-robot", "02-count-the-loops"]
 }

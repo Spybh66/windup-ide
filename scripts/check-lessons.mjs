@@ -1,8 +1,9 @@
 // Checks every lesson under lessons/: the track file, each lesson.json against the lesson format, and that every
-// file a lesson names is there. Run by CI, and by `pnpm check-lessons`.
+// file a lesson names is there. A lesson's solution folder holds the code a learner ends with, and every source
+// check must pass on it. Run by CI, and by `pnpm check-lessons`.
 import fs from 'node:fs'
 import path from 'node:path'
-import { lessonProblems } from '../packages/learn/src/index.ts'
+import { evaluate, lessonProblems } from '../packages/learn/src/index.ts'
 
 const readJson = (file) => {
   try {
@@ -55,6 +56,12 @@ export function checkLessons(root) {
         const textFile = path.join(root, trackName, folder, step.text)
         if (!fs.existsSync(textFile)) problems.push(`${lessonFile}: step ${step.id} names ${step.text}, which is missing`)
         else if (!fs.readFileSync(textFile, 'utf8').startsWith('# ')) problems.push(`${textFile}: must start with a "# " heading`)
+        for (const check of step.checks ?? []) {
+          if (check.type !== 'source') continue
+          const solution = path.join(root, trackName, folder, 'solution', check.file)
+          if (!fs.existsSync(solution)) problems.push(`${lessonFile}: step ${step.id} checks ${check.file}, which the solution folder does not have`)
+          else if (!evaluate(check, { files: { [check.file]: fs.readFileSync(solution, 'utf8') } }).passed) problems.push(`${lessonFile}: step ${step.id} has a source check that fails on the solution`)
+        }
       }
     }
   }
