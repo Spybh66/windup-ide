@@ -1,0 +1,192 @@
+import type * as vscode from 'vscode'
+import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vscode-workbench-service-override/common'
+import { back, check, currentStep, hint, isComplete, isStepDone, next, renderMarkdown, restore, type CheckResult, type Progress, type StepAction } from '@frc-dev-wasm/learn'
+import { catalog, findLesson, type CatalogLesson } from './catalog'
+import { gather, projectFile, recordLesson } from './evidence'
+
+// The lesson sidebar: one step of a lesson at a time, with its checks. It opens from ?lesson=<id> in the page
+// address or from the "Open Lesson" command.
+
+const CATEGORY = 'Lessons'
+export const LEARN_COMMANDS = [
+  { command: 'wpilib.learn.open', title: 'Open Lesson', category: CATEGORY },
+  { command: 'wpilib.learn.restart', title: 'Restart This Lesson', category: CATEGORY }
+]
+const VIEW_ID = 'wpilib.learn.view'
+const STORAGE_PREFIX = 'frc-dev-wasm.lesson.'
+
+const STYLE = `
+.lesson { padding: 12px 16px 24px; line-height: 1.5; user-select: text; }
+.lesson h1 { font-size: 1.35em; margin: 0 0 8px; }
+.lesson pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; }
+.lesson code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; }
+.lesson .lesson-where { color: var(--vscode-descriptionForeground); font-size: 0.9em; margin-bottom: 8px; }
+.lesson .lesson-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lesson button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; font: inherit; }
+.lesson button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.lesson button:disabled { opacity: 0.5; cursor: default; }
+.lesson .lesson-result { margin: 4px 0; padding-left: 22px; position: relative; }
+.lesson .lesson-result::before { position: absolute; left: 0; font-weight: bold; }
+.lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
+.lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
+.lesson .lesson-hint { border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); padding: 6px 10px; margin: 8px 0; }
+`
+
+interface Open {
+  entry: CatalogLesson
+  progress: Progress
+  results: CheckResult[]
+  hints: string[]
+  recorder: ReturnType<typeof recordLesson>
+}
+
+export function registerLearn(api: typeof vscode): void {
+  let open: Open | undefined
+  let body: HTMLElement | undefined
+  let registered = false
+
+  const save = () => open && localStorage.setItem(STORAGE_PREFIX + open.entry.lesson.id, JSON.stringify(open.progress))
+  const update = (progress: Progress, results: CheckResult[] = [], hints: string[] = []) => {
+    if (!open) return
+    open = { ...open, progress, results, hints }
+    save()
+    render()
+  }
+
+  async function act(action: StepAction): Promise<void> {
+    if (action.type === 'simulate') return void (await api.commands.executeCommand('wpilibcore.simulateCode'))
+    if (action.type === 'layout') return
+    const uri = projectFile(api, action.file)
+    if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
+    const editor = await api.window.showTextDocument(uri, { preview: false })
+    if (action.type === 'open') {
+      if (action.line) editor.revealRange(new api.Range(action.line - 1, 0, action.line - 1, 0), api.TextEditorRevealType.InCenter)
+      return
+    }
+    const at = editor.document.getText().indexOf(action.after)
+    if (at === -1) return void api.window.showWarningMessage('The place for this code was not found. Type it in by hand.')
+    const line = editor.document.positionAt(at + action.after.length).line
+    await editor.edit((edit) => edit.insert(new api.Position(line + 1, 0), `${action.text}\n`))
+  }
+
+  const ACTION_LABELS: Record<StepAction['type'], string> = { open: 'Show the file', insert: 'Add the code for me', simulate: 'Simulate', layout: '' }
+
+  function render(): void {
+    if (!body || !open) return
+    const { entry, progress, results, hints } = open
+    const { lesson } = entry
+    const step = currentStep(lesson, progress)
+    const done = isStepDone(lesson, progress)
+    const last = progress.step === lesson.steps.length - 1
+
+    const root = document.createElement('div')
+    root.className = 'lesson'
+    const where = document.createElement('div')
+    where.className = 'lesson-where'
+    where.textContent = `${lesson.title} · step ${progress.step + 1} of ${lesson.steps.length}`
+    const text = document.createElement('div')
+    // renderMarkdown escapes all text of the lesson file
+    text.innerHTML = renderMarkdown(entry.text(step.id))
+    root.append(where, text)
+
+    const button = (label: string, run: () => void | Promise<void>, primary = false, disabled = false) => {
+      const element = document.createElement('button')
+      element.textContent = label
+      element.disabled = disabled
+      if (primary) element.className = 'primary'
+      element.addEventListener('click', () => void run())
+      return element
+    }
+    const row = (...children: HTMLElement[]) => {
+      const element = document.createElement('div')
+      element.className = 'lesson-row'
+      element.append(...children)
+      if (children.length) root.append(element)
+    }
+
+    row(...(step.actions ?? []).filter((action) => ACTION_LABELS[action.type]).map((action) => button(ACTION_LABELS[action.type], () => act(action))))
+
+    for (const shown of hints) {
+      const element = document.createElement('div')
+      element.className = 'lesson-hint'
+      element.innerHTML = renderMarkdown(shown)
+      root.append(element)
+    }
+    for (const result of results) {
+      const element = document.createElement('div')
+      element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`
+      element.textContent = result.message
+      root.append(element)
+    }
+    if (last && isComplete(lesson, progress)) {
+      const element = document.createElement('p')
+      element.textContent = 'Lesson complete.'
+      root.append(element)
+    }
+
+    const hasChecks = !!step.checks?.length
+    row(
+      button('Back', () => update(back(progress)), false, progress.step === 0),
+      ...(hasChecks ? [button(done ? 'Check again' : 'Check', runCheck, !done)] : []),
+      ...(step.hints?.length ? [button('Hint', () => (({ progress: p, hints: h }) => update(p, results, h))(hint(lesson, progress)), false, hints.length >= step.hints.length)] : []),
+      ...(last ? [] : [button('Next', () => update(next(lesson, progress)), done, !done)])
+    )
+    body.replaceChildren(root)
+  }
+
+  async function runCheck(): Promise<void> {
+    if (!open) return
+    const { entry, progress, hints, recorder } = open
+    const evidence = await gather(api, currentStep(entry.lesson, progress), recorder.samples())
+    const outcome = check(entry.lesson, progress, evidence)
+    update(outcome.progress, outcome.results, hints)
+  }
+
+  function show(entry: CatalogLesson, fresh = false): void {
+    open?.recorder.dispose()
+    let saved: unknown = null
+    try {
+      saved = fresh ? null : JSON.parse(localStorage.getItem(STORAGE_PREFIX + entry.lesson.id) ?? 'null')
+    } catch {
+      // Stored progress that does not parse starts the lesson over
+    }
+    open = { entry, progress: restore(entry.lesson, saved), results: [], hints: [], recorder: recordLesson(entry.lesson) }
+    save()
+    if (!registered) {
+      registered = true
+      registerCustomView({
+        id: VIEW_ID,
+        name: 'Lesson',
+        location: ViewContainerLocation.AuxiliaryBar,
+        default: true,
+        renderBody(container) {
+          const style = document.createElement('style')
+          style.textContent = STYLE
+          body = document.createElement('div')
+          container.append(style, body)
+          render()
+          return { dispose: () => (body = undefined) }
+        }
+      })
+    }
+    render()
+    void api.commands.executeCommand(`${VIEW_ID}.focus`)
+    const first = currentStep(entry.lesson, open.progress).actions?.find((action) => action.type === 'open')
+    if (first) void act(first)
+  }
+
+  api.commands.registerCommand('wpilib.learn.open', async () => {
+    const picked = await api.window.showQuickPick(
+      catalog().map((entry) => ({ label: entry.lesson.title, description: entry.track, entry })),
+      { placeHolder: 'Choose a lesson' }
+    )
+    if (picked) show(picked.entry)
+  })
+  api.commands.registerCommand('wpilib.learn.restart', () => {
+    if (open) show(open.entry, true)
+  })
+
+  const wanted = new URLSearchParams(window.location.search).get('lesson')
+  const entry = wanted ? findLesson(wanted) : undefined
+  if (entry) show(entry)
+}

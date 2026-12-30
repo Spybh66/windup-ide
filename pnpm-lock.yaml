@@ -359,6 +359,9 @@ importers:
       '@frc-dev-wasm/git-wasm':
         specifier: workspace:*
         version: link:../../packages/git-wasm
+      '@frc-dev-wasm/learn':
+        specifier: workspace:*
+        version: link:../../packages/learn
       '@frc-dev-wasm/runtime':
         specifier: workspace:*
         version: link:../../packages/runtime

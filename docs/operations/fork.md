@@ -65,8 +65,23 @@ the steps and survives a reload. It has no browser or editor imports and is test
 `track.json` gives the order. `pnpm check-lessons` validates all of them, and CI runs it through `test:scripts`.
 Lesson files are JSON, not YAML, so the checker needs no parser dependency.
 
-The sidebar that shows a lesson and the code that gathers evidence for the checks are not written yet. The one
-lesson so far, `hello-robot`, has not been walked through in a built IDE.
+`apps/ide/src/learn` shows a lesson in the secondary side bar. It opens from `?lesson=<id>` in the page address or
+from the command `Lessons: Open Lesson`, and keeps progress in the browser's local storage. A lesson works on the
+project that is open: it does not create one yet.
+
+What the checks look at:
+
+| Check | Evidence |
+| --- | --- |
+| `source` | the saved file in the open project |
+| `compiles` | no error from the Java language server in the project's `.java` files. No build is run |
+| `console` | text written to the WPILib terminal since the simulation last started |
+| `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable |
+| `hal` | the simulation host's device snapshot |
+| `junit` | not gathered yet, so this check always asks the learner to run the tests |
+
+None of the sidebar has run in a built IDE yet, and the one lesson so far, `hello-robot`, has not been walked
+through.
 
 ## Not set up yet
 
