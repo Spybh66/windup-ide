@@ -13,6 +13,7 @@
     "test:compiler": "node test/compiler.mjs",
     "test:limit": "node test/limit.mjs",
     "test:gradle": "node test/gradle.mjs",
+    "test:codestyle": "node test/codestyle.mjs",
     "test:gversion": "node test/gversion.mjs",
     "test:logs": "node test/logs.mjs",
     "test:project": "node test/project.mjs",

@@ -1,0 +1,481 @@
+{
+  "id": "use-the-team-library",
+  "title": "Actuators: build on the team library",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "checkpoint": [
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOTalonFX.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "Why teams share code",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "ports",
+      "title": "A port that knows its bus",
+      "text": "steps/ports.md",
+      "hints": [
+        "Both lines keep their numbers, 15 and 16. The type changes from `int` to `Device.CAN`.",
+        "The first line is `public static final Device.CAN LAUNCHER = new Device.CAN(15, Device.ONBOARD_CAN_BUS);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "Device\\s*\\.\\s*CAN\\s+LAUNCHER\\s*=\\s*new\\s+Device\\s*\\.\\s*CAN\\s*\\(\\s*15\\s*,\\s*Device\\s*\\.\\s*ONBOARD_CAN_BUS\\s*\\)\\s*;",
+          "label": "the launcher has a port with an ID and a bus"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "Device\\s*\\.\\s*CAN\\s+FEEDER\\s*=\\s*new\\s+Device\\s*\\.\\s*CAN\\s*\\(\\s*16\\s*,\\s*Device\\s*\\.\\s*ONBOARD_CAN_BUS\\s*\\)\\s*;",
+          "label": "the feeder has a port with an ID and a bus"
+        }
+      ]
+    },
+    {
+      "id": "gains",
+      "title": "Gains in amps",
+      "text": "steps/gains.md",
+      "hints": [
+        "Delete four lines: the two constants and the comment above each.",
+        "The line is `public static final PID LAUNCHER_PID = new PID(6.0, 0.0, 0.0).withV(0.12);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "insert",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "after": "package first.robot.subsystems.fuel;",
+          "text": "\nimport static org.wpilib.units.Units.KilogramSquareMeters;\nimport static org.wpilib.units.Units.RotationsPerSecond;\nimport com.ctre.phoenix6.configs.Slot0Configs;\nimport com.ctre.phoenix6.configs.TalonFXConfiguration;\nimport com.ctre.phoenix6.signals.InvertedValue;\nimport com.ctre.phoenix6.signals.NeutralModeValue;\nimport com.ctre.phoenix6.sim.TalonFXSimState.MotorType;\nimport frc.lib.actuators.flywheel.FlywheelActuator;\nimport frc.lib.actuators.flywheel.FlywheelActuatorReal;\nimport frc.lib.actuators.flywheel.FlywheelActuatorSim;\nimport frc.lib.io.motor.MotorIO.PIDSlot;\nimport frc.lib.io.motor.MotorIOTalonFX;\nimport frc.lib.io.motor.MotorIOTalonFXSim;\nimport frc.lib.util.Device;\nimport frc.lib.util.PID;\nimport org.wpilib.math.system.DCMotor;"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "PID\\s+LAUNCHER_PID\\s*=\\s*new\\s+PID\\s*\\(\\s*6\\.0\\s*,\\s*0\\.0\\s*,\\s*0\\.0\\s*\\)\\s*\\.\\s*withV\\s*\\(\\s*0\\.12\\s*\\)\\s*;",
+          "label": "the launcher has gains in amps"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LoggedTunableNumber\\s+LAUNCHER_KP\\s*=",
+          "absent": true,
+          "label": "the old kP is deleted"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LoggedTunableNumber\\s+LAUNCHER_KV\\s*=",
+          "absent": true,
+          "label": "the old kV is deleted"
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "title": "One method that builds a roller",
+      "text": "steps/factory.md",
+      "hints": [
+        "Copy the whole method, with the comment above it. It goes after the closing `}` of `get` and before the last `}` of the file.",
+        "Copy the block from the step. Check that the file ends with `}` for the method and `}` for the class."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "private\\s+static\\s+FlywheelActuator\\s*<\\s*TalonFXConfiguration\\s*>\\s*roller\\s*\\(",
+          "label": "FuelConstants has a method that builds a roller"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "config\\s*\\.\\s*Feedback\\s*\\.\\s*SensorToMechanismRatio\\s*=\\s*gearing\\s*;",
+          "label": "the motor is told its gearing"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "config\\s*\\.\\s*Slot0\\s*=\\s*Slot0Configs\\s*\\.\\s*from\\s*\\(\\s*LAUNCHER_PID\\s*\\.\\s*toSlotConfigs\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the motor is given its gains"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "new\\s+FlywheelActuatorSim\\s*<\\s*>\\s*\\(",
+          "label": "there is a simulated roller"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "new\\s+FlywheelActuatorReal\\s*<\\s*>\\s*\\(\\s*name\\s*,\\s*new\\s+MotorIOTalonFX\\s*\\(\\s*name\\s*,\\s*motor\\s*,\\s*config\\s*,\\s*port\\s*\\)\\s*\\)",
+          "label": "there is a real roller"
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "title": "Build both rollers",
+      "text": "steps/get.md",
+      "hints": [
+        "Replace the whole body of `get`, from `HopperSensorIO hopperSensor` to the end of the switch.",
+        "The first roller is `roller(NAME + \"/Launcher\", Ports.LAUNCHER, InvertedValue.Clockwise_Positive, 1.0, 0.004);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "roller\\s*\\(\\s*NAME\\s*\\+\\s*\"/Launcher\"\\s*,\\s*Ports\\s*\\.\\s*LAUNCHER\\s*,\\s*InvertedValue\\s*\\.\\s*Clockwise_Positive\\s*,\\s*1\\.0\\s*,\\s*0\\.004\\s*\\)\\s*;",
+          "label": "the launcher is built by the method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "roller\\s*\\(\\s*NAME\\s*\\+\\s*\"/Feeder\"\\s*,\\s*Ports\\s*\\.\\s*FEEDER\\s*,\\s*InvertedValue\\s*\\.\\s*CounterClockwise_Positive\\s*,\\s*8\\.4\\s*,\\s*0\\.001\\s*\\)\\s*;",
+          "label": "the feeder is built by the method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "launcher\\s*\\.\\s*enableTunablePID\\s*\\(\\s*PIDSlot\\s*\\.\\s*SLOT_0\\s*,\\s*LAUNCHER_PID\\s*\\)\\s*;",
+          "label": "the gains can be tuned"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "return\\s+new\\s+Fuel\\s*\\(\\s*launcher\\s*,\\s*feeder\\s*,\\s*new\\s+HopperSensorIODigital\\s*\\(\\s*Ports\\s*\\.\\s*HOPPER_SENSOR\\s*\\)\\s*\\)\\s*;",
+          "label": "the rollers go into the mechanism"
+        },
+        {
+          "type": "question",
+          "question": "A third roller is added to the robot, a Kraken X60 on CAN ID 17. What do you write?",
+          "choices": [
+            "A `RollerIO3`, a `RollerIO3Sim` and a `RollerIO3TalonFX`",
+            "A port in `Ports` and one more call of `roller`",
+            "A second `FuelConstants`"
+          ],
+          "answer": 1,
+          "why": "Right. The port says where it is, and one line says what is special about it."
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Give Fuel its actuators",
+      "text": "steps/fields.md",
+      "hints": [
+        "`RollerIO` is in four places in this file: two fields and two parameters. Each becomes `FlywheelActuator<TalonFXConfiguration>`.",
+        "Delete `private final RollerInputsAutoLogged launcherInputs = ...` and the line for `feederInputs`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        },
+        {
+          "type": "insert",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "after": "package first.robot.subsystems.fuel;",
+          "text": "\nimport static org.wpilib.units.Units.RotationsPerSecond;\nimport static org.wpilib.units.Units.Volts;\nimport com.ctre.phoenix6.configs.TalonFXConfiguration;\nimport frc.lib.actuators.flywheel.FlywheelActuator;\nimport frc.lib.io.motor.MotorIO.PIDSlot;"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+final\\s+FlywheelActuator\\s*<\\s*TalonFXConfiguration\\s*>\\s*launcher\\s*;",
+          "label": "the launcher is an actuator"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+final\\s+FlywheelActuator\\s*<\\s*TalonFXConfiguration\\s*>\\s*feeder\\s*;",
+          "label": "the feeder is an actuator"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "RollerInputsAutoLogged\\s+launcherInputs",
+          "absent": true,
+          "label": "the old launcher inputs are deleted"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "RollerInputsAutoLogged\\s+feederInputs",
+          "absent": true,
+          "label": "the old feeder inputs are deleted"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Fuel\\s*\\(\\s*FlywheelActuator\\s*<\\s*TalonFXConfiguration\\s*>\\s*launcher\\s*,\\s*FlywheelActuator\\s*<\\s*TalonFXConfiguration\\s*>\\s*feeder\\s*,\\s*HopperSensorIO\\s+hopperSensor\\s*\\)",
+          "label": "the constructor takes two actuators"
+        }
+      ]
+    },
+    {
+      "id": "periodic",
+      "title": "Read and log in one line",
+      "text": "steps/periodic.md",
+      "hints": [
+        "Replace the two `updateInputs` lines and the two `processInputs` lines of the rollers. The hopper keeps both of its lines.",
+        "The four `recordOutput` lines go at the end of `periodic`, after `Fuel/State`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*periodic\\s*\\(\\s*\\)\\s*;",
+          "label": "the launcher is read and logged every loop"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "feeder\\s*\\.\\s*periodic\\s*\\(\\s*\\)\\s*;",
+          "label": "the feeder is read and logged every loop"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*getVelocity\\s*\\(\\s*\\)\\s*\\.\\s*in\\s*\\(\\s*RotationsPerSecond\\s*\\)\\s*\\)\\s*;",
+          "label": "the launcher speed is logged in rotations per second"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\s*\\(\\s*\"Fuel/Feeder/Volts\"\\s*,\\s*feeder\\s*\\.\\s*getAppliedVoltage\\s*\\(\\s*\\)\\s*\\.\\s*in\\s*\\(\\s*Volts\\s*\\)\\s*\\)\\s*;",
+          "label": "the volts of the feeder are logged"
+        }
+      ]
+    },
+    {
+      "id": "volts",
+      "title": "Volts with a unit",
+      "text": "steps/volts.md",
+      "hints": [
+        "There are nine to change: two each in `stop`, `intake` and `eject`, one in `spinUp` and two in `launch`.",
+        "`launcher.setVolts(-FuelConstants.INTAKE_LAUNCHER_VOLTS);` becomes `launcher.runVoltage(Volts.of(-FuelConstants.INTAKE_LAUNCHER_VOLTS));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "feeder\\s*\\.\\s*setVolts\\s*\\(",
+          "absent": true,
+          "label": "every feeder voltage has a unit"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*runVoltage\\s*\\(\\s*Volts\\s*\\.\\s*of\\s*\\(\\s*-\\s*FuelConstants\\s*\\.\\s*INTAKE_LAUNCHER_VOLTS\\s*\\)\\s*\\)\\s*;",
+          "label": "eject turns the launcher backward"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "feeder\\s*\\.\\s*runVoltage\\s*\\(\\s*Volts\\s*\\.\\s*of\\s*\\(\\s*FuelConstants\\s*\\.\\s*LAUNCH_FEEDER_VOLTS\\s*\\)\\s*\\)\\s*;",
+          "label": "launch turns the feeder forward"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "title": "Ask for a speed",
+      "text": "steps/speed.md",
+      "hints": [
+        "In `runLauncher`, delete the lines for `error` and `volts` and the two that use them.",
+        "If the build names `launcherInputs`, a line still uses the old inputs. If it names `setVolts`, one is left over."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*runVelocity\\s*\\(\\s*RotationsPerSecond\\s*\\.\\s*of\\s*\\(\\s*target\\s*\\)\\s*,\\s*PIDSlot\\s*\\.\\s*SLOT_0\\s*\\)\\s*;",
+          "label": "the motor is asked for a speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "-\\s*launcher\\s*\\.\\s*getVelocity\\s*\\(\\s*\\)\\s*\\.\\s*in\\s*\\(\\s*RotationsPerSecond\\s*\\)\\s*;",
+          "label": "launcherAtSpeed reads the actuator"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Same robot, less code",
+      "text": "steps/run.md",
+      "hints": [
+        "Hold P until the launcher is at speed. It takes about two seconds.",
+        "Select Simulate again if the program was running from before, so it has your latest code."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 68,
+          "label": "the launcher reached its speed"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the feeder fed the fuel once the launcher was ready"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/TorqueCurrent",
+          "op": ">",
+          "value": 30,
+          "label": "the motor pushed hard to get there"
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "title": "Delete what you do not need",
+      "text": "steps/clean.md",
+      "hints": [
+        "The question is about code that is tested by many robots and code that is tested by one.",
+        "If the build fails after deleting, a line still names a deleted class. The terminal says which file and line."
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The team finds a mistake in how the library reads a motor and corrects it. Which mechanisms need a change?",
+          "choices": [
+            "Every mechanism that uses a motor",
+            "Only the library file",
+            "None, the mistake stays"
+          ],
+          "answer": 1,
+          "why": "Right. Every mechanism that uses the library gets the correction at once. A mistake in shared code also reaches everything at once, so changes to it are tested with care."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

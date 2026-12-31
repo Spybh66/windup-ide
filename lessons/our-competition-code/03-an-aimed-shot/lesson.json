@@ -1,0 +1,340 @@
+{
+  "id": "an-aimed-shot",
+  "title": "Fork and priority: one button for a shot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "use-the-team-library"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "A shot has two halves",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "ready",
+      "title": "A trigger for the launcher",
+      "text": "steps/ready.md",
+      "hints": [
+        "The field goes under `private State state = State.IDLE;`.",
+        "The line is `public final Trigger launcherReady = new Trigger(this::launcherAtSpeed);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+final\\s+Trigger\\s+launcherReady\\s*=\\s*new\\s+Trigger\\s*\\(\\s*this\\s*::\\s*launcherAtSpeed\\s*\\)\\s*;",
+          "label": "Fuel has a trigger for a ready launcher"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "facing",
+      "title": "Is it pointing at the goal?",
+      "text": "steps/facing.md",
+      "hints": [
+        "In `aimAtGoal`, delete the lines for `toGoal` and `goalHeading`. `pose` stays, because the last line of the loop uses it.",
+        "The line in `aimAtGoal` is `double headingError = goalHeadingError();`",
+        "Three degrees is `Math.toRadians(3.0)`. At 4 meters that is about 20 centimeters to the side, and the hub's opening is about a meter wide."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "private\\s+static\\s+double\\s+goalHeadingError\\s*\\(\\s*\\)",
+          "label": "the heading error has a method of its own"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "double\\s+headingError\\s*=\\s*goalHeadingError\\s*\\(\\s*\\)\\s*;",
+          "label": "aimAtGoal uses the method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+boolean\\s+facingGoal\\s*\\(\\s*\\)",
+          "label": "there is a method that says if the robot is aimed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "AIM_TOLERANCE_RADIANS\\s*=\\s*Math\\s*\\.\\s*toRadians\\s*\\(\\s*3\\.0\\s*\\)\\s*;",
+          "label": "there is a tolerance for aiming"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "title": "Two commands at once, then a third",
+      "text": "steps/command.md",
+      "hints": [
+        "The method goes inside the class, after the constructor and before the last `}`.",
+        "The order in the coroutine is: log, fork, waitUntil, log, await."
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "from": "starter/ShotCommands.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "Command\\s*\\.\\s*requiring\\s*\\(\\s*drive\\s*,\\s*fuel\\s*\\)",
+          "label": "the shot uses the drive and the fuel mechanism"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "c\\s*\\.\\s*fork\\s*\\(\\s*DriveCommands\\s*\\.\\s*aimAtGoal\\s*\\(\\s*drive\\s*,\\s*forward\\s*,\\s*left\\s*\\)\\s*,\\s*fuel\\s*\\.\\s*spinUp\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "aiming and spinning up start together"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "c\\s*\\.\\s*waitUntil\\s*\\(\\s*ready\\s*\\)\\s*;",
+          "label": "the shot waits until it is ready"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "c\\s*\\.\\s*await\\s*\\(\\s*fuel\\s*\\.\\s*launch\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "then it launches"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "You write `c.await` in place of `c.fork` in the first step. What happens?",
+          "choices": [
+            "The robot aims for ever and never launches",
+            "Nothing changes",
+            "The robot launches at once"
+          ],
+          "answer": 0,
+          "why": "Right. `c.await` waits for its command to end, and `aimAtGoal` has no end of its own. The next line is never reached."
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "title": "One button",
+      "text": "steps/bind.md",
+      "hints": [
+        "`shotReady` goes with the fields at the top of the class, after `driver`.",
+        "The line you replace is `driver.rightBumper().whileTrue(fuel.launch());`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "private\\s+final\\s+Trigger\\s+shotReady\\s*=\\s*fuel\\s*\\.\\s*launcherReady\\s*\\.\\s*and\\s*\\(\\s*DriveCommands\\s*::\\s*facingGoal\\s*\\)\\s*;",
+          "label": "a shot is ready when both halves are"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\.\\s*rightBumper\\s*\\(\\s*\\)\\s*\\.\\s*whileTrue\\s*\\(\\s*ShotCommands\\s*\\.\\s*aimedShot\\s*\\(\\s*drive\\s*,\\s*fuel\\s*,",
+          "label": "the right bumper runs the aimed shot"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Shoot from the side",
+      "text": "steps/run.md",
+      "hints": [
+        "Hold A for longer if the first check fails. The robot must be far enough to the side that it has to turn.",
+        "Hold P until the fuel has left the robot. The launcher needs about two seconds."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "fuel"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Aim/HeadingErrorDegrees",
+          "op": "<",
+          "value": -10,
+          "label": "the robot was pointing away from the goal"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Shot/Step",
+          "op": "==",
+          "value": "Launching",
+          "label": "the shot was ready and launched"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the feeder pushed the fuel into the launcher"
+        }
+      ]
+    },
+    {
+      "id": "priority",
+      "title": "Nothing takes it away",
+      "text": "steps/priority.md",
+      "hints": [
+        "`.withPriority(SHOT_PRIORITY)` goes between the `)` that ends `executing` and `.named(\"Aimed Shot\");`.",
+        "The constant is `public static final int SHOT_PRIORITY = Command.DEFAULT_PRIORITY + 1;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "SHOT_PRIORITY\\s*=\\s*Command\\s*\\.\\s*DEFAULT_PRIORITY\\s*\\+\\s*1\\s*;",
+          "label": "the priority is one above the others"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "\\.\\s*withPriority\\s*\\(\\s*SHOT_PRIORITY\\s*\\)",
+          "label": "the shot has the priority"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "During a shot, the driver presses **J** to eject and keeps holding it. What does the robot do?",
+          "choices": [
+            "It ejects",
+            "It goes on with the shot",
+            "It does both at once"
+          ],
+          "answer": 1,
+          "why": "Right. Eject needs the fuel mechanism, and the shot has a higher priority, so eject does not start."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

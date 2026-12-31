@@ -77,6 +77,9 @@ it is shown in place of the check's own wording.
 | `nt` | a NetworkTables value met a condition at some moment since the robot was enabled | `topic`, `op`, `value`, and optionally `index` for an array and `withinSeconds` |
 | `hal` | a simulated device has a value now, or with `sinceEnable` had it at some moment since the robot was enabled | `device`, `id`, `key`, `op`, `value` |
 | `junit` | the project's tests pass | `test` to run one test |
+| `question` | the learner picks the right choice, shown in the lesson | `question`, `choices`, `answer` (the place of the right choice, from 0), and optionally `why` |
+| `answer` | the learner types the right answer in the lesson | `question`, `answer`, and optionally `matches` (a regular expression for every spelling to accept) and `why` |
+| `git` | a git command that only reads printed something that matches | `args`, one of `status`, `log --oneline`, `diff`, `branch`, `branch --show-current` and `remote -v` as a list of words, `matches`, and optionally `absent` |
 
 `op` is one of `==`, `!=`, `>`, `>=`, `<`, `<=`.
 
@@ -104,7 +107,7 @@ To find other device names and keys, start a simulation with the development bri
 
 | Type | Button | What it does |
 | --- | --- | --- |
-| `open` | Show the file | opens `file`, at `line` if given. The first `open` of a step also runs when the step appears |
+| `open` | Show the file, or Show and the file's name when a step has several | opens `file`, at `line` if given. The first `open` of a step also runs when the step appears |
 | `simulate` | Simulate | saves, builds and starts the robot program |
 | `enable` | Enable teleop, or Enable autonomous | enables the robot in `mode` (`teleop` or `autonomous`) |
 | `keyboard` | Use the keyboard as a gamepad | turns on keyboard driving |
@@ -120,7 +123,7 @@ need not be a whole program: the lines the lesson is about are enough.
 ## The checkpoint folder
 
 The lessons of a track build on one project, so a learner who opens lesson 7 without lessons 1 to 6 has nothing to
-work on. The `kitbot-2026` track is an example with many files: each of its checkpoints names the whole project, and the files that are the same in every lesson are stored once in its `shared` folder. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
+work on. The `kitbot-2026` track is an example with many files: each of its checkpoints names the whole project, and the files that are the same in every lesson are stored once in its `shared` folder. A track that builds on another track's project names that track as `"shared"` in its `track.json`, and its lessons can use those files too. A lesson that lists files under `"checkpoint"` in `lesson.json` shows a **Start with this lesson's code**
 button on its first step. The button asks first, then replaces those files with the ones in `checkpoint/` and keeps
 the learner's own in the project's `lesson-backup` folder.
 

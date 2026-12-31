@@ -1,0 +1,355 @@
+{
+  "id": "java-for-team-code",
+  "title": "Records, lists and Optional: Java for team code",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "an-aimed-shot"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/commands/ShotCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "Java you will meet",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "record",
+      "title": "Records: a class that only holds values",
+      "text": "steps/record.md",
+      "hints": [
+        "The file goes in `src/main/java/first/robot/subsystems/fuel`, beside `Fuel.java`.",
+        "The line is `public record ShotPoint(double meters, double rotationsPerSecond) {}`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotPoint.java",
+          "matches": "public\\s+record\\s+ShotPoint\\s*\\(\\s*double\\s+meters\\s*,\\s*double\\s+rotationsPerSecond\\s*\\)\\s*\\{\\s*\\}",
+          "label": "ShotPoint is a record with a distance and a speed"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "title": "Lists: many of one kind",
+      "text": "steps/list.md",
+      "hints": [
+        "The list goes inside the class, after `private ShotTable() {}`.",
+        "Check the commas: there is one after every point but the last, and the last ends with `);`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "from": "starter/ShotTable.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "public\\s+static\\s+final\\s+List\\s*<\\s*ShotPoint\\s*>\\s*POINTS\\s*=\\s*List\\s*\\.\\s*of\\s*\\(",
+          "label": "the table is a list of shot points"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "new\\s+ShotPoint\\s*\\(\\s*2\\.5\\s*,\\s*65\\.0\\s*\\)\\s*,",
+          "label": "it starts with the nearest shot"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "new\\s+ShotPoint\\s*\\(\\s*5\\.0\\s*,\\s*85\\.0\\s*\\)\\s*\\)\\s*;",
+          "label": "it ends with the farthest shot"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "What does `POINTS.get(1).meters()` give?",
+          "choices": [
+            "2.5",
+            "3.0",
+            "69.0"
+          ],
+          "answer": 1,
+          "why": "Right. A list counts from 0, so 1 is the second point, and its distance is 3.0."
+        }
+      ]
+    },
+    {
+      "id": "optional",
+      "title": "Optional: maybe there is no answer",
+      "text": "steps/optional.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot has not been told its alliance. What does `MatchState.getAlliance().orElse(Alliance.RED)` give?",
+          "choices": [
+            "`null`",
+            "`Alliance.RED`",
+            "An error that stops the program"
+          ],
+          "answer": 1,
+          "why": "Right. The box is empty, so you get the value you named for that case."
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "title": "Streams: ask a list a question",
+      "text": "steps/stream.md",
+      "hints": [
+        "`REACH_METERS` and `closest` go after the `);` of the list and before the last `}`.",
+        "If the build does not know `Comparator`, `List` or `Optional`, look at the imports at the top. All three come from `java.util`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "public\\s+static\\s+Optional\\s*<\\s*ShotPoint\\s*>\\s*closest\\s*\\(\\s*double\\s+meters\\s*\\)",
+          "label": "closest may have no answer"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "\\.\\s*filter\\s*\\(\\s*point\\s*->",
+          "label": "points that are too far away are left out"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "\\.\\s*min\\s*\\(\\s*Comparator\\s*\\.\\s*comparingDouble\\s*\\(\\s*point\\s*->",
+          "label": "the nearest of the rest is taken"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Which point does `closest(3.7)` give?",
+          "choices": [
+            "The one at 3.5",
+            "The one at 4.0",
+            "None, the box is empty"
+          ],
+          "answer": 0,
+          "why": "Right. Both 3.5 and 4.0 are within 0.3 meters, and 3.5 is nearer."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use the table",
+      "text": "steps/use.md",
+      "hints": [
+        "The four lines go inside `logPose`, after the line for `Drive/HeadingDegrees`.",
+        "`map` changes the point into its speed, and `orElse(0.0)` opens the box."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "ShotTable\\s*\\.\\s*closest\\s*\\(\\s*meters\\s*\\)\\s*\\.\\s*map\\s*\\(\\s*ShotPoint\\s*::\\s*rotationsPerSecond\\s*\\)\\s*\\.\\s*orElse\\s*\\(\\s*0\\.0\\s*\\)\\s*;",
+          "label": "Robot asks the table for a speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\s*\\(\\s*\"Shot/TableSpeed\"\\s*,\\s*speed\\s*\\)\\s*;",
+          "label": "the speed is logged"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Drive through the table",
+      "text": "steps/run.md",
+      "hints": [
+        "Hold S until `Shot/Meters` is above 5.3. That is farther than the table reaches.",
+        "The robot starts 3.6 meters from the goal, so the first speed you see is 73."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Shot/TableSpeed",
+          "op": ">",
+          "value": 60,
+          "label": "the table had a speed near the goal"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Shot/Meters",
+          "op": ">",
+          "value": 5.3,
+          "label": "the robot drove out of the table"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Shot/TableSpeed",
+          "op": "==",
+          "value": 0,
+          "label": "the table had no speed out there"
+        }
+      ]
+    },
+    {
+      "id": "lombok",
+      "title": "Lombok: code you do not write",
+      "text": "steps/lombok.md",
+      "hints": [
+        "Delete `private ShotTable() {}`. The annotation goes on a line of its own above `public final class ShotTable {`.",
+        "The line is `@NoArgsConstructor(access = AccessLevel.PRIVATE)`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "@\\s*NoArgsConstructor\\s*\\(\\s*access\\s*=\\s*AccessLevel\\s*\\.\\s*PRIVATE\\s*\\)",
+          "label": "Lombok writes the private constructor"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "private\\s+ShotTable\\s*\\(\\s*\\)\\s*\\{",
+          "absent": true,
+          "label": "the constructor you wrote is deleted"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Code calls `intake.isRunning()`. In `Intake.java` you find no such method. What do you look for?",
+          "choices": [
+            "A field `running` with `@Getter`",
+            "An error in the project",
+            "A class named `isRunning`"
+          ],
+          "answer": 0,
+          "why": "Right. For a field that is true or false, Lombok starts the name with `is`, and for all others with `get`."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parseJava } from '../src/robotmap/java.ts'
 import { createSources } from '../src/robotmap/sources.ts'
 import { freeId, readRobotMap, words } from '../src/robotmap/map.ts'
+import { definitionsAt } from '../src/robotmap/definition.ts'
 import { readProject } from '../src/robotmap/project.ts'
 
 const map = (files) => readRobotMap(readProject(Object.entries(files)))
@@ -57,6 +58,30 @@ test('a port follows the constructors it is passed through', () => {
     'Unused.java': 'package r; class Unused { Unused(int id) { new CANcoder(id); } }'
   }
   assert.deepEqual(ports(files), [['Motor', 'TalonFX', 3, '', 'Lift'], ['Motor', 'TalonFX', 4, 'rio', 'Lift']])
+})
+
+test('a port follows overloaded constructors and is named after the constant that holds it', () => {
+  const files = {
+    'Ports.java': 'package r; class Ports { static final Can tower = new Can(20, "s0"); static final Can hood = new Can(19, "s0"); } record Can(int id, String bus) {}',
+    'Motor.java': `package r; class Motor {
+      Motor(String name, Config c, Can main, Follower... more) { this(name, Optional.empty(), c, main, more); }
+      Motor(String name, Model m, Config c, Can main, Follower... more) { this(name, Optional.of(m), c, main, more); }
+      private Motor(String name, Optional<Model> m, Config c, Can main, Follower... more) { motor = new TalonFX(main.id(), new CANBus(main.bus())); }
+    }`,
+    'Tower.java': 'package r; class Tower extends SubsystemBase { static final Can PORT = Ports.tower; Motor a = new Motor("a", MODEL, config(), PORT, FOLLOWERS); Motor b = new Motor("b", config(), Ports.hood); }'
+  }
+  assert.deepEqual(ports(files), [
+    ['Hood', 'TalonFX', 19, 's0', 'Tower'],
+    ['Tower', 'TalonFX', 20, 's0', 'Tower']
+  ])
+})
+
+test('a private constructor is not the one another file calls', () => {
+  const files = {
+    'IO.java': 'package r; class IO { IO(String n, int id, int... more) { this(n, true, id, more); } private IO(String n, boolean on, int id, int... more) { new TalonFX(id); } }',
+    'Lift.java': 'package r; class Lift implements Mechanism { IO io = new IO("a", 3, 4); }'
+  }
+  assert.deepEqual(ports(files), [['Io', 'TalonFX', 3, '', 'Lift']])
 })
 
 test('real and simulated hardware on the same port is one device', () => {
@@ -119,7 +144,7 @@ test('the files are read again only when they may have changed', async () => {
   const sources = createSources({
     RelativePattern: class {},
     workspace: {
-      workspaceFolders: [{}],
+      workspaceFolders: [{ uri: { path: '/p' } }],
       get textDocuments() {
         return open
       },
@@ -159,4 +184,28 @@ test('the files are read again only when they may have changed', async () => {
   // A change nobody reported is seen by a caller that asks for a fresh read
   disk.set('/p/src/main/java/A.java', 'class A { long a; }')
   assert.deepEqual(await texts({ fresh: true }), ['class A { long a; }'])
+})
+
+test('Go to Definition finds the project\'s own code', () => {
+  const files = {
+    'Arm.java': 'package r; class Arm extends Base { Motor motor = new Motor(1); Arm self() { return this; } void go(int a) {} void go(int a, int b) {} void run(int speed) { int twice = speed; go(twice, 1); motor.spin(); this.self().stop(); library.spin(); } }',
+    'Base.java': 'package r; class Base { void stop() {} static Mode mode = Mode.FAST; enum Mode { SLOW, FAST } }',
+    'Motor.java': 'package r; class Motor { Motor(int id) {} void spin() {} }',
+    'Robot.java': 'package q; import r.Motor; class Robot { Runnable r = r.Arm::new; Arm arm; void f() { arm.motor.spin(); schedule(arm::self); } }'
+  }
+  const project = readProject(Object.entries(files))
+  // The declaration that a name leads to, as its file and the text from there on
+  const go = (path, around, name) => definitionsAt(project, path, files[path].indexOf(around) + around.indexOf(name)).map((at) => `${at.path} ${files[at.path].slice(at.start, at.start + 14)}`)
+  assert.deepEqual(go('Arm.java', 'go(twice, 1)', 'go'), ['Arm.java go(int a, int '])
+  assert.deepEqual(go('Arm.java', 'go(twice, 1)', 'twice'), ['Arm.java twice = speed;'])
+  assert.deepEqual(go('Arm.java', '= speed', 'speed'), ['Arm.java speed) { int t'])
+  assert.deepEqual(go('Arm.java', 'motor.spin()', 'spin'), ['Motor.java spin() {} }'])
+  assert.deepEqual(go('Arm.java', 'motor.spin()', 'motor'), ['Arm.java motor = new Mo'])
+  assert.deepEqual(go('Arm.java', 'new Motor(1)', 'Motor'), ['Motor.java Motor(int id) '])
+  assert.deepEqual(go('Arm.java', 'self().stop()', 'stop'), ['Base.java stop() {} stat'])
+  assert.deepEqual(go('Arm.java', 'library.spin()', 'spin'), [], 'a library is not guessed at')
+  assert.deepEqual(go('Base.java', 'Mode.FAST', 'FAST'), ['Base.java FAST } }'])
+  assert.deepEqual(go('Robot.java', 'arm.motor.spin()', 'spin'), ['Motor.java spin() {} }'])
+  assert.deepEqual(go('Robot.java', 'arm::self', 'self'), ['Arm.java self() { retur'])
+  assert.deepEqual(go('Robot.java', 'import r.Motor', 'Motor'), ['Motor.java Motor { Motor('])
 })

@@ -34,6 +34,8 @@ proxy too. When GitHub refuses a request and no token is saved, the IDE signs in
 workbench is built from. Their `child_process` shim starts git through `frcDevWasmGit`
 (`apps/ide/src/git/vscodeGit.ts`).
 
+- In a browser on Windows a URI's `fsPath` has backslashes, which git and the path shim do not understand. The build
+  makes the extensions read `path` instead. CI runs on Linux, so only a browser on Windows shows a mistake here.
 - Clones go into `/workspace` and open in place. A link with `?github=owner/repo`
   (`apps/ide/src/frc/githubLink.ts`) asks, then clones the same way.
 - The IDE grants workspace trust requests (`apps/ide/src/workspaceTrust.ts`), since the extension opens only trusted

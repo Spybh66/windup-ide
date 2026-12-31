@@ -1,0 +1,6 @@
+# Match checklist
+
+1. Battery charged
+2. Bumpers on
+3. Radio light on
+4. Bumpers in the right color

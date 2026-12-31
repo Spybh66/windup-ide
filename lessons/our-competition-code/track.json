@@ -1,0 +1,13 @@
+{
+  "id": "our-competition-code",
+  "title": "Read and write competition code",
+  "summary": "For after the KitBot track. Follow a button through a robot our team built, then give your KitBot the parts that make it a competition robot.",
+  "shared": "kitbot-2026",
+  "lessons": [
+    "01-follow-a-button",
+    "02-use-the-team-library",
+    "03-an-aimed-shot",
+    "04-java-for-team-code",
+    "05-shoot-from-anywhere"
+  ]
+}

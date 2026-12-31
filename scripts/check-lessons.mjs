@@ -26,9 +26,12 @@ export function checkLessons(root) {
       problems.push(`${trackFile}: ${track.problem}`)
       continue
     }
-    const { id, title, lessons } = track.value ?? {}
+    const { id, title, lessons, shared } = track.value ?? {}
     if (id !== trackName) problems.push(`${trackFile}: id must be the folder name ${trackName}`)
     if (typeof title !== 'string' || !title.trim()) problems.push(`${trackFile}: title must be text`)
+    if (shared !== undefined && !(typeof shared === 'string' && fs.existsSync(path.join(root, shared, 'shared')))) problems.push(`${trackFile}: shared must name a track that has a shared folder`)
+    // Where the files handed to the learner are: the track's own shared folder, then the one it names
+    const sharedFolders = [trackName, ...(typeof shared === 'string' ? [shared] : [])].map((name) => path.join(root, name, 'shared'))
     const listed = Array.isArray(lessons) && lessons.every((l) => typeof l === 'string') ? lessons : []
     if (listed.length === 0) problems.push(`${trackFile}: lessons must list at least one lesson folder`)
     const folders = fs.readdirSync(path.join(root, trackName), { withFileTypes: true }).filter((entry) => entry.isDirectory() && !['shared', 'layouts'].includes(entry.name)).map((entry) => entry.name)
@@ -57,7 +60,7 @@ export function checkLessons(root) {
       const checkpoint = {}
       for (const file of value.checkpoint ?? []) {
         // A file every lesson starts with is kept once, under the track's shared folder
-        const stored = [path.join(root, trackName, folder, 'checkpoint', file), path.join(root, trackName, 'shared', file)].find((candidate) => fs.existsSync(candidate))
+        const stored = [path.join(root, trackName, folder, 'checkpoint', file), ...sharedFolders.map((dir) => path.join(dir, file))].find((candidate) => fs.existsSync(candidate))
         if (stored) checkpoint[file] = fs.readFileSync(stored, 'utf8')
         else problems.push(`${lessonFile}: checkpoint names ${file}, which neither the checkpoint folder nor the track's shared folder has`)
       }
@@ -91,7 +94,7 @@ export function checkLessons(root) {
           for (const [name, link] of parseLinks(text).links) {
             if (link.kind !== 'code') continue
             // The code a learner has at some point of the lesson
-            const stored = ['solution', 'checkpoint', '../shared'].map((dir) => path.join(root, trackName, folder, dir, link.file)).filter((candidate) => fs.existsSync(candidate))
+            const stored = [...['solution', 'checkpoint'].map((dir) => path.join(root, trackName, folder, dir)), ...sharedFolders].map((dir) => path.join(dir, link.file)).filter((candidate) => fs.existsSync(candidate))
             if (!stored.length) problems.push(`${textFile}: the link ${name} names ${link.file}, which neither the solution, the checkpoint nor the track's shared folder has`)
             else if (!stored.some((file) => findText(fs.readFileSync(file, 'utf8'), link.text))) problems.push(`${textFile}: the link ${name} looks for "${link.text}", which is not in ${link.file}`)
           }

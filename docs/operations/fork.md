@@ -116,6 +116,8 @@ and the launch angle are plausible numbers, not measured ones.
 exact, but it is off by default and needs over a gigabyte of memory. The reader has no types beyond the project's own
 classes. When it is not sure it leaves a thing out. `KINDS` in `map.ts` lists the devices it knows.
 
+Go to Definition (`definition.ts`) uses the same reader, and steps aside when the Java language server is on.
+
 The warnings (`warnings.ts`) must give nothing on correct code. Before you change a rule, run it on every example and
 template under `apps/ide/public/runtime/2027/vscode-wpilib/resources/java/src` and on the lessons' checkpoints. All of
 them gave no warning when the rules were written.
@@ -174,10 +176,11 @@ What the checks look at:
 | `console` | text written to the WPILib terminal since the simulation last started |
 | `nt` | topic values sampled every 100 ms while the robot is enabled, timed from the enable. `field` reads one field of a `Pose2d`, `Translation2d`, `Rotation2d` or `ChassisVelocities`, `latest` looks only at the newest sample and `forSeconds` wants the value to hold |
 | `hal` | the simulation host's device snapshot |
+| `git` | the output of a git command that only reads, run in the open project |
 | `question` | the choice the learner made in the lesson view. It is not stored, only that the step is done |
 | `junit` | a test run, of the named test or of all tests. The lesson lists the result of each test, with the message of one that failed |
 
-There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
+The tracks are listed in the order of their folder names. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
 and `console` checks. `kitbot-2026` has twenty-four lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a
 swerve drive with Commands v3 and AdvantageKit, and their checks on what the robot does are mostly `nt` checks on
 the topics AdvantageKit publishes under `/AdvantageKit`: numbers, and in a few lessons a text or a true or false value.
@@ -207,6 +210,18 @@ tunable numbers and the sensor input; the sensor input has also been set by hand
 The last lesson adds a hardware class for a
 fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
 simulated classes, so that lesson's checks are `source` and `compiles`.
+
+`our-competition-code` goes on from the finished KitBot program, so its `track.json` names `kitbot-2026` as `shared` and
+its checkpoints use those files. Its first lesson has the learner read eight files of the team's 2026 robot, Perry, which
+are copied unchanged into `lessons/our-competition-code/shared/perry` from
+`WHS-FRC-3467/Skip-5.16-Offseason-Perry` at commit `5918dba`. They are GPLv3, keep their headers, and are not built. The
+speeds of the shot table in the last two lessons were measured in the field fuel simulation, so a change to its launch
+model means measuring them again.
+
+`learn-git` needs no robot code. Its lessons work on the learner's own repository, so they have no checkpoints and
+their checks are mostly `git` checks. They need the git built for the browser: the fallback of browsers without the
+origin private file system has no `merge` or `revert`. Its lesson on GitHub asks questions only, because a check cannot
+sign in for the learner.
 
 ### Visuals in a step
 

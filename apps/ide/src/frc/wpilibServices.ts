@@ -24,6 +24,7 @@ import {
   simulationSettings,
   testClassNames,
   type BridgeMessage,
+  type ChangedSources,
   type CompileResult,
   type ProjectFiles,
   type ProjectYear,
@@ -38,6 +39,7 @@ import type * as vscode from 'vscode'
 import { explainError } from './compilerHelp'
 import { createRunHelp } from '../runhelp'
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcTool, type RunOptions } from './services'
+import { projectStyle, registerJavaFormatter, replaceFile, runSpotless, spotlessTask, type Tools } from './codeStyle'
 import { compileKey, storeBuild, storedBuild } from './buildCache'
 import { writeGeneratedSources } from './generatedSources'
 import { batchWrites } from './output'
@@ -106,6 +108,11 @@ export function createWpilibServices(host: FrcHost): FrcServices {
     }
     return support
   }
+  const styleTools = (year: string, write?: (text: string) => void): Tools => ({
+    compiler: () => getCompiler(year),
+    resolve: (requirements) => vendors(year).resolve(requirements, write)
+  })
+  registerJavaFormatter(api, async (root) => styleTools((await yearOf(root)).year, host.log))
   // Read at every build and run, so an edited build.gradle takes effect
   const yearOf = async (root: vscode.Uri): Promise<ProjectYear> => (await projectYear(workspaceFiles(api, root))) ?? { year: DEFAULT_YEAR }
   const openYear = async () => {
@@ -228,8 +235,9 @@ export function createWpilibServices(host: FrcHost): FrcServices {
     const write = options.write ?? host.write
     const root = await projectRoot(options.root)
     const started = performance.now()
-    write(`\r\n> Task :compileJava (${basename(root)})\n`)
     const { year } = await yearOf(root)
+    await formatFirst(root, year, write)
+    write(`\r\n> Task :compileJava (${basename(root)})\n`)
     const rt = await runtime(year)
     const project = await loadRobotProject(workspaceFiles(api, root), rt, basename(root), { git: (args) => host.git(args, root.path) })
     for (const warning of project.warnings) write(`${YELLOW}warning: ${warning}${RESET}\n`)
@@ -277,6 +285,77 @@ export function createWpilibServices(host: FrcHost): FrcServices {
     // A build that started earlier and ended later must not replace the newer one
     if (id === builds) lastBuild = done
     return done
+  }
+
+  // For a build.gradle that has compileJava depend on spotlessApply. Code that cannot be formatted still builds: javac
+  // explains a syntax error better, and the formatter may not be downloadable.
+  async function formatFirst(root: vscode.Uri, year: string, write: (text: string) => void): Promise<void> {
+    const warn = (text: string) => write(`${YELLOW}warning: ${text}${RESET}\n`)
+    const style = await projectStyle(api, root)
+    if (!style.formatBeforeCompile) return
+    write('\r\n> Task :spotlessApply\n')
+    for (const warning of style.warnings) warn(warning)
+    try {
+      const { changed, failed } = await runSpotless(api, root, styleTools(year, write), style.formats, true)
+      for (const path of changed) write(`Formatted ${path}\n`)
+      for (const problem of failed) warn(`not formatted: ${problem}`)
+    } catch (error) {
+      warn(`the code was not formatted: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+
+  async function styleTask(task: string, options: RunOptions = {}): Promise<boolean> {
+    const write = options.write ?? host.write
+    const root = await projectRoot(options.root)
+    const started = performance.now()
+    const { year } = await yearOf(root)
+    const style = await projectStyle(api, root)
+    write(`\r\n> Task :${task}\n`)
+    for (const warning of style.warnings) write(`${YELLOW}warning: ${warning}${RESET}\n`)
+    const fail = (why: string) => {
+      write(`\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':${task}'.\n> ${why}\n${buildLine(false, started)}`)
+      return false
+    }
+    const spotless = async (name: string) => {
+      const { formats, apply } = spotlessTask(style, name)!
+      const { changed, failed } = await runSpotless(api, root, styleTools(year, write), formats, apply)
+      if (failed.length > 0) return fail(`Not formatted:\n    ${failed.join('\n    ')}`)
+      if (!apply && changed.length > 0) {
+        return fail(`The following files had format violations:\n    ${changed.join('\n    ')}\nRun './gradlew ${name.replace(/Check$/, 'Apply')}' to fix these violations.`)
+      }
+      for (const path of changed) write(`Formatted ${path}\n`)
+      return true
+    }
+    const patch = style.patches.get(task)
+    if (!patch) {
+      if (!(await spotless(task))) return false
+    } else {
+      if (!style.errorProne) return fail('build.gradle names no version of error_prone_core.')
+      const rt = await runtime(year)
+      const project = await loadRobotProject(workspaceFiles(api, root), rt, basename(root), { git: (args) => host.git(args, root.path) })
+      const jars = await resolveProjectJars(project, (requirements) => vendors(year).resolve(requirements, write))
+      const errorProne = await vendors(year).resolve([style.errorProne.jar], write)
+      const compile = { classpath: project.classpath, processors: project.processors, vendorJars: jars.compile, processorJars: [...errorProne, ...jars.processors] }
+      const result = await (await getCompiler(year)).patch(project.sources, compile, patch.args)
+      reportDiagnostics(api, diagnostics, root, result, write, 'src/main/java')
+      if (!result.success) {
+        void api.commands.executeCommand('workbench.actions.view.problems')
+        return fail('Compilation failed; see the compiler error output for details.')
+      }
+      for (const [path, text] of Object.entries(result.files)) {
+        const file = `src/main/java/${path}`
+        // The next build writes these again
+        if (file in project.generated) continue
+        const before = new TextDecoder().decode(project.sources[path])
+        write((await replaceFile(api, api.Uri.joinPath(root, file), before, text)) ? `Fixed ${file}\n` : `${YELLOW}warning: ${file} changed meanwhile and was left as it is${RESET}\n`)
+      }
+      if (patch.thenFormat && spotlessTask(style, 'spotlessApply')) {
+        write('\n> Task :spotlessApply\n')
+        if (!(await spotless('spotlessApply'))) return false
+      }
+    }
+    write(buildLine(true, started))
+    return true
   }
 
   // The exit codes of the JUnit launcher (packages/java/junit)
@@ -366,6 +445,14 @@ export function createWpilibServices(host: FrcHost): FrcServices {
     },
 
     test,
+
+    async styleTasks(root) {
+      const style = await projectStyle(api, api.Uri.file(root))
+      const names = style.formats.flatMap(({ name }) => ['', `${name[0].toUpperCase()}${name.slice(1)}`]).flatMap((name) => [`spotless${name}Apply`, `spotless${name}Check`])
+      return [...new Set([...names, ...style.patches.keys()])]
+    },
+
+    styleTask,
 
     async javaLibraries(root) {
       const folder = api.Uri.file(root)
@@ -557,7 +644,7 @@ function reportDiagnostics(
   api: typeof vscode,
   collection: vscode.DiagnosticCollection,
   root: vscode.Uri,
-  result: CompileResult,
+  result: CompileResult | ChangedSources,
   write: (text: string) => void,
   sourceRoot: string
 ) {

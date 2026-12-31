@@ -105,7 +105,7 @@ function kindOf(type: string, args: Range[]): DeviceKind | undefined {
   return Object.hasOwn(KINDS, type) ? KINDS[type] : /^PWM(?!MotorController)[A-Z]\w*$/.test(type) && !type.endsWith('Sim') ? PWM : undefined
 }
 
-export const isController = (type: string | undefined): boolean => !!type && /(Gamepad|Joystick|HID|(Xbox|PS[45]|DualShock4|DualSense|LogitechF310|Stadia|SwitchPro)Controller)$/.test(type)
+export const isController = (type: string | undefined): boolean => !!type && /(Gamepad|Joystick|HID|(Xbox|PS[45]|DualShock4|DualSense|LogitechF310|Stadia|SwitchPro)Controller(?!Sim)\w*)$/.test(type)
 
 /** `kFrontLeftDriveMotorId` and `FRONT_LEFT_DRIVE_ID` as words. */
 export function words(name: string): string {
@@ -237,6 +237,8 @@ export function receiverStart(file: JavaFile, dot: number): number {
 function readControls(project: Project): Pick<RobotMap, 'controllers' | 'bindings'> {
   const controllers: Controller[] = []
   for (const cls of project.allClasses()) {
+    // The team's own controller class wraps one
+    if (isController(cls.name)) continue
     for (const field of cls.fields) {
       if (!isController(field.type)) continue
       const { file } = cls
@@ -314,11 +316,18 @@ function readMechanisms(project: Project): Mechanism[] {
 
 export const returnsCommand = (type: string): boolean => /^(Command|\w+Command|\w+CommandGroup|ParallelGroup|SequentialGroup)$/.test(type)
 
+/** Two ways through overloaded constructors, from one call to one `new`. */
+function sameCall(a: Device, b: Device): boolean {
+  const same = (x: Place | undefined, y: Place | undefined) => x?.file === y?.file && x?.token === y?.token
+  // The last place is the port's own
+  return same(a.places[0], b.places[0]) && same(a.places.at(-2), b.places.at(-2))
+}
+
 export function readRobotMap(project: Project): RobotMap {
   const devices: Device[] = []
   // A device that is made in one of two branches is one device
   for (const device of readDevices(project)) {
-    if (!devices.some((d) => d.type === device.type && d.number === device.number && d.bus === device.bus && d.port === device.port && d.number !== undefined && exclusive(d.places, device.places))) devices.push(device)
+    if (!devices.some((d) => d.type === device.type && d.number === device.number && d.bus === device.bus && d.port === device.port && d.number !== undefined && (sameCall(d, device) || exclusive(d.places, device.places)))) devices.push(device)
   }
   return { devices, mechanisms: readMechanisms(project), ...readControls(project) }
 }

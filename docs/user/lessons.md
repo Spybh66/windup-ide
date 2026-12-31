@@ -113,6 +113,26 @@ The last lesson adds the class a fuel roller on a Kraken X60 motor would use, an
 the numbers of a real robot. Classes for real hardware build in the browser and run only on a real robot: the
 simulator keeps using the simulated hardware.
 
+"Use Git with your team" fits in at any point, since it needs no Java. You type real git commands in the terminal of a
+practice project. It needs a browser that lets the page store files, which a private window may not.
+
+1. Commits: save your work
+2. Branches: try an idea safely
+3. Conflicts: two changes to one line
+4. GitHub: share with your team
+
+The last one needs a GitHub account to do the steps. It can also be read without one.
+
+"Read and write competition code" follows the KitBot track and goes on with its finished program. The first lesson reads
+code of the team's 2026 competition robot. The others give the KitBot what that robot has: motors from the team's library,
+one button that aims and launches, and a launcher speed for every distance.
+
+1. Follow a button through a competition robot
+2. Actuators: build on the team library
+3. Fork and priority: one button for a shot
+4. Records, lists and Optional: Java for team code
+5. Shot tables: launch from anywhere
+
 "Find the bug" has six small robot programs that build and do not work. Each lesson starts with what the driver says is
 wrong. You see it happen in the simulator, look for evidence in the terminal, the logged values or the Robot Map, and fix
 it. **Start with this lesson's code** loads the program with the bug, so use a separate project made from the **Timed

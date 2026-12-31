@@ -102,6 +102,12 @@ test('each check type passes on matching evidence', () => {
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'Thread.sleep', absent: true }, { files }).passed, true)
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'motor.set', absent: true }, { files }).passed, false)
   assert.equal(evaluate({ type: 'console', contains: 'Hello' }, { console: 'Hello robot\n' }).passed, true)
+  const commit = { type: 'git', args: ['log', '--oneline'], matches: '^\\w+ Add a checklist$', label: 'the checklist is in a commit' }
+  const log = { git: { 'log --oneline': 'b2 Raise the voltage\na1 Add a checklist\n' } }
+  assert.equal(evaluate(commit, log).passed, true)
+  assert.equal(evaluate({ ...commit, absent: true }, log).message, 'Not yet: the checklist is in a commit.')
+  assert.match(evaluate(commit, {}).message, /no commit yet/)
+  assert.match(evaluate({ ...commit, args: ['status'] }, {}).message, /git init/)
   assert.equal(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [{ type: 'PWM', device: '0', data: { '<speed': 0.5 } }] }).passed, true)
 })
 
@@ -336,6 +342,22 @@ test('a step with a question is done once it is answered', () => {
   assert.equal(isComplete(l, p), false)
   p = check(l, p, { answers: { [question.question]: 0 } }).progress
   assert.equal(isComplete(l, p), true)
+})
+
+test('a typed answer passes when it matches', () => {
+  const ask = { type: 'answer', question: 'Which amps?', answer: '40', matches: '40(\\.0)?' }
+  const answer = (typed, check = ask) => evaluate(check, { answers: { 'Which amps?': typed } })
+  assert.deepEqual(answer(' 40.0 '), { passed: true, message: 'Right: `40`' })
+  assert.deepEqual(answer('400'), { passed: false, message: 'Not the right answer: 400' })
+  assert.equal(answer('40.0', { ...ask, matches: undefined }).passed, false)
+  assert.deepEqual(evaluate(ask, {}), { passed: false, message: 'Type an answer first: Which amps?' })
+  const l = lesson()
+  l.steps[2].checks = [ask]
+  assert.deepEqual(lessonProblems(l), [])
+  for (const matches of ['41', '(']) {
+    l.steps[2].checks = [{ ...ask, matches }]
+    assert.match(lessonProblems(l).join(), /matches must be a regular expression that the answer matches/)
+  }
 })
 
 test('the fields of a question are validated', () => {

@@ -25,12 +25,13 @@ import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
 import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
+import { registerDefinitions } from '../robotmap/definition'
 import { MAP_COMMANDS, MAP_PROPERTIES, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
 import { createSources } from '../robotmap/sources'
 import { LIVE_PROPERTIES, registerLiveValues } from '../livevalues'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
-import { realGitFolder } from '../workspace'
+import { realGitFolder, workspaceFolder } from '../workspace'
 import { registerGitHubSessions } from '../git/githubSessions'
 import { registerVscodeGit, vscodeGitBuilt } from '../git/vscodeGit'
 import { registerVscodeWpilib, type VscodeWpilib } from './vscodeWpilib'
@@ -117,7 +118,11 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         }
       ],
       // One project per window: a clone goes into the browser workspace and opens in place
-      configurationDefaults: ownGit ? undefined : { 'git.defaultCloneDirectory': '/workspace', 'git.openAfterClone': 'always' },
+      configurationDefaults: {
+        // Java language support has a formatter too
+        '[java]': { 'editor.defaultFormatter': 'frc-dev-wasm.wpilib' },
+        ...(ownGit ? {} : { 'git.defaultCloneDirectory': '/workspace', 'git.openAfterClone': 'always' })
+      },
       colors: ownGit ? gitContributions.colors : undefined,
       views: { explorer: [MAP_VIEW] },
       viewsWelcome: [MAP_WELCOME, ...((ownGit && gitContributions.viewsWelcome) || [])],
@@ -302,6 +307,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerFieldFuel(api)
   const sources = createSources(api)
   registerRobotMap(api, sources)
+  registerDefinitions(api, sources)
   registerLiveValues(api, sources)
   registerTuning(api, sources)
   registerAbout(api)
@@ -319,6 +325,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
           }
         }),
       simulate: () => services.simulate(),
+      git: (args) => host.git(args, workspaceFolder.path),
       showLayout: showAdvantageScopeLayout
     },
     sources

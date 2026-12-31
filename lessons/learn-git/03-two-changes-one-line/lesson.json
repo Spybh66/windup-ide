@@ -1,0 +1,201 @@
+{
+  "id": "two-changes-one-line",
+  "title": "Conflicts: two changes to one line",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "try-an-idea"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "When Git has to ask",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "theirs",
+      "title": "The first person",
+      "text": "steps/theirs.md",
+      "hints": [
+        "Change the line that is there. Do not add another one."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^battery-volts$",
+          "label": "you are on the branch battery-volts"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Say how full the battery is$",
+          "label": "the history has the commit \"Say how full the battery is\""
+        }
+      ]
+    },
+    {
+      "id": "ours",
+      "title": "The second person",
+      "text": "steps/ours.md",
+      "hints": [
+        "Check that `git status` says `On branch main` before you change the line."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^main$",
+          "label": "you are on the branch main"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Strap the battery down$",
+          "label": "the history has the commit \"Strap the battery down\""
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "The conflict",
+      "text": "steps/merge.md",
+      "hints": [
+        "If Git says `Already up to date`, the change is not committed on `battery-volts`. Go back two steps."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "status"
+          ],
+          "matches": "both modified:\\s+checklist\\.txt",
+          "label": "Git asks you about checklist.txt"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the marks",
+      "text": "steps/read.md",
+      "hints": [
+        "You typed the merge on `main`, so `HEAD` is `main`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "Which line comes from `main`?",
+          "choices": [
+            "1. Battery strapped down",
+            "1. Battery above 12.5 volts",
+            "Both"
+          ],
+          "answer": 0,
+          "why": "Right. You were on `main` when you merged, so its line is the one under `HEAD`."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Decide",
+      "text": "steps/fix.md",
+      "hints": [
+        "Delete the lines that start with `<<<<<<<`, `=======` and `>>>>>>>`.",
+        "The first item is `1. Battery above 12.5 volts and strapped down`, and `2. Bumpers on` comes right after it."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "checklist.txt",
+          "matches": "1\\. Battery above 12\\.5 volts and strapped down\\s+2\\. Bumpers on",
+          "label": "one line has both ideas"
+        },
+        {
+          "type": "source",
+          "file": "checklist.txt",
+          "matches": "<<<<<<<|=======|>>>>>>>",
+          "absent": true,
+          "label": "the marks are gone"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish the merge",
+      "text": "steps/finish.md",
+      "hints": [
+        "If Git says the file still needs merge, type `git add checklist.txt` first."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Merge battery-volts$",
+          "label": "the history has the commit \"Merge battery-volts\""
+        },
+        {
+          "type": "git",
+          "args": [
+            "status"
+          ],
+          "matches": "unmerged",
+          "absent": true,
+          "label": "nothing is left to settle"
+        },
+        {
+          "type": "git",
+          "args": [
+            "branch"
+          ],
+          "matches": "battery-volts",
+          "absent": true,
+          "label": "the branch is gone"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { compare, type Check } from './lesson.ts'
+import { compare, isRightAnswer, type Check } from './lesson.ts'
 import { heldFor, type Sample } from './samples.ts'
 import type { TestResult } from './testResults.ts'
 
@@ -16,18 +16,23 @@ export interface Evidence {
   files?: Record<string, string>
   /** Everything the robot program printed. */
   console?: string
+  /** What each git command of the checks printed, by `gitKey`. A command that failed is missing. */
+  git?: Record<string, string>
   /** NetworkTables samples by topic. A struct value is an object of its fields (`decodeStruct`). */
   nt?: Record<string, Sample[]>
   /** HAL device state, as the sim host's snapshot gives it. */
   hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
   /** The different values a HAL value has had since the robot was enabled, by `halKey`. */
   halSeen?: Record<string, unknown[]>
-  /** The choice the learner made, by question. */
-  answers?: Record<string, number>
+  /** The choice the learner made or the text they typed, by question. */
+  answers?: Record<string, number | string>
 }
 
 /** The name of a run of every test of the project, in `Evidence.junit`. */
 export const ALL_TESTS = 'the project tests'
+
+/** Names the git command of a check, for `Evidence.git`. */
+export const gitKey = (check: { args: string[] }): string => check.args.join(' ')
 
 /** Names one value of one HAL device, for `Evidence.halSeen`. */
 export function halKey(check: { device: string; id: string; key: string }): string {
@@ -81,6 +86,11 @@ function measure(check: Check, evidence: Evidence): CheckResult {
       if (failed.length) return withTests(fail('The test run failed. Read the terminal.'))
       return passed.length ? withTests(pass('All tests pass.')) : fail('No tests ran.')
     }
+    case 'answer': {
+      const typed = String(evidence.answers?.[check.question] ?? '').trim()
+      if (!typed) return fail(`Type an answer first: ${check.question}`)
+      return isRightAnswer(check, typed) ? pass(check.why ?? `Right: \`${check.answer}\``) : fail(`Not the right answer: ${typed}`)
+    }
     case 'source': {
       const text = evidence.files?.[check.file]
       if (text === undefined) return fail(`${check.file} does not exist.`)
@@ -93,8 +103,15 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     case 'console':
       if (evidence.console === undefined) return fail('Run the simulation to check this step.')
       return evidence.console.includes(check.contains) ? pass(`The program printed "${check.contains}".`) : fail(`The program has not printed "${check.contains}".`)
+    case 'git': {
+      const text = evidence.git?.[gitKey(check)]
+      // git log also fails in a repository without a commit
+      if (text === undefined) return fail(check.args[0] === 'log' ? 'This project has no commit yet.' : 'This project is not a Git repository yet. Run git init in the terminal.')
+      const found = new RegExp(check.matches, 'm').test(text)
+      return found === !check.absent ? pass(`git ${gitKey(check)} shows it.`) : fail(`Not reached: git ${gitKey(check)} does not show it.`)
+    }
     case 'question': {
-      const chosen = evidence.answers?.[check.question]
+      const chosen = evidence.answers?.[check.question] as number | undefined
       if (chosen === undefined) return fail(`Choose an answer first: ${check.question}`)
       return chosen === check.answer ? pass(check.why ?? `Right: ${check.choices[check.answer]}`) : fail(`Not the right answer: ${check.choices[chosen]}`)
     }

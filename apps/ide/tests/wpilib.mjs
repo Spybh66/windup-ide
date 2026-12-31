@@ -100,8 +100,8 @@ export async function createProject(page, { name, base, team = 1234, example = f
   await creator.locator('#base-select').selectOption(base)
   await creator.locator('#next-to-step-3').click()
   await creator.locator('#projectSelectButton').click()
-  // The folder dialog starts in the browser workspace, not in the open project
-  await page.waitForFunction(() => document.querySelector('.quick-input-widget input')?.value === '/workspace/', undefined, { timeout: 15_000 })
+  // The folder dialog starts in the browser workspace, not in the open project. A browser on Windows shows backslashes.
+  await page.waitForFunction(() => /^[\\/]workspace[\\/]$/.test(document.querySelector('.quick-input-widget input')?.value ?? ''), undefined, { timeout: 15_000 })
   await page.locator('.quick-input-widget .monaco-button', { hasText: 'Select Folder' }).click()
   await creator.locator('#projectName').fill(name)
   await creator.locator('#teamNumber').fill(String(team))

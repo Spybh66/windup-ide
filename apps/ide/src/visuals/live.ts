@@ -2,7 +2,7 @@
 // load it.
 import { decodeStruct } from '@frc-dev-wasm/learn'
 import type { Rollers } from '../fieldfuel/core.ts'
-import { DEFAULT_TOPICS } from '../fieldfuel/topics.ts'
+import { DEFAULT_TOPICS, rollerValue } from '../fieldfuel/topics.ts'
 
 export interface Topic {
   name: string
@@ -48,10 +48,7 @@ export interface LiveRollers extends Rollers {
 }
 
 export function readRollers(topics: Map<string, Topic>): LiveRollers | undefined {
-  const number = (name: string) => {
-    const value = topics.get(name)?.value
-    return typeof value === 'number' ? value : undefined
-  }
+  const number = (name: string) => rollerValue((topic) => topics.get(topic)?.value, name)
   const launcherVolts = number(DEFAULT_TOPICS.launcherVolts)
   const feederVolts = number(DEFAULT_TOPICS.feederVolts)
   if (launcherVolts === undefined || feederVolts === undefined) return undefined

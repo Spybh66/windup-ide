@@ -175,6 +175,16 @@ const lspNodeBuilds = {
   }
 }
 
+// Slashes for the paths of URIs, documents and other extensions, as replacements/context.ts gives for the extension's own
+const workspacePaths = {
+  name: 'workspace-paths',
+  transform(code, id) {
+    if (!path.resolve(id).startsWith(WORK + path.sep) && !/[\\/]vscode-variables[\\/]/.test(id)) return undefined
+    const changed = code.replace(/\.fsPath\b|\b(?:document|textDocuments\[i\]|e)\.fileName\b|\bextension\.extensionPath\b/g, "$&.replaceAll('\\\\', '/')")
+    return changed === code ? undefined : { code: changed }
+  }
+}
+
 async function bundle(name, src, out) {
   const problems = []
   const alias = {
@@ -222,7 +232,7 @@ async function bundle(name, src, out) {
       define: { global: 'globalThis', __dirname: `(globalThis.frcDevWasmJava.extensions['${name}'].path + '/dist')` },
       inject: { process: gitShim('process.js'), Buffer: [dep('buffer'), 'Buffer'], setImmediate: [gitShim('timers.js'), 'setImmediate'], clearImmediate: [gitShim('timers.js'), 'clearImmediate'] }
     },
-    plugins: [lspNodeBuilds],
+    plugins: [lspNodeBuilds, workspacePaths],
     // A module or export that is left out would fail when the extension loads, so every one is reported
     onLog(level, log) {
       if (['UNRESOLVED_IMPORT', 'MISSING_EXPORT', 'IMPORT_IS_UNDEFINED'].includes(log.code)) problems.push(log.message)

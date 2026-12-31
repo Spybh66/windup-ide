@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
-import { ALL_TESTS, addSample, decodeStruct, halKey, parseTestResults, type Evidence, type Lesson, type Step, type TestResult } from '@frc-dev-wasm/learn'
+import { ALL_TESTS, addSample, decodeStruct, gitKey, halKey, parseTestResults, type Evidence, type Lesson, type Step, type TestResult } from '@frc-dev-wasm/learn'
 
 // Gathers what a step's checks look at: project files, the build state, the program's output, NetworkTables
 // values over time and HAL device state.
@@ -94,6 +94,8 @@ export interface LearnHost {
   test(tests: string[] | undefined, write: (text: string) => void): Promise<boolean>
   /** Builds and starts the simulation without asking which extensions to run. */
   simulate(): Promise<boolean>
+  /** Runs a git command in the open project. Undefined when git could not run. */
+  git(args: string[]): Promise<{ code: number; out: string } | undefined>
   /** Shows AdvantageScope beside the editor in use, with a layout. */
   showLayout(layout: object): Promise<void>
 }
@@ -130,6 +132,12 @@ export async function gather(
     }
   }
   evidence.files = files
+
+  for (const check of checks) {
+    if (check.type !== 'git') continue
+    const result = await host.git(check.args)
+    if (result?.code === 0) (evidence.git ??= {})[gitKey(check)] = result.out
+  }
 
   // A real build: the Java language server is off unless the user turns it on, so its errors cannot stand in
   if (checks.some((check) => check.type === 'compiles')) {

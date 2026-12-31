@@ -34,6 +34,15 @@ for (let i = 0; i < 50 && (received.length < 1 || sent.length < 2); i++) await n
 assert.deepEqual(sent.map((c) => JSON.parse(text(c).split('\r\n\r\n')[1]).command), ['initialize', 'attach'])
 assert.deepEqual(received, [{ seq: 1, type: 'response', success: true }])
 
+// A file named with backslashes, as in a browser on Windows, is named with slashes. Other text is left as it is.
+const source = { path: '\\workspace\\Bot\\Robot.java' }
+adapter.handleMessage({ seq: 3, command: 'setBreakpoints', arguments: { source, breakpoints: [{ line: 1, condition: "c == '\\n'" }] } })
+adapter.handleMessage({ seq: 4, command: 'source', arguments: { source: { path: 'jdt://contents/a?=Bot/\\/lib' } } })
+for (let i = 0; i < 50 && sent.length < 4; i++) await new Promise((r) => setTimeout(r, 10))
+const [breakpoints, library] = sent.slice(2).map((c) => JSON.parse(text(c).split('\r\n\r\n')[1]).arguments)
+assert.deepEqual(breakpoints, { source: { path: '/workspace/Bot/Robot.java' }, breakpoints: [{ line: 1, condition: "c == '\\n'" }] })
+assert.equal(library.source.path, 'jdt://contents/a?=Bot/\\/lib')
+
 // The server closing is reported once, and disposing is not
 const closed = []
 const second = new TransformStream()

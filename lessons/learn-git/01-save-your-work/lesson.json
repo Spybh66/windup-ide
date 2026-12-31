@@ -1,0 +1,230 @@
+{
+  "id": "save-your-work",
+  "title": "Commits: save your work",
+  "version": 1,
+  "template": "Timed Robot",
+  "steps": [
+    {
+      "id": "start",
+      "title": "Why teams use Git",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "init",
+      "title": "Give the project a history",
+      "text": "steps/init.md",
+      "hints": [
+        "If the terminal panel is empty, select the **+** at its top right.",
+        "If the branch has another name, type `git branch -m main`. That renames it."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^main$",
+          "label": "you are on the branch main"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "title": "Tell Git who you are",
+      "text": "steps/name.md"
+    },
+    {
+      "id": "first",
+      "title": "The first commit",
+      "text": "steps/first.md",
+      "hints": [
+        "If Git says `Please tell me who you are`, go back one step and set your name and email.",
+        "The message must be `Save the robot program`, in quotes, right after `-m`."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Save the robot program$",
+          "label": "the history has the commit \"Save the robot program\""
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "title": "Choose, then save",
+      "text": "steps/file.md",
+      "hints": [
+        "The file goes next to `build.gradle`, and not inside `src`.",
+        "After `git add checklist.txt`, type `git commit -m \"Add a match checklist\"`."
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "checklist.txt",
+          "matches": "2\\. Bumpers on",
+          "label": "the checklist has its first two lines"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Add a match checklist$",
+          "label": "the history has the commit \"Add a match checklist\""
+        }
+      ]
+    },
+    {
+      "id": "diff",
+      "title": "See what you changed",
+      "text": "steps/diff.md",
+      "hints": [
+        "The IDE saves the file a moment after you stop typing. If `git diff` prints nothing, wait a second and try again.",
+        "If you already used `git add`, `git diff` is empty. Type `git restore --staged checklist.txt` to take the file out of the box."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "diff"
+          ],
+          "matches": "^\\+3\\. Radio light on",
+          "label": "git diff shows your new line"
+        },
+        {
+          "type": "question",
+          "question": "`git diff` shows `-  setSpeed(0.3);` and below it `+  setSpeed(1.0);`. What did you do?",
+          "choices": [
+            "You changed the speed from 0.3 to 1.0",
+            "You changed the speed from 1.0 to 0.3",
+            "You added two lines"
+          ],
+          "answer": 0,
+          "why": "Right. The old line has the minus and the new line has the plus."
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "title": "A message that helps",
+      "text": "steps/message.md",
+      "hints": [
+        "The command is `git commit -am \"Check the radio light\"`."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Check the radio light$",
+          "label": "the history has the commit \"Check the radio light\""
+        },
+        {
+          "type": "question",
+          "question": "You repaired the intake and also changed the auto routine. What is best?",
+          "choices": [
+            "One commit called `Work from Tuesday`",
+            "Two commits, one for each",
+            "No commit until the robot is finished"
+          ],
+          "answer": 1,
+          "why": "Right. If the auto routine turns out to be wrong, you can undo it and keep the intake."
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "title": "Undo a mistake",
+      "text": "steps/restore.md",
+      "hints": [
+        "If the file is still empty, close its tab and open it again.",
+        "If you committed the empty file, type `git revert --no-edit HEAD`. That undoes the last commit."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "checklist.txt",
+          "matches": "3\\. Radio light on",
+          "label": "the checklist is back"
+        },
+        {
+          "type": "git",
+          "args": [
+            "status"
+          ],
+          "matches": "checklist\\.txt",
+          "absent": true,
+          "label": "it is the same as in the last commit"
+        },
+        {
+          "type": "question",
+          "question": "What can `git restore` not bring back?",
+          "choices": [
+            "A file you deleted by mistake",
+            "A line you wrote after the last commit",
+            "A line you committed last week"
+          ],
+          "answer": 1,
+          "why": "Right. Git has only what you committed. That is one more reason to commit often."
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "title": "The same with buttons",
+      "text": "steps/buttons.md",
+      "hints": [
+        "The view needs a moment after the page loads. If it shows no repository, reload the page.",
+        "You can also do it in the terminal: `git commit -am \"Check the bumper color\"`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "checklist.txt",
+          "matches": "4\\. Bumpers in the right color",
+          "label": "the checklist has a fourth line"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Check the bumper color$",
+          "label": "the history has the commit \"Check the bumper color\""
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
