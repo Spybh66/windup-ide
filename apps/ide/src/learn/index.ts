@@ -4,6 +4,7 @@ import { back, check, currentStep, exportProgress, hint, importProgress, isCompl
 import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
+import { ensureRobotProject } from './project'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
 
@@ -180,6 +181,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     )
     if (choice !== 'Replace') return
     await api.workspace.saveAll(false)
+    // A new visitor's folder is empty, and the lesson's files alone do not build
+    if (!(await ensureRobotProject(api, folder.uri, entry.checkpoint('build.gradle'), files))) void api.window.showWarningMessage('The files of a robot project could not be added, so the code may not build. Use Create a New Project, then start the lesson again.')
     const read = (uri: vscode.Uri) =>
       api.workspace.fs.readFile(uri).then(
         (bytes) => new TextDecoder().decode(bytes),

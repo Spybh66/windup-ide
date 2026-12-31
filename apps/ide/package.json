@@ -14,7 +14,7 @@
     "test:security": "node tests/security.mjs",
     "test:sim-view": "node tests/simView.mjs",
     "test:driver-station": "node tests/driverStation.mjs",
-    "test:learn-catalog": "node tests/learnCatalog.mjs",
+    "test:learn-catalog": "node tests/learnCatalog.mjs && node --test tests/learnProject.mjs",
     "test:about": "node tests/about.mjs",
     "test:git": "node tests/git.mjs",
     "test:github-link": "node tests/githubLink.mjs",
