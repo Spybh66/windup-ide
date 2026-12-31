@@ -12,10 +12,14 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,12 +51,57 @@ public final class Compiler {
   /** Returns {"success":bool,"diagnostics":[...]}. Never throws. */
   public static String compile(
       String sourcesZipPath, String classpath, String processorPath, String outJarPath) {
+    return compileInThread(sourcesZipPath, classpath, processorPath, outJarPath, null);
+  }
+
+  /**
+   * Compiles with Error Prone, which is on the processor path, and writes the sources that its fixes changed to a jar.
+   * `errorProneArgs` are joined with spaces. Returns what compile does.
+   */
+  public static String patch(
+      String sourcesZipPath, String classpath, String processorPath, String outJarPath, String errorProneArgs) {
+    return compileInThread(sourcesZipPath, classpath, processorPath, outJarPath, errorProneArgs);
+  }
+
+  /**
+   * Formats a zip of Java sources with the Palantir Java Format of `jars`, and writes the ones it changed to a jar.
+   * Returns what compile does, with an error for each source it could not parse.
+   */
+  public static String format(String sourcesZipPath, String jars, String style, boolean javadoc, String outJarPath) {
+    StringBuilder diagnostics = new StringBuilder();
+    boolean success = false;
+    try {
+      List<JavaFileObject> sources = new ArrayList<>();
+      Map<String, byte[]> changed = new LinkedHashMap<>();
+      readZip(sourcesZipPath, sources, new LinkedHashMap<>(), null);
+      Object formatter = CodeStyle.formatter(jars, style, javadoc);
+      for (JavaFileObject object : sources) {
+        Source source = (Source) object;
+        String text = source.getCharContent(true).toString();
+        try {
+          String formatted = CodeStyle.format(formatter, style, text);
+          if (!formatted.equals(text)) changed.put(source.name, formatted.getBytes(StandardCharsets.UTF_8));
+        } catch (CodeStyle.Unparsable e) {
+          appendDiagnostic(diagnostics, "ERROR", source.name, e.line, e.column, e.getMessage());
+        }
+      }
+      writeJar(outJarPath, changed);
+      success = true;
+    } catch (Throwable t) {
+      Throwable cause = t instanceof InvocationTargetException && t.getCause() != null ? t.getCause() : t;
+      appendDiagnostic(diagnostics, "ERROR", "", 0, 0, "The formatter failed: " + cause);
+    }
+    return "{\"success\":" + success + ",\"diagnostics\":[" + diagnostics + "]}";
+  }
+
+  private static String compileInThread(
+      String sourcesZipPath, String classpath, String processorPath, String outJarPath, String errorProneArgs) {
     // A thread per compile: processors that keep state in a ThreadLocal (avaje-jsonb) would
     // otherwise keep every earlier compile and its class loader alive.
     StringBuilder noResult = new StringBuilder();
     appendDiagnostic(noResult, "ERROR", "", 0, 0, "Internal compiler error: the compile thread ended without a result");
     String[] result = {"{\"success\":false,\"diagnostics\":[" + noResult + "]}"};
-    Thread thread = new Thread(() -> result[0] = compileHere(sourcesZipPath, classpath, processorPath, outJarPath), "javac");
+    Thread thread = new Thread(() -> result[0] = compileHere(sourcesZipPath, classpath, processorPath, outJarPath, errorProneArgs), "javac");
     thread.start();
     boolean interrupted = false;
     while (thread.isAlive()) {
@@ -70,7 +119,7 @@ public final class Compiler {
   }
 
   private static String compileHere(
-      String sourcesZipPath, String classpath, String processorPath, String outJarPath) {
+      String sourcesZipPath, String classpath, String processorPath, String outJarPath, String errorProneArgs) {
     List<JavaFileObject> sources = new ArrayList<>();
     Map<String, byte[]> outputs = new LinkedHashMap<>();
     StringBuilder diagnostics = new StringBuilder();
@@ -82,7 +131,9 @@ public final class Compiler {
         delete(scratch);
         scratch.mkdirs();
       }
-      readZip(sourcesZipPath, sources, outputs);
+      // Error Prone rewrites files. It excludes some by their path, so they get the one they have in the project.
+      File folder = errorProneArgs == null ? null : new File(scratch, "src/main/java");
+      readZip(sourcesZipPath, sources, outputs, folder);
       JavaCompiler compiler = findCompiler();
       synchronized (Compiler.class) {
         try {
@@ -95,6 +146,11 @@ public final class Compiler {
             options.add("-processorpath");
             options.add(processorPath);
           }
+          if (errorProneArgs != null) {
+            CodeStyle.openJavac();
+            options.addAll(List.of("-XDcompilePolicy=simple", "--should-stop=ifError=FLOW", "-XDaddTypeAnnotationsToSymbol=true"));
+            options.add("-Xplugin:ErrorProne " + errorProneArgs);
+          }
           success = compiler.getTask(new StringWriter(), manager, listener, options, null, sources).call();
           manager.flush();
         } catch (Throwable t) {
@@ -103,7 +159,7 @@ public final class Compiler {
         }
       }
       if (success) {
-        writeJar(outJarPath, outputs);
+        writeJar(outJarPath, folder == null ? outputs : changedSources(sources));
       }
     } catch (Throwable t) {
       success = false;
@@ -155,7 +211,18 @@ public final class Compiler {
     return compiler;
   }
 
-  private static void readZip(String path, List<JavaFileObject> sources, Map<String, byte[]> outputs)
+  private static Map<String, byte[]> changedSources(List<JavaFileObject> sources) throws IOException {
+    Map<String, byte[]> changed = new LinkedHashMap<>();
+    for (JavaFileObject object : sources) {
+      Source source = (Source) object;
+      byte[] bytes = Files.readAllBytes(Path.of(source.toUri()));
+      if (!Arrays.equals(bytes, source.bytes)) changed.put(source.name, bytes);
+    }
+    return changed;
+  }
+
+  // With a folder, the sources are also files in it
+  private static void readZip(String path, List<JavaFileObject> sources, Map<String, byte[]> outputs, File folder)
       throws IOException, URISyntaxException {
     byte[] buffer = new byte[16384];
     try (ZipInputStream zip = new ZipInputStream(new FileInputStream(path))) {
@@ -169,7 +236,14 @@ public final class Compiler {
         }
         String name = entry.getName();
         if (name.endsWith(".java")) {
-          sources.add(new Source(name, data.toByteArray()));
+          URI uri = new URI("mem", "", "/" + name, null);
+          if (folder != null) {
+            File file = new File(folder, name);
+            file.getParentFile().mkdirs();
+            Files.write(file.toPath(), data.toByteArray());
+            uri = file.toURI();
+          }
+          sources.add(new Source(name, uri, data.toByteArray()));
         } else {
           outputs.put(name, data.toByteArray());
         }
@@ -278,8 +352,8 @@ public final class Compiler {
     final String name;
     private final byte[] bytes;
 
-    Source(String name, byte[] bytes) throws URISyntaxException {
-      super(new URI("mem", "", "/" + name, null), Kind.SOURCE);
+    Source(String name, URI uri, byte[] bytes) {
+      super(uri, Kind.SOURCE);
       this.name = name;
       this.bytes = bytes;
     }

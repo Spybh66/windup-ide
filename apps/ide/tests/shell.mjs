@@ -169,6 +169,8 @@ const services = {
     return true
   },
   simulate: async () => true,
+  styleTasks: async () => ['spotlessCheck', 'patchJava'],
+  styleTask: async (task, { write }) => (write(`> ${task}\n`), task === 'patchJava'),
   stop: async () => {}
 }
 const g = createHarness({ tree: { '/workspace/gradlew': '#!/bin/sh\n' }, gradle: services })
@@ -200,6 +202,10 @@ r = await g.sh('echo "$(./gradlew build | tail -n 1)"')
 check('gradlew inside $( ) is captured', r.out, 'BUILD SUCCESSFUL\n')
 r = await g.sh('./gradlew build; echo status $?')
 check('the status of gradlew', r.out.endsWith('status 0\n'), true)
+r = await g.sh('./gradlew patchJava && ./gradlew spotlessCheck || echo failed')
+check('gradlew runs the formatting and cleanup tasks of build.gradle', r.out, '> patchJava\n> spotlessCheck\nfailed\n')
+r = await g.sh('./gradlew spotlessApply')
+check('gradlew refuses a formatting task that build.gradle lacks', [r.status, r.out.includes('no Spotless format')], [1, true])
 
 // The WPILib extension's simulate runs simulateExternalJava and reads what it writes
 const written = new Map()

@@ -45,6 +45,10 @@ export interface FrcServices {
   build(options?: RunOptions): Promise<boolean>
   // Builds, then runs the JUnit tests of src/test. Resolves to true when the build and every test passed.
   test(options?: RunOptions): Promise<boolean>
+  // The formatting and cleanup tasks of build.gradle: Spotless, and those that apply Error Prone's fixes
+  styleTasks(root: string): Promise<string[]>
+  // Runs one of them. Resolves to true when it succeeded.
+  styleTask(task: string, options?: RunOptions): Promise<boolean>
   // Resolves to true when the robot program started
   simulate(options?: RunOptions): Promise<boolean>
   // root is an absolute project folder

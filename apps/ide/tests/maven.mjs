@@ -106,6 +106,18 @@ try {
   check('build reports no other warnings', warnings.length === 0, warnings.join(' | '))
   if (!built) throw new Error('build failed')
 
+  if (process.argv[2] === 'autolog') {
+    // The formatter reaches into javac, so this runs the real one in java-web's JVM
+    await shell(page, `echo "plugins { id 'com.diffplug.spotless' version '8.2.1' }" >> build.gradle`)
+    await shell(page, `echo "spotless { java { target 'src/**/*.java'; palantirJavaFormat() } }" >> build.gradle`)
+    const violations = await shell(page, './gradlew spotlessCheck')
+    check('spotlessCheck finds files that are not formatted', violations.includes('format violations'), violations.slice(-600))
+    const applied = await shell(page, './gradlew spotlessApply')
+    check('spotlessApply formats them', applied.includes('Formatted src/') && applied.includes('BUILD SUCCESSFUL'), applied.slice(-600))
+    const again = await shell(page, './gradlew spotlessCheck')
+    check('spotlessCheck then passes', again.includes('BUILD SUCCESSFUL'), again.slice(-600))
+  }
+
   if (SIMULATED) {
     const pick = !/"wpilib\.skipSelectSimulateExtension"\s*:\s*true/.test(await shell(page, 'grep skipSelect .vscode/settings.json'))
     await simulate(page, { gui: true, pick })

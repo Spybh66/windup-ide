@@ -1,5 +1,6 @@
-import { zipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import type { RuntimeAssets } from './assets.ts';
+import type { JavaStyle } from './codestyle.ts';
 import { Jvm } from './jvm.ts';
 import { vendorJarPath, type VendorJar } from './vendor.ts';
 import { WPILIB_GROUP } from './years.ts';
@@ -34,6 +35,17 @@ export interface CompileResult {
   millis: number;
 }
 
+// One task at a time uses it
+const CHANGED_JAR = '/files/frcdevwasm/changed.jar';
+
+/** What the formatter or Error Prone's fixes made of some sources. */
+export interface ChangedSources {
+  success: boolean;
+  diagnostics: Diagnostic[];
+  /** The sources that changed, by the path they were given with. */
+  files: Record<string, string>;
+}
+
 /**
  * javac in a long-lived JVM. Keeping one instance warm makes later builds much
  * faster than the first.
@@ -60,9 +72,7 @@ export class JavaCompiler {
     await this.start();
     const rotation = `${WPILIB_GROUP[this.assets.year]}.math.geometry.Rotation2d`;
     const source = { 'FrcDevWasmWarmUp.java': `class FrcDevWasmWarmUp { Object rotation = new ${rotation}(); }` };
-    const run = this.queue.then(() => (this.compiled ? undefined : this.run(source, {})));
-    this.queue = run.catch(() => undefined);
-    await run;
+    await this.enqueue(async () => (this.compiled ? undefined : this.run(source, {})));
   }
 
   /**
@@ -73,7 +83,42 @@ export class JavaCompiler {
    */
   compile(sources: Record<string, string | Uint8Array>, options: CompileOptions = {}): Promise<CompileResult> {
     this.compiled = true;
-    const run = this.queue.then(() => this.run(sources, options));
+    return this.enqueue(() => this.run(sources, options));
+  }
+
+  /** Formats Java sources with \n line ends. `jars` hold Palantir Java Format. A source it cannot parse is an error in the diagnostics. */
+  format(sources: Record<string, string>, style: JavaStyle, jars: VendorJar[]): Promise<ChangedSources> {
+    return this.enqueue(async () => {
+      const { jvm, compiler } = await this.start();
+      const zipPath = this.writeSources(jvm, sources);
+      const paths = await this.writeJars(jvm, jars);
+      return this.changed(jvm, await compiler.format(zipPath, paths.join(':'), style.style, style.formatJavadoc, CHANGED_JAR));
+    });
+  }
+
+  /** Compiles with Error Prone, whose jars are among `options.processorJars`, and returns the sources its fixes changed. */
+  patch(sources: Record<string, string | Uint8Array>, options: CompileOptions, errorProneArgs: string[]): Promise<ChangedSources> {
+    return this.enqueue(async () => {
+      const { jvm, compiler } = await this.start();
+      const zipPath = this.writeSources(jvm, sources);
+      const { classpath, processorPath } = await this.paths(jvm, options);
+      return this.changed(jvm, await compiler.patch(zipPath, classpath, processorPath, CHANGED_JAR, errorProneArgs.join(' ')));
+    });
+  }
+
+  private async changed(jvm: Jvm, json: string): Promise<ChangedSources> {
+    const result = JSON.parse(json) as Omit<ChangedSources, 'files'>;
+    const files: Record<string, string> = {};
+    if (result.success) {
+      for (const [path, data] of Object.entries(unzipSync(await jvm.readFile(CHANGED_JAR)))) {
+        if (path.endsWith('.java')) files[path] = new TextDecoder().decode(data);
+      }
+    }
+    return { ...result, files };
+  }
+
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(task);
     this.queue = run.catch(() => undefined);
     return run;
   }
@@ -134,9 +179,7 @@ export class JavaCompiler {
     return paths;
   }
 
-  private async run(sources: Record<string, string | Uint8Array>, options: CompileOptions): Promise<CompileResult> {
-    const started = performance.now();
-    const { jvm, compiler } = await this.start();
+  private writeSources(jvm: Jvm, sources: Record<string, string | Uint8Array>): string {
     const encoder = new TextEncoder();
     const entries: Record<string, Uint8Array> = {};
     for (const [path, content] of Object.entries(sources)) {
@@ -145,18 +188,32 @@ export class JavaCompiler {
     // Builds run one at a time, so fixed paths keep memory and storage from growing.
     const zipPath = '/str/frcdevwasm-sources.zip';
     jvm.writeFile(zipPath, zipSync(entries, { level: 0 }));
-    const outJar = '/files/frcdevwasm/build.jar';
+    return zipPath;
+  }
+
+  private async paths(jvm: Jvm, options: CompileOptions, classesPath?: string): Promise<{ classpath: string; processorPath: string }> {
     const vendorPaths = await this.writeJars(jvm, options.vendorJars);
-    // javac keeps a jar it has opened and never rereads it, so each set of classes gets its own path
-    const classesPath = options.classes ? `/str/frcdevwasm-classes-${++this.classesCount}.jar` : undefined;
-    if (classesPath && options.classes) jvm.writeFile(classesPath, options.classes);
     const classpath = [...(classesPath ? [classesPath] : []), ...vendorPaths, ...(options.classpath ?? []), ...this.assets.wpilibClasspath];
     const processors = options.processors ?? [];
     const processorPaths = [...processors, ...(await this.writeJars(jvm, options.processorJars))];
-    const processorPath = processorPaths.length ? [...processorPaths, ...classpath].join(':') : '';
+    return {
+      classpath: [...classpath, ...processors].join(':'),
+      processorPath: processorPaths.length ? [...processorPaths, ...classpath].join(':') : '',
+    };
+  }
+
+  private async run(sources: Record<string, string | Uint8Array>, options: CompileOptions): Promise<CompileResult> {
+    const started = performance.now();
+    const { jvm, compiler } = await this.start();
+    const zipPath = this.writeSources(jvm, sources);
+    const outJar = '/files/frcdevwasm/build.jar';
+    // javac keeps a jar it has opened and never rereads it, so each set of classes gets its own path
+    const classesPath = options.classes ? `/str/frcdevwasm-classes-${++this.classesCount}.jar` : undefined;
+    if (classesPath && options.classes) jvm.writeFile(classesPath, options.classes);
+    const { classpath, processorPath } = await this.paths(jvm, options, classesPath);
     let json: string;
     try {
-      json = await compiler.compile(zipPath, [...classpath, ...processors].join(':'), processorPath, outJar);
+      json = await compiler.compile(zipPath, classpath, processorPath, outJar);
     } finally {
       // A /str/ file in memory until it is replaced
       if (classesPath) jvm.writeFile(classesPath, new Uint8Array(0));
