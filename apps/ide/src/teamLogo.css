@@ -1,0 +1,12 @@
+/* The team's logo in place of VS Code's icon, in the title bar and on the Welcome tab */
+:root {
+  --product-icon: url('./teamLogo.png');
+}
+
+body .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
+  background-size: 30px;
+}
+
+.monaco-workbench .vscode_getting_started_page-name-file-icon.file-icon::before {
+  background-image: url('./teamLogo.png') !important;
+}
