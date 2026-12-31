@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode'
 import { DEFAULT_YEAR, gradleRioYear } from '@frc-dev-wasm/runtime'
-import { templateFiles } from './template.ts'
+import { GRADLE_VERSION, MAIN_FILE, MAIN_SOURCE, fillBuildGradle, fillMain, templateFiles } from './template.ts'
 
 // The template has no team number, and Simulate asks for one before it starts. Lessons are for this team.
 const TEAM_NUMBER = 3467
@@ -18,6 +18,18 @@ async function setTeamNumber(api: typeof vscode, folder: vscode.Uri): Promise<vo
   }
 }
 
+// The file list of the season's extension, once a page load
+const lists = new Map<string, Promise<string[]>>()
+function listFiles(base: URL): Promise<string[]> {
+  let list = lists.get(base.href)
+  if (!list) {
+    list = fetch(new URL('files.json', base)).then((r) => (r.ok ? (r.json() as Promise<string[]>) : Promise.reject(new Error(`files.json: ${r.status}`))))
+    list.catch(() => lists.delete(base.href))
+    lists.set(base.href, list)
+  }
+  return list
+}
+
 /**
  * Makes the folder a Java robot project when it is not one, leaving every file it has. `buildGradle` is the
  * lesson's build file, which names the season. Returns false when the site could not give the files.
@@ -28,20 +40,39 @@ export async function ensureRobotProject(api: typeof vscode, folder: vscode.Uri,
       () => true,
       () => false
     )
-  if ((await has(PREFERENCES)) && (await has('gradlew'))) return setTeamNumber(api, folder).then(() => true)
   const year = (buildGradle && gradleRioYear(buildGradle)) || DEFAULT_YEAR
   const base = new URL(`${import.meta.env.BASE_URL}runtime/${year}/vscode-wpilib/`, window.location.href)
+  // A file the site does not have (a host may leave out .gitignore) is undefined. Any other failure stops the work,
+  // so a project is not left looking complete with a file missing.
+  const get = async (from: string): Promise<Uint8Array | undefined> => {
+    const response = await fetch(new URL(from, base))
+    if (response.status === 404) return undefined
+    if (!response.ok) throw new Error(`${from}: ${response.status}`)
+    return new Uint8Array(await response.arrayBuffer())
+  }
+  const write = async (file: string, bytes: Uint8Array) => {
+    const uri = api.Uri.joinPath(folder, file)
+    await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
+    await api.workspace.fs.writeFile(uri, bytes)
+  }
+  const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
   try {
-    const list = await fetch(new URL('files.json', base)).then((r) => (r.ok ? (r.json() as Promise<string[]>) : Promise.reject(new Error(String(r.status)))))
-    for (const [file, from] of templateFiles(list)) {
-      // `own` are the files the lesson writes itself
-      if (own.includes(file) || (await has(file))) continue
-      const response = await fetch(new URL(from, base))
-      // A host may leave a file out, such as .gitignore. Only the two the build looks for are required.
-      if (!response.ok) continue
-      const uri = api.Uri.joinPath(folder, file)
-      await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
-      await api.workspace.fs.writeFile(uri, new Uint8Array(await response.arrayBuffer()))
+    // Every start looks again, so a file that failed to arrive once is added the next time
+    const missing: [string, string][] = []
+    for (const [file, from] of templateFiles(await listFiles(base))) if (!own.includes(file) && !(await has(file))) missing.push([file, from])
+    for (const [file, from] of missing) {
+      const bytes = await get(from)
+      if (!bytes) continue
+      if (file !== 'build.gradle') {
+        await write(file, bytes)
+        continue
+      }
+      // The template's build file names no main class and no GradleRIO version, and its main class is kept apart
+      const version = await get(GRADLE_VERSION)
+      if (!version) throw new Error(GRADLE_VERSION)
+      await write(file, new TextEncoder().encode(fillBuildGradle(text(bytes), text(version))))
+      const main = own.includes(MAIN_FILE) || (await has(MAIN_FILE)) ? undefined : await get(MAIN_SOURCE)
+      if (main) await write(MAIN_FILE, new TextEncoder().encode(fillMain(text(main))))
     }
     await setTeamNumber(api, folder)
     return (await has(PREFERENCES)) && (await has('gradlew'))
