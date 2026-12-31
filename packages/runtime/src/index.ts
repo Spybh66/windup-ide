@@ -1,6 +1,6 @@
 export { loadRuntimeAssets, type RuntimeAssets } from './assets.ts';
 export { type JavaWebConnection } from './cheerpj.ts';
-export { JavaCompiler, type CompileOptions, type CompileResult, type Diagnostic } from './compiler.ts';
+export { JavaCompiler, type CompileOptions, type CompileResult, type Diagnostic, type ChangedSources } from './compiler.ts';
 export { resolveProjectJars, type Libraries } from './libraries.ts';
 export { appPath } from './app-path.ts';
 export { Jvm, type JvmOptions } from './jvm.ts';
@@ -25,6 +25,16 @@ export {
   type ProjectYear,
   type RobotProject
 } from './project.ts';
+export {
+  PALANTIR,
+  isFormatted,
+  palantirJar,
+  readCodeStyle,
+  tidyText,
+  type CodeStyle,
+  type JavaStyle,
+  type SpotlessFormat
+} from './codestyle.ts';
 export type { GitResult, GitRunner } from './gversion.ts';
 export { gradleRioYear, robotMainClass, simulationSettings, type SimExtension } from './gradle.ts';
 export { DEFAULT_YEAR, WPILIB_YEARS, assertSupportedYear } from './years.ts';

@@ -118,7 +118,11 @@ function frcManifest(ownGit: boolean, ownStartTool: boolean): IExtensionManifest
         }
       ],
       // One project per window: a clone goes into the browser workspace and opens in place
-      configurationDefaults: ownGit ? undefined : { 'git.defaultCloneDirectory': '/workspace', 'git.openAfterClone': 'always' },
+      configurationDefaults: {
+        // Java language support has a formatter too
+        '[java]': { 'editor.defaultFormatter': 'frc-dev-wasm.wpilib' },
+        ...(ownGit ? {} : { 'git.defaultCloneDirectory': '/workspace', 'git.openAfterClone': 'always' })
+      },
       colors: ownGit ? gitContributions.colors : undefined,
       views: { explorer: [MAP_VIEW] },
       viewsWelcome: [MAP_WELCOME, ...((ownGit && gitContributions.viewsWelcome) || [])],

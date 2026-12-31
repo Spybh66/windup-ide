@@ -5,7 +5,7 @@ import type * as vscode from 'vscode'
 // build folder, so `./gradlew clean` removes them, with a hash of everything the compile read.
 const DIR = 'build/frc-dev-wasm'
 // gversion writes the time of each build. The classes keep the time of the build that compiled them.
-const GVERSION = 'Automatically generated file containing build version information.'
+export const GVERSION = 'Automatically generated file containing build version information.'
 const BUILD_TIME = /^.*\bBUILD_(DATE|UNIX_TIME)\b.*$/gm
 
 type Task = 'compileJava' | 'compileTestJava'

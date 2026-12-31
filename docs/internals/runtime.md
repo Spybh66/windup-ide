@@ -45,6 +45,10 @@ when `build.gradle` runs `createVersionFile` before `compileJava`.
 from `def`, `ext`, `gradle.properties` and JSON files the script parses. Anything it cannot read becomes a warning
 that names the line. Never drop an unreadable line silently.
 
+`codestyle.ts` reads the Spotless and Error Prone settings. The tools themselves are the real jars from Maven Central,
+run in the compile JVM. They use javac's internal packages, which the desktop opens with `--add-opens`. java-web takes no
+such flags, so `CodeStyle.java` opens the packages through `Unsafe`, as Spotless does. A JDK update can break that.
+
 `libraries.ts` resolves versions as Gradle does: the highest version of a library wins, except that a vendordep
 keeps the versions it lists, and WPILib or a vendordep wins over `build.gradle` for a library they provide.
 

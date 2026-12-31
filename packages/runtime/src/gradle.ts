@@ -46,7 +46,7 @@ const CONFIGURATIONS = new Set([
 const UNSUPPORTED = new Set(['project', 'files', 'fileTree', 'platform', 'enforcedPlatform', 'gradleApi', 'localGroovy', 'kotlin']);
 const PROJECT_FILE = /["']\/?([\w./-]+\.(?:json|properties|txt))["']/g;
 const MODIFIERS = '(?:(?:def|final|var|static|int|long|double|boolean|[A-Z]\\w*(?:<[^>]*>)?)\\s+)*';
-const ASSIGNMENT = new RegExp(`^${MODIFIERS}([\\w.]+)\\s*=(?!=)\\s*([\\s\\S]+)$`);
+export const ASSIGNMENT = new RegExp(`^${MODIFIERS}([\\w.]+)\\s*=(?!=)\\s*([\\s\\S]+)$`);
 const JITPACK_URL = 'https://jitpack.io';
 
 // Comment markers inside string literals, such as the glob '**/*.java', are not comments.
@@ -190,7 +190,7 @@ function testSetting(text: string, evaluator: Evaluator, test: GradleTest): bool
   return true;
 }
 
-function oneLine(text: string): string {
+export function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
@@ -203,6 +203,8 @@ function dependency(text: string, evaluator: Evaluator, build: GradleBuild, warn
   if (!args) return;
   // wpi.java.deps.* and wpi.java.vendor.* are what the WPILib and vendordep handling already provides
   if (/^wpi\./.test(args)) return;
+  // codestyle.ts reads it
+  if (configuration === 'errorprone') return;
   if (!CONFIGURATIONS.has(configuration)) {
     if (/^[`'"]|^(?:group|name)\s*:/.test(args)) warn(text, `unknown configuration ${configuration}`);
     return;
@@ -329,7 +331,7 @@ function matching(src: string, open: number): number | undefined {
 }
 
 /** Splits at `separator` outside strings and brackets. */
-function splitTop(src: string, separator: string): string[] {
+export function splitTop(src: string, separator: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let from = 0;
@@ -352,7 +354,7 @@ function splitTop(src: string, separator: string): string[] {
 }
 
 /** The statements of a script at every nesting level, with the blocks around each. */
-function statements(src: string): Statement[] {
+export function statements(src: string): Statement[] {
   const out: Statement[] = [];
   const blocks: string[] = [];
   let current = '';
@@ -417,7 +419,7 @@ const SCOPE = Symbol('scope');
 type Value = string | number | boolean | null | FileRef | typeof SCOPE | Value[] | { [key: string]: Value };
 
 /** Evaluates the small part of Groovy that dependency coordinates are built from. */
-class Evaluator {
+export class Evaluator {
   private readonly vars = new Map<string, Value>([
     ['projectDir', new FileRef('')],
     ['rootDir', new FileRef('')],
@@ -619,6 +621,8 @@ class Evaluator {
     } else if (typeof target === 'string') {
       if (name === 'trim') return target.trim();
       if (name === 'toString') return target;
+    } else if (Array.isArray(target)) {
+      if (name === 'join' && typeof first === 'string') return target.map(text).join(first);
     } else if (target instanceof JsonSlurper) {
       if (name === 'parseText' && typeof first === 'string') return this.parse(first);
       if (name === 'parse' && first instanceof FileRef) {

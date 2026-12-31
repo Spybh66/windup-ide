@@ -14,7 +14,9 @@ const BUILD_TASKS = new Set(['build', 'assemble', 'classes', 'compileJava', 'che
 const EXTERNAL_SIM_TASK = 'simulateExternalJava'
 const EXTERNAL_SIM = { flavor: 'release', file: 'java.json', run: { taskPath: ':run', debugPort: 5005 } }
 const UNAVAILABLE: Record<string, string> = {
-  deploy: 'Deploying needs a connection to a roboRIO, which a web page cannot open.'
+  deploy: 'Deploying needs a connection to a roboRIO, which a web page cannot open.',
+  spotlessApply: 'build.gradle has no Spotless format that the IDE can run.',
+  spotlessCheck: 'build.gradle has no Spotless format that the IDE can run.'
 }
 
 const TASK_LIST = `Supported tasks:
@@ -23,7 +25,10 @@ const TASK_LIST = `Supported tasks:
   run                          Build, then run the robot program in simulation. Ctrl+C stops it.
   simulateExternalJava         Build, and write build/sim/java.json for the WPILib extension
   clean                        Delete the build folder
+  spotlessApply                Format the code as the spotless block of build.gradle says (also: spotlessCheck)
   tasks                        Show this list
+
+Tasks of build.gradle that write Error Prone's fixes into the code work too.
 `
 
 export interface GradleContext {
@@ -78,7 +83,9 @@ export async function gradlew(args: string[], io: Io, ctx: GradleContext): Promi
     io.stderr.write(`FAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':simulateJava'.\n> The simulateJava task has been removed. Use run instead.\n\nBUILD FAILED\n`)
     return 1
   }
-  const unsupported = tasks.filter((t) => !BUILD_TASKS.has(t) && t !== EXTERNAL_SIM_TASK && t !== 'run' && t !== 'clean' && t !== 'test')
+  const others = tasks.filter((t) => !BUILD_TASKS.has(t) && t !== EXTERNAL_SIM_TASK && t !== 'run' && t !== 'clean' && t !== 'test')
+  const styleTasks = others.length > 0 ? await ctx.services.styleTasks(ctx.root) : []
+  const unsupported = others.filter((t) => !styleTasks.includes(t))
   if (unsupported.length > 0) {
     const task = unsupported[0]
     io.stderr.write(`Task '${task}' is not supported in the browser.${UNAVAILABLE[task] ? ` ${UNAVAILABLE[task]}` : ''}\n\n${TASK_LIST}`)
@@ -97,6 +104,8 @@ export async function gradlew(args: string[], io: Io, ctx: GradleContext): Promi
         await ctx.api.workspace.fs.delete(ctx.api.Uri.file(join(ctx.root, 'build')), { recursive: true, useTrash: false }).then(undefined, () => undefined)
       } else if (task === 'test') {
         if (!(await ctx.services.test({ root: ctx.root, write, tests: filters, signal: ctx.signal }))) return ctx.signal.aborted ? 130 : 1
+      } else if (styleTasks.includes(task)) {
+        if (!(await ctx.services.styleTask(task, { root: ctx.root, write }))) return ctx.signal.aborted ? 130 : 1
       } else if (task === 'run') {
         return await simulate(ctx, write)
       } else if (task === EXTERNAL_SIM_TASK) {

@@ -27,8 +27,14 @@ What the browser IDE does not do yet, or does differently from the desktop WPILi
 
 - Gradle does not run. The IDE reads Groovy `build.gradle` files and does what GradleRIO would for building and simulating:
   dependencies, repositories, annotation processors, the gversion plugin and `./gradlew build` and `run`.
-  Kotlin build scripts (`build.gradle.kts`) are not supported. Other plugins and custom tasks (Spotless and the like) are
+  Kotlin build scripts (`build.gradle.kts`) are not supported. Other plugins and custom tasks are
   skipped, and the build prints a warning for lines it cannot read.
+- Spotless runs with Palantir Java Format and the whitespace steps (`trimTrailingWhitespace`, `endWithNewline`,
+  `leadingTabsToSpaces`). A format with any other step is skipped with a warning. Builds format the code first only when
+  `build.gradle` makes `compileJava` depend on `spotlessApply`, and never fail over formatting: run
+  `./gradlew spotlessCheck` before you push.
+- Error Prone runs only in a task that writes its fixes into the code, such as `./gradlew patchJava`. Builds do not show its
+  warnings, because it more than doubles the time of a compile.
 - `./gradlew test` and Test Robot Code run JUnit 4, 5 and 6 tests. Mockito does not work yet. Mockito 5 needs an instrumentation
   agent that the browser JVM does not have. `build` and `check` do not run the tests,
   and no HTML report or `build/test-results` is written.
