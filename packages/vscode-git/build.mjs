@@ -43,6 +43,13 @@ const alias = {
   buffer: dep('buffer')
 }
 
+// In a browser on Windows a URI's fsPath has backslashes, and git and the path shim know only the workspace's own paths,
+// which start with a slash everywhere
+const workspacePaths = {
+  name: 'workspace-paths',
+  transform: (code, id) => (path.resolve(id).startsWith(path.join(REPO, 'extensions')) && code.includes('.fsPath') ? { code: code.replaceAll('.fsPath', '.path') } : undefined)
+}
+
 // Bundles extensions/<name>/src/<entry> as the manifest's browser entry, and copies the files the
 // manifest refers to
 async function build(name, entry, copy, nlsEdits = () => ({})) {
@@ -52,6 +59,7 @@ async function build(name, entry, copy, nlsEdits = () => ({})) {
   const bundle = await rolldown({
     input: path.join(ext, 'src', entry),
     platform: 'browser',
+    plugins: [workspacePaths],
     external: ['vscode', '@vscode/internal-github'],
     // The extension's sources are outside this package, so its node_modules is searched as well
     resolve: { modules: ['node_modules', path.join(HERE, 'node_modules')], alias },
