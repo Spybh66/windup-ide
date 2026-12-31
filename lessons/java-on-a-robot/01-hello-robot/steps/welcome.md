@@ -12,4 +12,5 @@ In this lesson you will:
 - add one line of Java
 - run the program and see your line work
 
-Select **Next** when you are ready.
+If the Explorer on the left is empty, select **Start with this lesson's code** below. It makes a robot project for you.
+Then select **Next**.

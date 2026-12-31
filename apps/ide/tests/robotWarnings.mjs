@@ -51,6 +51,12 @@ test('loops that hold up the robot', () => {
   assert.deepEqual(inArm('Command go() { return run(c -> { while (getAngle() < 5) { motor.set(1); c.yield(); } }).named("Go"); }'), [])
 })
 
+test('a wait holds up the robot, and not before it starts', () => {
+  assert.deepEqual(inArm('Arm() { Timer.delay(0.5); }'), [])
+  assert.deepEqual(inArm('Arm() { setDefaultCommand(run(() -> Timer.delay(0.5))); }'), ['blocks-the-loop'])
+  assert.deepEqual(inArm('public void periodic() { Timer.delay(0.5); }'), ['blocks-the-loop'])
+})
+
 test('hardware made in every loop', () => {
   assert.deepEqual(inArm('public void periodic() { new TalonFX(4).set(1); }'), ['new-every-loop'])
   assert.deepEqual(inArm('public void periodic() { setpoint = new Pose2d(1, 2, r); }'), [])

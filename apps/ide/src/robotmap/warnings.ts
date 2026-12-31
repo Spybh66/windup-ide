@@ -83,6 +83,8 @@ function loops(project: Project): Warning[] {
       const looping = PERIODIC.test(member.name)
 
       if (waits && isCall(file, i)) {
+        // Before the robot starts, a wait holds up nothing that moves
+        if (!around.length && (member.constructor_ || member.name === 'robotInit')) return
         warnings.push({
           code: 'blocks-the-loop',
           message: `This stops the whole robot while it waits: driving, every other command and the safety checks. ${around.some((l) => l.params.length === 1) ? 'In a command, use its own wait, as in coroutine.wait(Seconds.of(1)).' : 'Use a command with a wait in it, or look at a Timer each time around.'}`,

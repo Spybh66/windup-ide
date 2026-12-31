@@ -170,11 +170,10 @@ export function registerDriverStation(api: typeof vscode): void {
     operatorKeys.clear()
     sendGamepads()
   }
-  const listening = new WeakSet<Window>()
+  // A frame that reloads keeps its window object and loses its listeners, so every scan adds them. Adding one that is
+  // still there does nothing
   const listen = () => {
     for (const target of sameOriginWindows(window)) {
-      if (listening.has(target)) continue
-      listening.add(target)
       target.addEventListener('keydown', keyDown, true)
       target.addEventListener('keyup', keyUp, true)
       target.addEventListener('blur', release)
@@ -188,7 +187,7 @@ export function registerDriverStation(api: typeof vscode): void {
     window.clearInterval(scan)
     if (on) {
       listen()
-      // Tool tabs opened later get the listeners too
+      // Tool tabs opened or reloaded later get the listeners too
       scan = window.setInterval(listen, 2000)
       void api.window.showInformationMessage(plainText(KEYBOARD_HELP))
     } else {

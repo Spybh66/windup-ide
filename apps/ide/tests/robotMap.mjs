@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { parseJava } from '../src/robotmap/java.ts'
+import { createSources } from '../src/robotmap/sources.ts'
 import { freeId, readRobotMap, words } from '../src/robotmap/map.ts'
 import { readProject } from '../src/robotmap/project.ts'
 
@@ -107,4 +108,55 @@ test("the KitBot lessons' swerve drive", () => {
   assert.deepEqual(devices.filter((d) => d.bus === 'Drivetrain').map((d) => d.number).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14])
   assert.equal(freeId(devices, 'Drivetrain'), 7)
   assert.ok(devices.every((d) => d.owner === 'Drive'))
+})
+
+test('the files are read again only when they may have changed', async () => {
+  const disk = new Map([['/p/src/main/java/A.java', 'class A {}'], ['/p/src/main/java/B.java', 'class B {}']])
+  const uri = (path) => ({ path, toString: () => path })
+  const open = []
+  const on = {}
+  let reads = 0
+  const sources = createSources({
+    RelativePattern: class {},
+    workspace: {
+      workspaceFolders: [{}],
+      get textDocuments() {
+        return open
+      },
+      onDidChangeTextDocument: (run) => (on.edit = run),
+      createFileSystemWatcher: () => ({ onDidCreate: (run) => (on.create = run), onDidChange: (run) => (on.change = run), onDidDelete: (run) => (on.delete = run) }),
+      findFiles: async () => [...disk.keys()].map(uri),
+      fs: { readFile: async ({ path }) => (reads++, new TextEncoder().encode(disk.get(path))) }
+    }
+  })
+  const texts = async (options) => (await sources.read(options)).map((f) => f.text)
+
+  // Two readers of the same code share one read
+  assert.deepEqual(await Promise.all([texts(), texts()]), [['class A {}', 'class B {}'], ['class A {}', 'class B {}']])
+  assert.equal(reads, 2)
+
+  let typed = 'class A { int a; }'
+  const document = { uri: uri('/p/src/main/java/A.java'), getText: () => typed }
+  open.push(document)
+  on.edit({ document })
+  assert.deepEqual(await texts(), [typed, 'class B {}'])
+  assert.equal(reads, 2)
+
+  // Closed without saving: what is on disk counts again
+  open.pop()
+  assert.deepEqual(await texts(), ['class A {}', 'class B {}'])
+  assert.equal(reads, 3)
+
+  disk.set('/p/src/main/java/B.java', 'class B { int b; }')
+  on.change(uri('/p/src/main/java/B.java'))
+  assert.deepEqual(await texts(), ['class A {}', 'class B { int b; }'])
+  assert.equal(reads, 4)
+
+  disk.delete('/p/src/main/java/B.java')
+  on.delete(uri('/p/src/main/java/B.java'))
+  assert.deepEqual(await texts(), ['class A {}'])
+
+  // A change nobody reported is seen by a caller that asks for a fresh read
+  disk.set('/p/src/main/java/A.java', 'class A { long a; }')
+  assert.deepEqual(await texts({ fresh: true }), ['class A { long a; }'])
 })

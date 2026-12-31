@@ -33,7 +33,7 @@ const STYLE = `
 .tuning-panel .tuning-row { display: flex; gap: 10px; align-items: center; height: 32px; white-space: nowrap; }
 .tuning-panel .tuning-name { flex: none; width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tuning-panel .tuning-row.changed .tuning-name { font-weight: 600; }
-.tuning-panel input[type=range] { flex: none; width: 150px; height: 4px; appearance: none; border-radius: 2px; background: var(--vscode-scrollbarSlider-activeBackground); }
+.tuning-panel input[type=range] { flex: 0 1 150px; min-width: 50px; height: 4px; appearance: none; border-radius: 2px; background: var(--vscode-scrollbarSlider-activeBackground); }
 .tuning-panel input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--vscode-button-background); }
 .tuning-panel input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--vscode-button-background); }
 .tuning-panel input[type=number] { width: 6.5em; box-sizing: border-box; font: inherit; padding: 2px 6px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); }

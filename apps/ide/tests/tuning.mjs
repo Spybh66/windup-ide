@@ -73,6 +73,20 @@ test("the KitBot lessons' gains go back into the file that CTRE's Tuner X writes
   assert.match(find(files, 'Tuning/Drive/PID/Drive/kG', 0), /does not write this number out/)
 })
 
+test('a number in a place for whole numbers is known as one', () => {
+  const whole = (code, name, started) => {
+    const files = { 'Count.java': 'class TunableCount { TunableCount(String k, int start) { Tunables.addDouble(k, start); } }', 'LoggedTunableNumber.java': NUMBER, 'Arm.java': `class Arm { ${code} }` }
+    return originOf(findOrigins(readProject(Object.entries(files))), `/Tunables/${name}`, started).origin.whole
+  }
+  assert.equal(whole('TunableInt a = Tunables.addInt("Arm/A", 3);', 'Arm/A', 3), true)
+  assert.equal(whole('TunableCount a = new TunableCount("Arm/A", 3);', 'Arm/A', 3), true)
+  assert.equal(whole('Arm() { int start = 3; Tunables.addDouble("Arm/A", start); }', 'Arm/A', 3), true)
+  assert.equal(whole('void add(String k, int start) { Tunables.addDouble(k, start); } Arm() { add("Arm/A", 3); }', 'Arm/A', 3), true)
+  assert.equal(whole('void add(String k, double start) { Tunables.addDouble(k, start); } Arm() { add("Arm/A", 3); }', 'Arm/A', 3), false)
+  assert.equal(whole('TunableDouble a = Tunables.addDouble("Arm/A", 3);', 'Arm/A', 3), false)
+  assert.equal(whole('LoggedTunableNumber a = new LoggedTunableNumber("Arm/A", 3);', 'Tuning/Arm/A', 3), false)
+})
+
 test('a number keeps the style of the one it replaces', () => {
   assert.equal(javaNumber(5, '4.5', false), '5.0')
   assert.equal(javaNumber(5, '4', false), '5')

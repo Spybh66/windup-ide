@@ -227,7 +227,9 @@ the camera and the picking, and `partCode.ts` finds a part through the Robot Map
 the parts and has the simplified swerve drive. The rest of the robot is `kitbot.bin`, which
 `node scripts/build-kitbot-model.mjs` makes from the 2026 KitBot that comes with AdvantageScope, so it needs the built
 runtime or a path to that `model.glb`. FIRST's CAD has a tank drive, which is left out like its bumpers and screws. The file is
-in git, so the build does not need the original.
+in git, so the build does not need the original. AdvantageScope downloads the original from
+[AdvantageScopeAssets](https://github.com/Mechanical-Advantage/AdvantageScopeAssets), under a BSD licence whose notice
+must go with every copy: `kitbot.LICENSE.txt`, beside the model.
 
 `kitbotSide.ts` has the rollers, at the places they have in the model, and the ways fuel takes past them, and a test keeps every roller turning the way the
 fuel on it goes. Videos are files in a lesson's `media` folder. The catalog bundles only their addresses, and

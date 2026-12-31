@@ -106,7 +106,7 @@ export function registerTuning(api: typeof vscode, sources: Sources): void {
     const tunable = tunables.get(name)
     if (!tunable) return
     const { value } = tunable
-    const found = originOf(findOrigins(new Project(await sources.read())), name, tunable.started)
+    const found = originOf(findOrigins(new Project(await sources.read({ fresh: true }))), name, tunable.started)
     if ('why' in found) {
       tunable.note = found.why
       return
@@ -116,7 +116,7 @@ export function registerTuning(api: typeof vscode, sources: Sources): void {
     const range = new api.Range(position, document.positionAt(literal.end))
     const text = javaNumber(value, document.getText(range), found.origin.whole)
     if (text === undefined) {
-      tunable.note = 'This constant holds only whole numbers.'
+      tunable.note = 'This place in the code holds only whole numbers.'
       return
     }
     // Other unsaved work in the file is left for its author to save
