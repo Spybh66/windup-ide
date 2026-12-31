@@ -1,0 +1,11 @@
+{
+  "id": "learn-git",
+  "title": "Use Git with your team",
+  "summary": "Keep a history of your robot code, try ideas on branches, settle conflicts and share the code on GitHub. Works at any point: it needs no Java.",
+  "lessons": [
+    "01-save-your-work",
+    "02-try-an-idea",
+    "03-two-changes-one-line",
+    "04-share-with-github"
+  ]
+}

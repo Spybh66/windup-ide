@@ -58,6 +58,14 @@ test('a port follows the constructors it is passed through', () => {
   assert.deepEqual(ports(files), [['Motor', 'TalonFX', 3, '', 'Lift'], ['Motor', 'TalonFX', 4, 'rio', 'Lift']])
 })
 
+test('a private constructor is not the one another file calls', () => {
+  const files = {
+    'IO.java': 'package r; class IO { IO(String n, int id, int... more) { this(n, true, id, more); } private IO(String n, boolean on, int id, int... more) { new TalonFX(id); } }',
+    'Lift.java': 'package r; class Lift implements Mechanism { IO io = new IO("a", 3, 4); }'
+  }
+  assert.deepEqual(ports(files), [['Io', 'TalonFX', 3, '', 'Lift']])
+})
+
 test('real and simulated hardware on the same port is one device', () => {
   const ways = [
     'return switch (MODE) { case REAL -> new TalonFX(5); case SIM -> new TalonFX(5); };',

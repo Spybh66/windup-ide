@@ -316,7 +316,9 @@ export class Project {
 
   /** The calls that run a method or constructor. */
   private callers(member: Member): Call[] {
-    const fits = (call: Call) => call.args.length === member.params.length || (member.params.at(-1)?.varargs === true && call.args.length >= member.params.length - 1)
+    // A private one runs only from its own file, which tells apart constructors that take as many arguments
+    const reaches = (call: Call) => !member.modifiers.includes('private') || call.place.file === member.cls.file
+    const fits = (call: Call) => reaches(call) && (call.args.length === member.params.length || (member.params.at(-1)?.varargs === true && call.args.length >= member.params.length - 1))
     const { cls } = member
     if (member.constructor_) {
       const same = (name: string, call: Call) => this.findClass(name, call.place.file) === cls

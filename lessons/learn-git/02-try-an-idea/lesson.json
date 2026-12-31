@@ -1,0 +1,215 @@
+{
+  "id": "try-an-idea",
+  "title": "Branches: try an idea safely",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "save-your-work"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "Two versions at once",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "make",
+      "title": "Make a branch",
+      "text": "steps/make.md",
+      "hints": [
+        "If Git says a branch named `check-hopper` already exists, go to it without the `-c`: `git switch check-hopper`"
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Check the bumper color$",
+          "label": "the history has the commit \"Check the bumper color\""
+        },
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^check-hopper$",
+          "label": "you are on the branch check-hopper"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "Commit on the branch",
+      "text": "steps/work.md",
+      "hints": [
+        "Wait a second after typing, so the file is saved, and then commit."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^check-hopper$",
+          "label": "you are on the branch check-hopper"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Check the hopper$",
+          "label": "the history has the commit \"Check the hopper\""
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "title": "Go back to the code that works",
+      "text": "steps/back.md",
+      "hints": [
+        "End on `main`: type `git switch main`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "checklist.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^main$",
+          "label": "you are on the branch main"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "Check the hopper",
+          "absent": true,
+          "label": "main does not have the new commit"
+        },
+        {
+          "type": "question",
+          "question": "The robot must drive in ten minutes, and your branch is half finished. What do you do?",
+          "choices": [
+            "Delete the branch",
+            "Commit, then switch to `main` and deploy that",
+            "Finish the idea quickly"
+          ],
+          "answer": 1,
+          "why": "Right. The half-finished work is safe on its branch, and `main` still works."
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Bring the idea over",
+      "text": "steps/merge.md",
+      "hints": [
+        "Check where you are with `git status`. It has to say `On branch main`."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^main$",
+          "label": "you are on the branch main"
+        },
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "^\\w+ Check the hopper$",
+          "label": "the history has the commit \"Check the hopper\""
+        }
+      ]
+    },
+    {
+      "id": "revert",
+      "title": "Take back a commit",
+      "text": "steps/revert.md",
+      "hints": [
+        "If you made another commit after the merge, find the line `Check the hopper` in `git log --oneline` and use its first word in place of `HEAD`."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "log",
+            "--oneline"
+          ],
+          "matches": "Revert \"Check the hopper\"",
+          "label": "a commit takes the mistake back"
+        },
+        {
+          "type": "question",
+          "question": "What is in the history after the revert?",
+          "choices": [
+            "Neither commit",
+            "Only the revert",
+            "The commit and the revert"
+          ],
+          "answer": 2,
+          "why": "Right. A revert adds to the history and removes nothing from it."
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "Clean up",
+      "text": "steps/delete.md",
+      "hints": [
+        "You cannot delete the branch you are on. Type `git switch main` first."
+      ],
+      "checks": [
+        {
+          "type": "git",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "matches": "^main$",
+          "label": "you are on the branch main"
+        },
+        {
+          "type": "git",
+          "args": [
+            "branch"
+          ],
+          "matches": "check-hopper",
+          "absent": true,
+          "label": "the branch is gone"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

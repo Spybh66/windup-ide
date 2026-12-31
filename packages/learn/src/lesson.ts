@@ -12,6 +12,8 @@ export type Check = Labelled &
   | { type: 'junit'; test?: string }
   | { type: 'source'; file: string; contains?: string; matches?: string; absent?: boolean }
   | { type: 'console'; contains: string }
+  // The output of a git command that only reads, such as `git log --oneline`. `^` and `$` match at each line
+  | { type: 'git'; args: string[]; matches: string; absent?: boolean }
   // Asked in the lesson view. `answer` is the place of the right choice in the list, from 0. `why` is shown once it is chosen
   | { type: 'question'; question: string; choices: string[]; answer: number; why?: string }
   // Passes when the value was reached at any moment since the robot was enabled, which `sinceEnable` says out loud.
@@ -36,6 +38,9 @@ export type Check = Labelled &
 
 export type Comparison = '==' | '!=' | '>' | '>=' | '<' | '<='
 const COMPARISONS: Comparison[] = ['==', '!=', '>', '>=', '<', '<=']
+
+/** The git commands a check may run: none of them can change the project. */
+const GIT_READS = [['status'], ['log', '--oneline'], ['diff'], ['branch'], ['branch', '--show-current'], ['remote', '-v']]
 
 export type StepAction =
   | { type: 'open'; file: string; line?: number }
@@ -109,6 +114,16 @@ function checkProblems(check: unknown, where: string): string[] {
         } catch {
           problems.push(`${where}: matches is not a valid pattern`)
         }
+      }
+      break
+    case 'git':
+      need(GIT_READS.some((args) => JSON.stringify(args) === JSON.stringify(check.args)), `args must be one of ${GIT_READS.map((args) => args.join(' ')).join(', ')}`)
+      need(isText(check.label), 'needs a label')
+      need(isText(check.matches), 'matches must be a pattern')
+      try {
+        new RegExp(String(check.matches), 'm')
+      } catch {
+        problems.push(`${where}: matches is not a valid pattern`)
       }
       break
     case 'console':

@@ -16,6 +16,8 @@ export interface Evidence {
   files?: Record<string, string>
   /** Everything the robot program printed. */
   console?: string
+  /** What each git command of the checks printed, by `gitKey`. A command that failed is missing. */
+  git?: Record<string, string>
   /** NetworkTables samples by topic. A struct value is an object of its fields (`decodeStruct`). */
   nt?: Record<string, Sample[]>
   /** HAL device state, as the sim host's snapshot gives it. */
@@ -28,6 +30,9 @@ export interface Evidence {
 
 /** The name of a run of every test of the project, in `Evidence.junit`. */
 export const ALL_TESTS = 'the project tests'
+
+/** Names the git command of a check, for `Evidence.git`. */
+export const gitKey = (check: { args: string[] }): string => check.args.join(' ')
 
 /** Names one value of one HAL device, for `Evidence.halSeen`. */
 export function halKey(check: { device: string; id: string; key: string }): string {
@@ -93,6 +98,13 @@ function measure(check: Check, evidence: Evidence): CheckResult {
     case 'console':
       if (evidence.console === undefined) return fail('Run the simulation to check this step.')
       return evidence.console.includes(check.contains) ? pass(`The program printed "${check.contains}".`) : fail(`The program has not printed "${check.contains}".`)
+    case 'git': {
+      const text = evidence.git?.[gitKey(check)]
+      // git log also fails in a repository without a commit
+      if (text === undefined) return fail(check.args[0] === 'log' ? 'This project has no commit yet.' : 'This project is not a Git repository yet. Run git init in the terminal.')
+      const found = new RegExp(check.matches, 'm').test(text)
+      return found === !check.absent ? pass(`git ${gitKey(check)} shows it.`) : fail(`Not reached: git ${gitKey(check)} does not show it.`)
+    }
     case 'question': {
       const chosen = evidence.answers?.[check.question]
       if (chosen === undefined) return fail(`Choose an answer first: ${check.question}`)

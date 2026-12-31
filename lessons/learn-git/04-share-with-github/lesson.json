@@ -1,0 +1,147 @@
+{
+  "id": "share-with-github",
+  "title": "GitHub: share with your team",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": [
+    "two-changes-one-line"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "A copy everyone can reach",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "safe",
+      "title": "What never goes in",
+      "text": "steps/safe.md",
+      "hints": [
+        "What does a commit contain, and what does the next commit do to it?"
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You pushed a password by mistake and deleted it in the next commit. Is it safe?",
+          "choices": [
+            "Yes, the file does not have it any more",
+            "No, the history still has it",
+            "Yes, if the repository is small"
+          ],
+          "answer": 1,
+          "why": "Right. Anyone can open the older commit. Change the password."
+        }
+      ]
+    },
+    {
+      "id": "remote",
+      "title": "Connect to GitHub",
+      "text": "steps/remote.md",
+      "hints": [
+        "If the address is wrong, change it with `git remote set-url origin` and the right address after it."
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "What does `git remote add origin ...` send to GitHub?",
+          "choices": [
+            "Every commit",
+            "Only the files, without the history",
+            "Nothing, it only remembers the address"
+          ],
+          "answer": 2,
+          "why": "Right. Sending is a command of its own, in the next step."
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "title": "Send your commits",
+      "text": "steps/push.md",
+      "hints": [
+        "If GitHub says the repository was not found, check the address with `git remote -v` and that you signed in with the right account.",
+        "Push sends commits. What about changes you did not commit?"
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You changed a file, did not commit, and pushed. Does your team have the change?",
+          "choices": [
+            "Yes",
+            "No, only commits are sent"
+          ],
+          "answer": 1,
+          "why": "Right. First commit, then push. `git status` tells you if you forgot one of them."
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "title": "Get what others did",
+      "text": "steps/pull.md",
+      "hints": [
+        "Read the third paragraph again."
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "`git push` is rejected because the remote has work that you do not have. What do you do?",
+          "choices": [
+            "`git push --force`",
+            "`git pull`, then `git push`",
+            "Delete the repository and start again"
+          ],
+          "answer": 1,
+          "why": "Right. You get their work first, and then you send yours."
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "title": "Ask for a review",
+      "text": "steps/request.md",
+      "hints": [
+        "The pull request is connected to the branch, and not to one commit."
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "A reviewer asks you to rename a method. What do you do?",
+          "choices": [
+            "Open a second pull request",
+            "Commit the change on the same branch and push",
+            "Change it on `main`"
+          ],
+          "answer": 1,
+          "why": "Right. The pull request follows its branch, so the new commit appears in it."
+        }
+      ]
+    },
+    {
+      "id": "clone",
+      "title": "Get the team's code",
+      "text": "steps/clone.md",
+      "hints": [
+        "Look at the list. What is the first line?"
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You begin a new task. Which comes first?",
+          "choices": [
+            "Make a branch from wherever you are",
+            "Go to `main` and pull",
+            "Open a pull request"
+          ],
+          "answer": 1,
+          "why": "Right. Then your branch starts from the newest code, and you have fewer conflicts."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

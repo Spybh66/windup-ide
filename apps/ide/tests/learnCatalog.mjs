@@ -19,10 +19,10 @@ test('the catalog holds the lessons of the repository with their step text', asy
   assert.equal(findLesson('no-such-lesson'), undefined)
 })
 
-test('the KitBot track follows the Java track and the bugs come last, with its starter and checkpoint files', async () => {
+test('the tracks are in the order a learner takes them, with its starter and checkpoint files', async () => {
   const { catalog, findLesson } = await vite.ssrLoadModule('/src/learn/catalog.ts')
   const tracks = [...new Set(catalog().map((entry) => entry.track))]
-  assert.deepEqual(tracks, ['Java from zero, on a robot', 'Program the 2026 KitBot', 'Find the bug'])
+  assert.deepEqual(tracks, ['Java from zero, on a robot', 'Program the 2026 KitBot', 'Use Git with your team', 'Read and write competition code', 'Find the bug'])
   assert.deepEqual(catalog().filter((entry) => entry.track === tracks[0]).map((entry) => entry.lesson.id), [
     'hello-robot',
     'count-the-loops',

@@ -56,6 +56,21 @@ test('problems name the file', () => {
   assert.match(checkLessons(path.join(root, 'none'))[0], /has no tracks/)
 })
 
+test('a track can hand out the shared files of another track', () => {
+  const files = (shared) => ({
+    't/track.json': { id: 't', title: 'T', lessons: ['01-a'] },
+    't/shared/Main.java': 'class Main {}\n',
+    't/01-a/lesson.json': lesson('a'),
+    't/01-a/steps/a.md': '# A\n',
+    'u/track.json': { id: 'u', title: 'U', lessons: ['01-b'], ...shared },
+    'u/01-b/lesson.json': lesson('b', { checkpoint: ['Main.java'] }),
+    'u/01-b/steps/a.md': '# B\n'
+  })
+  assert.deepEqual(checkLessons(tree(files({ shared: 't' }))), [])
+  assert.match(checkLessons(tree(files({}))).join(), /checkpoint names Main.java/)
+  assert.match(checkLessons(tree(files({ shared: 'x' }))).join(), /shared must name a track/)
+})
+
 test('source checks must pass on the solution', () => {
   const checked = (contains) => lesson('a', { steps: [{ id: 'a', title: 'A', text: 'steps/a.md', checks: [{ type: 'source', file: 'A.java', contains }] }] })
   const files = { 't/track.json': { id: 't', title: 'T', lessons: ['01-a'] }, 't/01-a/steps/a.md': '# A\n' }
