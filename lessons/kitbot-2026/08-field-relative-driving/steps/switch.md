@@ -20,4 +20,11 @@ small circle.
 
 The check passes when the heading has gone past 90 degrees and x has gone past 2.5 meters.
 
+Look at it in AdvantageScope too, set up as in the last lesson. Open the **3D Field** tab with `EstimatedPose` from
+the folder `RealOutputs`, then `Odometry`. Hold the same keys again. The robot turns round and round, and its path
+still runs down the field.
+
+Then open the **Swerve** tab with `Measured` from the folder `SwerveStates`. While the robot spins and drives, the
+four wheels keep turning to new directions, and each does so at its own moment.
+
 `joystickDrive` stays in the file. A later lesson uses it.

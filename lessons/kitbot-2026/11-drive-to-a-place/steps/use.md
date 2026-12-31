@@ -1,14 +1,8 @@
 # Give the routine a target
 
-In `RobotContainer.java`, add four imports. The first goes above the `Drive` import, and the other three go at
-the end of the list:
+In `RobotContainer.java`, add two imports at the end of the list:
 
 ```java
-import frc.robot.GlobalPoseEstimator;
-```
-
-```java
-import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 ```
@@ -37,8 +31,9 @@ The `driveToPose` step needs no timeout, because it ends when the robot gets the
 
 Select **Simulate**, then **Enable autonomous**. Wait for the launcher to finish, then select **Check**.
 
-Then look at `XMeters`. The target was 1 meter. The robot ends well past it.
+Then look at `XMeters`. In AdvantageScope, put it in a **Line Graph** tab: it is in the folder `RealOutputs`, then
+`Drive`. The target was 1 meter. The line climbs steeply, goes straight through 1, and goes flat well past it.
 
 The command cut the speed when the robot crossed the target, and a robot moving at 2 meters per second takes some
 distance to stop. Going past the target is called **overshoot**. The check passes when it sees the robot past 1.2
-meters.
+meters, and moving at close to 2 meters per second. The old routine only reached about 1.3.

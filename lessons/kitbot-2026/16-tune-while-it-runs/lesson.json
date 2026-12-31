@@ -1,0 +1,237 @@
+{
+  "id": "tune-while-it-runs",
+  "title": "Tunable numbers: change it while it runs",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "hold-a-speed"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "A build for every guess",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "number",
+      "title": "Make the speed tunable",
+      "text": "steps/number.md",
+      "hints": [
+        "FuelConstants.java needs `import frc.lib.util.LoggedTunableNumber;` under the `Constants` import.",
+        "The constant becomes `public static final LoggedTunableNumber LAUNCHER_ROTATIONS_PER_SECOND = new LoggedTunableNumber(\"Launcher/RotationsPerSecond\", 70.0);`",
+        "Four places in Fuel.java read it: one in `launcherAtSpeed`, one in `spinUp` and two in `launch`. Each gets `.get()` at the end of the name."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LAUNCHER_ROTATIONS_PER_SECOND\\s*=\\s*new\\s+LoggedTunableNumber\\(\\s*\"Launcher/RotationsPerSecond\"\\s*,\\s*70(\\.0)?\\s*\\)\\s*;",
+          "label": "the launcher speed is a tunable number"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "runLauncher\\(\\s*FuelConstants\\s*\\.\\s*LAUNCHER_ROTATIONS_PER_SECOND\\s*\\.\\s*get\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the commands ask for the value every loop"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "gains",
+      "title": "The other two numbers",
+      "text": "steps/gains.md",
+      "hints": [
+        "The two lines are `new LoggedTunableNumber(\"Launcher/KV\", 0.135)` and `new LoggedTunableNumber(\"Launcher/KP\", 0.05)`.",
+        "In `runLauncher`, `LAUNCHER_KV` and `LAUNCHER_KP` each get `.get()`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LAUNCHER_KV\\s*=\\s*new\\s+LoggedTunableNumber\\(\\s*\"Launcher/KV\"",
+          "label": "LAUNCHER_KV is a tunable number"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LAUNCHER_KP\\s*=\\s*new\\s+LoggedTunableNumber\\(\\s*\"Launcher/KP\"",
+          "label": "LAUNCHER_KP is a tunable number"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "LAUNCHER_KV\\s*\\.\\s*get\\(\\s*\\)[\\s\\S]*LAUNCHER_KP\\s*\\.\\s*get\\(\\s*\\)",
+          "label": "runLauncher asks for both values"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "before",
+      "title": "Run it as it is",
+      "text": "steps/before.md",
+      "hints": [
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold P for four seconds, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Tunables/Tuning/Launcher/RotationsPerSecond",
+          "op": "==",
+          "value": 70,
+          "label": "the robot shows the number on the dashboard"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "Change it from the dashboard",
+      "text": "steps/change.md",
+      "hints": [
+        "The number is at `Tunables`, then `Tuning`, then `Launcher`, then `RotationsPerSecond`. The numbers under `AdvantageKit` are only reports, and changing those does nothing.",
+        "Keep the simulation running. Selecting Simulate again puts the number back to 70.",
+        "After the change, click this text again before you hold P, so the keys go to the robot. Hold it for four seconds."
+      ],
+      "actions": [
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Tunables/Tuning/Launcher/RotationsPerSecond",
+          "op": ">=",
+          "value": 79,
+          "label": "the number on the dashboard is 80"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 76,
+          "label": "the launcher went faster than the code says"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "The robot forgets",
+      "text": "steps/keep.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

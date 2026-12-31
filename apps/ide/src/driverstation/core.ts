@@ -328,3 +328,22 @@ export function isEditable(target: unknown): boolean {
   const element = target as { tagName?: string; isContentEditable?: boolean; editContext?: unknown } | null
   return !!element && (element.isContentEditable === true || !!element.editContext || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName ?? ''))
 }
+
+export interface TunableNumber {
+  /** The NetworkTables topic. */
+  topic: string
+  /** The name the robot program gave it. */
+  label: string
+  value: number
+}
+
+// A robot program publishes the numbers it lets a person change while it runs under /Tunables
+const TUNABLES = '/Tunables/'
+
+/** The numbers a running robot program offers for tuning, sorted by name. */
+export function tunableNumbers(topics: Array<{ name: string; type: string; value?: unknown }>): TunableNumber[] {
+  return topics
+    .filter((topic) => topic.name.startsWith(TUNABLES) && topic.type === 'double' && typeof topic.value === 'number')
+    .map((topic) => ({ topic: topic.name, label: topic.name.slice(TUNABLES.length).replace(/^Tuning\//, ''), value: topic.value as number }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+}

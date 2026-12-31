@@ -28,6 +28,14 @@ export function bridgeTarget(search: string): BridgeTarget | undefined {
   return port >= 1024 && port <= 65535 ? { port, token: match[2] } : undefined
 }
 
+/**
+ * Whether a page at this host may be driven. Only a site on the developer's own computer: on a public site the
+ * address alone would let any program listening on a visitor's computer read and change their project.
+ */
+export function bridgeHost(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname.endsWith('.localhost')
+}
+
 export type BridgeHandlers = Record<string, (params: Record<string, unknown>) => unknown>
 
 /** Runs one request. A failure becomes an error response, never an exception. */

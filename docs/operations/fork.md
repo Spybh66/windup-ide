@@ -162,14 +162,17 @@ What the checks look at:
 | `junit` | a test run, of the named test or of all tests. The lesson lists the result of each test, with the message of one that failed |
 
 There are two tracks. `java-on-a-robot` has thirteen lessons on a Timed Robot project, which use `source`, `compiles`
-and `console` checks. `kitbot-2026` has fourteen lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a
-swerve drive with Commands v3 and AdvantageKit, and their checks on what the robot does are `nt` checks on the
-number topics AdvantageKit publishes under `/AdvantageKit`. No lesson uses a `hal` or `junit` check.
+and `console` checks. `kitbot-2026` has twenty-four lessons on a Command v3 Robot project. They build the program for a 2026 KitBot on a
+swerve drive with Commands v3 and AdvantageKit, and their checks on what the robot does are mostly `nt` checks on
+the topics AdvantageKit publishes under `/AdvantageKit`: numbers, and in a few lessons a text or a true or false value.
+The lessons on tunable numbers and on choosing an autonomous routine also check `/Tunables/Tuning`, where the learner
+edits a number on the running robot. `a-sensor` has the only `hal` check, on digital input 0, and `save-a-log` has a
+`console` check. No lesson uses a `junit` check, so that type does not run in an IDE through a lesson.
 
 The KitBot's drive is four swerve modules. Its code is the files under `src/main/java/frc`, which come from the
 team's W8-Library. The lessons hand them out and never have the learner change them: the learner writes the
-commands in `first.robot.commands.DriveCommands`, the bindings, the logging, the autonomous routine and the fuel
-mechanism. `frc/robot/generated/TunerConstants.java` describes the robot to the drive code. Its header says which
+commands in `first.robot.commands.DriveCommands`, the bindings, the logging, the autonomous routines and the
+fuel mechanism. `frc/robot/generated/TunerConstants.java` describes the robot to the drive code. Its header says which
 of its numbers are for MK5n modules and which are still another robot's, and all of them must be made again for a
 robot that is built.
 
@@ -181,7 +184,11 @@ because they read fields the KitBot's `Robot` class does not have. `shared` is n
 starts. A file on that list is read from the lesson's own `checkpoint` folder when it is there, and from `shared`
 otherwise. A lesson's `checkpoint` folder holds only the files the learner writes.
 
-Every lesson state has been built in a locally served IDE, and every lesson walked in the lesson panel on its finished code. The last lesson adds a hardware class for a
+The start state of every lesson has been built in a locally served IDE, and lessons 7 to 24 have been walked in
+the lesson panel on their finished code with every check passing. Lessons 1 to 6 were walked before the line that
+tells the drive where it starts was added to the given code. In those walks a script pressed the keys and set the
+tunable numbers and the sensor input; the sensor input has also been set by hand in the Simulation GUI.
+The last lesson adds a hardware class for a
 fuel roller on a Kraken X60 motor. Classes for real hardware run only on a real robot: the simulator keeps the
 simulated classes, so that lesson's checks are `source` and `compiles`.
 

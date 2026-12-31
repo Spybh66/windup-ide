@@ -117,7 +117,7 @@
       "title": "Give the routine a target",
       "text": "steps/use.md",
       "hints": [
-        "RobotContainer.java needs four imports: `frc.robot.GlobalPoseEstimator` and `Pose2d`, `Rotation2d` and `Transform2d` from `org.wpilib.math.geometry`.",
+        "RobotContainer.java needs two imports: `Rotation2d` and `Transform2d` from `org.wpilib.math.geometry`.",
         "The target is `Pose2d target = start.transformBy(new Transform2d(1.0, 0.0, new Rotation2d()));` and the step is `c.await(DriveCommands.driveToPose(drive, target));`",
         "To test: Simulate, Enable autonomous, wait about eight seconds without touching the keys, then Check."
       ],
@@ -146,6 +146,13 @@
           "file": "src/main/java/first/robot/RobotContainer.java",
           "matches": "\\w+\\s*\\.\\s*await\\(\\s*DriveCommands\\s*\\.\\s*driveToPose\\(\\s*drive\\s*,\\s*target\\s*\\)\\s*\\)\\s*;",
           "label": "the routine drives to the target"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/Speed",
+          "op": "<",
+          "value": -1.7,
+          "label": "the robot drove at the speed of the new command"
         },
         {
           "type": "nt",

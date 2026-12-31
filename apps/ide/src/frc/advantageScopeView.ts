@@ -60,3 +60,30 @@ export async function showAdvantageScopeLayout(layout: object): Promise<void> {
     post(target, hostMessage('load-layout', { state: layout }))
   })
 }
+
+/** Resolves once the AdvantageScope page in a frame has said it is up. */
+function untilReady(target: Window): Promise<void> {
+  if (ready.has(target)) return Promise.resolve()
+  return new Promise((resolve) => {
+    const waiting = whenReady.get(target) ?? []
+    whenReady.set(target, waiting)
+    waiting.push(resolve)
+  })
+}
+
+/**
+ * Opens a log file from the project in the AdvantageScope tab. AdvantageScope reads local logs that are dropped on
+ * it (patch 0006), so the file is handed over as a drop, with no download and no file picker.
+ */
+export async function openLogInAdvantageScope(name: string, bytes: Uint8Array): Promise<void> {
+  const input = await openFrame(KEY, () => new ScopeInput())
+  const target = input.frame.contentWindow
+  if (!target) throw new Error('AdvantageScope did not open')
+  await untilReady(target)
+  const hub = target.document.querySelector('iframe')?.contentWindow as (Window & typeof globalThis) | null | undefined
+  if (!hub) throw new Error('AdvantageScope is not ready for a log')
+  // Built with the frame's own classes, as its drop handler expects
+  const transfer = new hub.DataTransfer()
+  transfer.items.add(new hub.File([bytes as BlobPart], name))
+  hub.document.dispatchEvent(new hub.DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
+}

@@ -1,7 +1,9 @@
 package first.robot;
 
+import frc.robot.GlobalPoseEstimator;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Builds the mechanisms and says which control runs which command. */
 public class RobotContainer {
@@ -9,6 +11,8 @@ public class RobotContainer {
   private final Drive drive = DriveConstants.get();
 
   public RobotContainer() {
+    // The drive measures how far it moves. It has to be told where it starts.
+    GlobalPoseEstimator.getInstance().resetPose(new Pose2d());
     configureBindings();
   }
 

@@ -3,9 +3,11 @@ package first.robot;
 import first.robot.commands.DriveCommands;
 import first.robot.subsystems.fuel.Fuel;
 import first.robot.subsystems.fuel.FuelConstants;
+import frc.robot.GlobalPoseEstimator;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
 import org.wpilib.command3.button.CommandGamepad;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Builds the mechanisms and says which control runs which command. */
 public class RobotContainer {
@@ -16,6 +18,8 @@ public class RobotContainer {
   private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);
 
   public RobotContainer() {
+    // The drive measures how far it moves. It has to be told where it starts.
+    GlobalPoseEstimator.getInstance().resetPose(new Pose2d());
     configureBindings();
   }
 

@@ -1,7 +1,7 @@
 // The Driver Station's state rules, its bridge messages and keyboard driving.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Battery, DISABLED, DRIVER_KEYS, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, formatElapsed, gamepadMessage, isEditable, povBits, practicePhase, practiceSeconds, reduce, sameJoystick } from '../src/driverstation/core.ts'
+import { Battery, DISABLED, DRIVER_KEYS, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, formatElapsed, gamepadMessage, isEditable, povBits, practicePhase, practiceSeconds, reduce, sameJoystick, tunableNumbers } from '../src/driverstation/core.ts'
 
 test('enable, disable and e-stop follow the real Driver Station', () => {
   const teleop = reduce(DISABLED, { type: 'enable', mode: 'teleoperated' })
@@ -210,4 +210,20 @@ test('the battery browns out below 6.75 V and recovers above 7.25 V', () => {
 test('keys typed into a text box or the code editor are not for the robot', () => {
   for (const element of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }, { tagName: 'DIV', editContext: {} }]) assert.equal(isEditable(element), true)
   for (const element of [null, { tagName: 'BUTTON' }, { tagName: 'DIV', isContentEditable: false, editContext: null }]) assert.equal(isEditable(element), false)
+})
+
+test('the tunable numbers are the number topics under /Tunables, sorted by name', () => {
+  const found = tunableNumbers([
+    { name: '/Tunables/Tuning/Launcher/RotationsPerSecond', type: 'double', value: 70 },
+    { name: '/Tunables/Tuning/Auto/Choice', type: 'double', value: 1 },
+    { name: '/Tunables/Other', type: 'double', value: 2 },
+    { name: '/Tunables/Tuning/Name', type: 'string', value: 'x' },
+    { name: '/Tunables/Tuning/Unset', type: 'double' },
+    { name: '/AdvantageKit/RealOutputs/Speed', type: 'double', value: 3 }
+  ])
+  assert.deepEqual(found, [
+    { topic: '/Tunables/Tuning/Auto/Choice', label: 'Auto/Choice', value: 1 },
+    { topic: '/Tunables/Tuning/Launcher/RotationsPerSecond', label: 'Launcher/RotationsPerSecond', value: 70 },
+    { topic: '/Tunables/Other', label: 'Other', value: 2 }
+  ])
 })

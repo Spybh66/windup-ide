@@ -1,7 +1,7 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { outputText } from '../learn/evidence'
-import { bridgeTarget, dispatch, stringParam, type BridgeHandlers, type BridgeRequest } from './protocol'
+import { bridgeHost, bridgeTarget, dispatch, stringParam, type BridgeHandlers, type BridgeRequest } from './protocol'
 
 // The page side of the development bridge (protocol.ts). It runs only when the address carries
 // ?devBridge=<port>:<token>, which `node scripts/dev-bridge.mjs serve` prints.
@@ -98,7 +98,7 @@ export function stopDevBridge(): void {
 /** Starts the bridge when the page address asks for it. */
 export function startDevBridge(api: typeof vscode, tools: BridgeTools): void {
   const target = bridgeTarget(window.location.search)
-  if (!target || lessonOpen) return
+  if (!target || lessonOpen || !bridgeHost(window.location.hostname)) return
   const base = `http://127.0.0.1:${target.port}`
   const headers = { 'content-type': 'application/json', 'x-dev-bridge-token': target.token }
   const table = handlers(api, tools)

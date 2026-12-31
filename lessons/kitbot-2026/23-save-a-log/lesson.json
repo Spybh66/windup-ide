@@ -1,0 +1,162 @@
+{
+  "id": "save-a-log",
+  "title": "Logs: look at a run after it is over",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "choose-a-routine"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "What happened out there?",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "writer",
+      "title": "Save it in a file",
+      "text": "steps/writer.md",
+      "hints": [
+        "Robot.java needs `import org.littletonrobotics.junction.wpilog.WPILOGWriter;` under the `NT4Publisher` import.",
+        "The line `Logger.addDataReceiver(new WPILOGWriter());` goes under the `NT4Publisher` line in the constructor. It must be above `Logger.start();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Logger\\s*\\.\\s*addDataReceiver\\(\\s*new\\s+WPILOGWriter\\(\\s*\\)\\s*\\)\\s*;[\\s\\S]*Logger\\s*\\.\\s*start\\(\\s*\\)\\s*;",
+          "label": "the log writer is added before the logger starts"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "A run worth saving",
+      "text": "steps/run.md",
+      "hints": [
+        "Select Simulate first. The file is made when the program starts.",
+        "To test: Enable teleop, Use the keyboard as a gamepad, click this text, hold W for a second, then hold P for three seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "console",
+          "contains": "Logging to \"logs/",
+          "label": "the program is writing a log file"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 1.5,
+          "label": "the robot drove"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed"
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "title": "Find the file",
+      "text": "steps/find.md"
+    },
+    {
+      "id": "open",
+      "title": "Open it in AdvantageScope",
+      "text": "steps/open.md"
+    },
+    {
+      "id": "replay",
+      "title": "Run the code on an old log",
+      "text": "steps/replay.md"
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

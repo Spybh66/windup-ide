@@ -10,6 +10,7 @@ import type { Sources } from '../robotmap/sources.ts'
 import { plainText } from '../plainText'
 import { VISUAL_STYLE, drawVisuals } from '../visuals'
 import { createWorld } from '../visuals/world'
+import { ensureRobotProject } from './project'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
 
@@ -183,7 +184,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     if (action.type === 'add') return void (await addFile(action))
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
-    const editor = await api.window.showTextDocument(uri, { preview: false })
+    const editor = await api.window.showTextDocument(uri, { preview: false }).then(undefined, () => undefined)
+    if (!editor) return void api.window.showWarningMessage(`The project does not have this lesson's file yet. Select Start with this lesson's code on the lesson's first step.`)
     if (action.type === 'open') {
       if (action.line) editor.revealRange(new api.Range(action.line - 1, 0, action.line - 1, 0), api.TextEditorRevealType.InCenter)
       return
@@ -228,6 +230,8 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     )
     if (choice !== 'Replace') return
     await api.workspace.saveAll(false)
+    // A new visitor's folder is empty, and the lesson's files alone do not build
+    if (!(await ensureRobotProject(api, folder.uri, entry.checkpoint('build.gradle'), files))) void api.window.showWarningMessage('The files of a robot project could not be added, so the code may not build. Use Create a New Project, then start the lesson again.')
     const read = (uri: vscode.Uri) =>
       api.workspace.fs.readFile(uri).then(
         (bytes) => new TextDecoder().decode(bytes),
@@ -250,7 +254,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
       const ownPackage = handedOut ? undefined : PACKAGE.exec(old ?? '')?.[0]
       if (old !== undefined) {
         await api.workspace.fs.createDirectory(backup)
-        await api.workspace.fs.writeFile(api.Uri.joinPath(backup, `${backupName(file)}.txt`), new TextEncoder().encode(old))
+        // An earlier backup is the learner's older work, so it is never written over
+        let copy = api.Uri.joinPath(backup, `${backupName(file)}.txt`)
+        for (let n = 2; (await read(copy)) !== undefined; n++) copy = api.Uri.joinPath(backup, `${backupName(file)}.${n}.txt`)
+        await api.workspace.fs.writeFile(copy, new TextEncoder().encode(old))
       } else await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
       await api.workspace.fs.writeFile(uri, new TextEncoder().encode(ownPackage ? text.replace(PACKAGE, ownPackage) : text))
     }
@@ -488,10 +495,12 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
 
   async function runCheck(): Promise<void> {
     if (!open) return
-    const { entry, progress, hints, answers, recorder } = open
+    const { entry, progress, answers, recorder } = open
     const evidence = await gather(api, host, currentStep(entry.lesson, progress), recorder.samples(), recorder.seen())
+    // Gathering can take a whole build. A learner who moved to another step or lesson meanwhile keeps where they are.
+    if (!open || open.entry !== entry || open.progress.step !== progress.step) return
     const outcome = check(entry.lesson, progress, { ...evidence, answers })
-    update(outcome.progress, outcome.results, hints)
+    update(outcome.progress, outcome.results, open.hints)
   }
 
   function show(entry: CatalogLesson, fresh = false): void {

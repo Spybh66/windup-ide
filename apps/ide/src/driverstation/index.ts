@@ -3,13 +3,16 @@ import { registerCustomView, ViewContainerLocation } from '@codingame/monaco-vsc
 import { SIM_HOST_GLOBAL, type SimHost } from '@frc-dev-wasm/runtime'
 import { plainText } from '../plainText'
 import { FUEL_SETTING } from '../fieldfuel'
-import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isEditable, practicePhase, reduce, sameJoystick, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
+import { Battery, DISABLED, DsKeys, KeyboardJoystick, OPERATOR_KEYS, assignGamepads, describe, dsMessage, PRACTICE_TIMES, gamepadMessage, isEditable, practicePhase, reduce, sameJoystick, tunableNumbers, type PracticePhase, type PracticeTimes, type DsMessage, type DsState, type GamepadSource, type RobotMode, type Station } from './core'
 import { KEYS_NOTE, OPERATOR_NOTE, renderDsPanel } from './panel'
 
 // A small Driver Station for the running simulation: a panel and commands for enable, disable, e-stop, the
 // alliance station and keyboard driving, without the Simulation GUI. It talks to the robot program through the sim host, as the Simulation GUI does.
 
 const CATEGORY = 'WPILib'
+// The in-page NetworkTables server, which carries a value a person sets to the robot program
+const ntServer = () =>
+  (window as unknown as { frcDevWasmNt4?: { getTopics(): Array<{ name: string; type: string; value?: unknown }>; publish(name: string, type: string, value: number): void } }).frcDevWasmNt4
 const VIEW_ID = 'wpilib.ds.view'
 
 export const DS_COMMANDS = [
@@ -299,6 +302,8 @@ export function registerDriverStation(api: typeof vscode): void {
         setKeyboard,
         fuel: () => api.workspace.getConfiguration().get(FUEL_SETTING) === true,
         setFuel,
+        tunables: () => tunableNumbers(ntServer()?.getTopics() ?? []),
+        setTunable: (topic, value) => ntServer()?.publish(topic, 'double', value),
         setStation(next) {
           station = next
           if (host.status() === 'running') host.send(dsMessage(state, station))

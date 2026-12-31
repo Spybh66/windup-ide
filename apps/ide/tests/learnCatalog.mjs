@@ -53,6 +53,16 @@ test('the KitBot track follows the Java track and the bugs come last, with its s
     'drive-to-a-place',
     'slow-down-to-stop',
     'hold-your-ground',
+    'two-jobs-at-once',
+    'hold-a-speed',
+    'tune-while-it-runs',
+    'read-a-graph',
+    'a-sensor',
+    'states',
+    'aim-while-driving',
+    'launch-twice',
+    'choose-a-routine',
+    'save-a-log',
     'real-motors'
   ])
   for (const entry of kitbot) {
@@ -75,7 +85,7 @@ test('the KitBot track follows the Java track and the bugs come last, with its s
     assert.equal(entry.shared(teamDrive), true)
     assert.equal(entry.shared('src/main/java/first/robot/Robot.java'), false)
   }
-  assert.match(kitbot.at(-1).checkpoint('src/main/java/first/robot/commands/DriveCommands.java'), /stopWithX/)
+  assert.match(kitbot.at(-1).checkpoint('src/main/java/first/robot/commands/DriveCommands.java'), /aimAtGoal/)
 })
 
 test('a lesson of the bug track starts broken and has its answer in its solution', async () => {

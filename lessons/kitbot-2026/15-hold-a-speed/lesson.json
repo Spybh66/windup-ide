@@ -1,0 +1,306 @@
+{
+  "id": "hold-a-speed",
+  "title": "Closed loop: hold a launcher speed",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "two-jobs-at-once"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Volts are not a speed",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "constants",
+      "title": "A speed, a guess and a correction",
+      "text": "steps/constants.md",
+      "hints": [
+        "The lines go in FuelConstants.java, after the `SPIN_UP_SECONDS` line and before the comment above `get`.",
+        "There are four: `LAUNCHER_ROTATIONS_PER_SECOND`, `LAUNCHER_KV`, `LAUNCHER_KP` and `LAUNCHER_TOLERANCE_ROTATIONS_PER_SECOND`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "double\\s+LAUNCHER_ROTATIONS_PER_SECOND\\s*=\\s*70(\\.0)?\\s*;",
+          "label": "the launcher speed is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "double\\s+LAUNCHER_KV\\s*=\\s*0?\\.135\\s*;",
+          "label": "LAUNCHER_KV is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "double\\s+LAUNCHER_KP\\s*=\\s*0?\\.05\\s*;",
+          "label": "LAUNCHER_KP is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "double\\s+LAUNCHER_TOLERANCE_ROTATIONS_PER_SECOND\\s*=",
+          "label": "the tolerance is a constant"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "title": "Volts from the error",
+      "text": "steps/control.md",
+      "hints": [
+        "The method goes in Fuel.java, after the `}` that ends `stop`.",
+        "The error is `target - launcherInputs.velocityRotationsPerSecond`.",
+        "The volts are `target * FuelConstants.LAUNCHER_KV + error * FuelConstants.LAUNCHER_KP`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+void\\s+runLauncher\\(\\s*double\\s+target\\s*\\)",
+          "label": "Fuel has a runLauncher method that takes a target speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "double\\s+error\\s*=\\s*target\\s*-\\s*launcherInputs\\s*\\.\\s*velocityRotationsPerSecond\\s*;",
+          "label": "the error is the target minus the measured speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "target\\s*\\*\\s*FuelConstants\\s*\\.\\s*LAUNCHER_KV\\s*\\+\\s*error\\s*\\*\\s*FuelConstants\\s*\\.\\s*LAUNCHER_KP",
+          "label": "the volts are the guess plus the correction"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "at-speed",
+      "title": "Is it fast enough yet?",
+      "text": "steps/at-speed.md",
+      "hints": [
+        "The method goes in Fuel.java, after `runLauncher`.",
+        "It ends with `return Math.abs(error) < FuelConstants.LAUNCHER_TOLERANCE_ROTATIONS_PER_SECOND;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+boolean\\s+launcherAtSpeed\\(\\s*\\)",
+          "label": "Fuel has a method that says if the launcher is at speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "return\\s+Math\\s*\\.\\s*abs\\(\\s*error\\s*\\)\\s*<\\s*FuelConstants\\s*\\.\\s*LAUNCHER_TOLERANCE_ROTATIONS_PER_SECOND\\s*;",
+          "label": "it compares the size of the error with the tolerance"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Feed when it is ready",
+      "text": "steps/launch.md",
+      "hints": [
+        "Only the inside of the lambda of `launch` changes. It has two loops now, with the line that turns the feeder forward between them.",
+        "The first loop is `while (!launcherAtSpeed()) { ... }` and the second is `while (true) { ... }`. Both hold `runLauncher(FuelConstants.LAUNCHER_ROTATIONS_PER_SECOND);` and `c.yield();`",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold P for four seconds, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "while\\s*\\(\\s*!\\s*launcherAtSpeed\\(\\s*\\)\\s*\\)",
+          "label": "the launch waits until the launcher is at speed"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": "<",
+          "value": -5,
+          "label": "the feeder held the fuel back until then"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the feeder fed fuel once the launcher was at speed"
+        }
+      ]
+    },
+    {
+      "id": "spin-up",
+      "title": "Spin up by speed too",
+      "text": "steps/spin-up.md",
+      "hints": [
+        "In `spinUp`, the `launcher.setVolts` line goes away, and `c.park();` becomes a `while (true)` loop with `runLauncher(...)` and `c.yield();` in it.",
+        "Take out the `import static` line in Fuel.java, and `LAUNCH_LAUNCHER_VOLTS` and `SPIN_UP_SECONDS` in FuelConstants.java. Nothing uses them now.",
+        "To test: Simulate, Enable autonomous, wait about eight seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "LAUNCH_LAUNCHER_VOLTS|SPIN_UP_SECONDS",
+          "absent": true,
+          "label": "Fuel no longer launches by volts and time"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "LAUNCH_LAUNCHER_VOLTS|SPIN_UP_SECONDS",
+          "absent": true,
+          "label": "the constants nothing uses are gone"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed in autonomous"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the robot launched"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

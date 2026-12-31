@@ -1,0 +1,271 @@
+{
+  "id": "states",
+  "title": "States: know what the robot is doing",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "a-sensor"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "One thing at a time",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "enum",
+      "title": "Name the states",
+      "text": "steps/enum.md",
+      "hints": [
+        "The `enum` goes in Fuel.java, just inside the class, above the `launcher` variable.",
+        "The variable `private State state = State.IDLE;` goes under the `hopperInputs` line.",
+        "The line `Logger.recordOutput(\"Fuel/State\", state);` goes at the end of `periodic`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "enum\\s+State\\s*\\{\\s*IDLE\\s*,\\s*INTAKING\\s*,\\s*READY\\s*,\\s*LAUNCHING\\s*,\\s*EJECTING\\s*;?\\s*\\}",
+          "label": "the five states have names"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+State\\s+state\\s*=\\s*State\\s*\\.\\s*IDLE\\s*;",
+          "label": "the mechanism starts out idle"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Fuel/State\"\\s*,\\s*state\\s*\\)\\s*;",
+          "label": "the state is logged"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "set",
+      "title": "Each command sets its state",
+      "text": "steps/set.md",
+      "hints": [
+        "One new line goes at the top of the lambda of each of the four commands, before the first `setVolts`.",
+        "They are `state = State.INTAKING;` in `intake`, `state = State.EJECTING;` in `eject`, `state = State.READY;` in `spinUp` and `state = State.LAUNCHING;` in `launch`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Command\\s+intake\\(\\s*\\)[\\s\\S]*?state\\s*=\\s*State\\s*\\.\\s*INTAKING\\s*;",
+          "label": "intake sets INTAKING"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Command\\s+eject\\(\\s*\\)[\\s\\S]*?state\\s*=\\s*State\\s*\\.\\s*EJECTING\\s*;",
+          "label": "eject sets EJECTING"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Command\\s+spinUp\\(\\s*\\)[\\s\\S]*?state\\s*=\\s*State\\s*\\.\\s*READY\\s*;",
+          "label": "spinUp sets READY"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Command\\s+launch\\(\\s*\\)[\\s\\S]*?state\\s*=\\s*State\\s*\\.\\s*LAUNCHING\\s*;",
+          "label": "launch sets LAUNCHING"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "title": "What to do in between",
+      "text": "steps/hold.md",
+      "hints": [
+        "The constant goes in FuelConstants.java, above the comment of `get`: `public static final double READY_ROTATIONS_PER_SECOND = 35.0;`",
+        "The method goes in Fuel.java, after `launcherAtSpeed`. It has the shape of the drive commands: a `while (true)` loop that ends with `c.yield();`",
+        "Inside the loop is an `if (hopperInputs.full)` that sets READY and calls `runLauncher(FuelConstants.READY_ROTATIONS_PER_SECOND);`, and an `else` that sets IDLE and calls `stop();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+READY_ROTATIONS_PER_SECOND\\s*=",
+          "label": "READY_ROTATIONS_PER_SECOND is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+hold\\(\\s*\\)",
+          "label": "Fuel has a method named hold that gives back a Command"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "if\\s*\\(\\s*hopperInputs\\s*\\.\\s*full\\s*\\)\\s*\\{\\s*state\\s*=\\s*State\\s*\\.\\s*READY\\s*;",
+          "label": "a full hopper means READY"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "else\\s*\\{\\s*state\\s*=\\s*State\\s*\\.\\s*IDLE\\s*;",
+          "label": "an empty one means IDLE"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\.\\s*named\\(\\s*\"Hold\"\\s*\\)",
+          "label": "the command is named Hold"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Walk through the states",
+      "text": "steps/run.md",
+      "hints": [
+        "The line goes in RobotContainer.java, inside `configureBindings`, above the fuel bindings: `fuel.setDefaultCommand(fuel.hold());`",
+        "Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, and tap O. Set digital input 0 to low in the Simulation GUI, click this text again, and hold P for two seconds.",
+        "All three states must be seen after one Enable. If one is missing, start again from Simulate."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "fuel\\s*\\.\\s*setDefaultCommand\\(\\s*fuel\\s*\\.\\s*hold\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "hold is the default command of the fuel mechanism"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/State",
+          "op": "==",
+          "value": "INTAKING",
+          "label": "the mechanism was intaking"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/State",
+          "op": "==",
+          "value": "READY",
+          "label": "it was ready once the hopper was full"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/State",
+          "op": "==",
+          "value": "LAUNCHING",
+          "label": "it launched"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

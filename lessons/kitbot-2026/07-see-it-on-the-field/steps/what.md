@@ -12,7 +12,8 @@ The handed-out drive code does the odometry for you. The answer is a **pose**: a
 - **y** is how far across the field, in meters. Positive y is to the left when you look along x.
 - **heading** is which way the robot faces. Positive is counterclockwise.
 
-In the simulator the robot starts in the middle of the field at x 0 and y 0, facing along x.
+In the simulator the robot starts in the middle of the field at x 0 and y 0, facing along x. The `resetPose` line in
+`RobotContainer.java` says so. `new Pose2d()` is the pose with x 0, y 0 and heading 0.
 
 In this lesson your code reads the pose and logs it.
 
