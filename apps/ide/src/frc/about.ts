@@ -41,10 +41,10 @@ export function registerAbout(api: typeof vscode): void {
       `Version ${__APP_VERSION__}, built ${__APP_DATE__.slice(0, 10)}.`,
       'Your projects are stored in this browser. The site does not upload them. They leave it only when you push to a Git host or use a feature that sends code, such as Copilot.',
       'This site is free software under the GNU Affero General Public License, version 3. You may get its source code, change it and run your own copy.',
-      links.fork ? `It is built from ${links.source}, which is based on FRC Dev WASM (${UPSTREAM}).` : `It is built from ${links.source}.`,
+      links.fork ? `It is built from ${links.source}, which is based on FRC Dev WASM by Project516 (${UPSTREAM}).` : `It is built from ${links.source}.`,
       'WPILib, AdvantageScope, VS Code and the other projects it builds on keep their own licenses.'
     ].join('\n\n')
-    const choice = await api.window.showInformationMessage('About this site', { modal: true, detail }, 'Source Code', 'License', 'Privacy')
+    const choice = await api.window.showInformationMessage('About Windup IDE', { modal: true, detail }, 'Source Code', 'License', 'Privacy')
     if (choice === 'Source Code') await api.env.openExternal(api.Uri.parse(links.exact ?? links.source))
     if (choice === 'Privacy') await api.env.openExternal(api.Uri.parse(links.privacy))
     if (choice === 'License') await api.env.openExternal(api.Uri.parse(links.license))

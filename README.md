@@ -1,4 +1,7 @@
-# frc-dev-wasm
+# Windup IDE
+
+FRC Team 3467 Windham Windup's fork of [FRC Dev WASM](https://github.com/Project516/frc-dev-wasm) by Project516,
+which does most of the work described here. [This fork](docs/operations/fork.md) says what the team adds.
 
 An FRC robot code development environment that runs in the browser. Edit a
 WPILib Java project in a VS Code workbench, compile it with javac, and run it
@@ -12,9 +15,9 @@ WPILib 2027 pre-release.
 
 ## Using it
 
-See what it does at [about.frcdev.project516.dev](https://about.frcdev.project516.dev).
+Upstream's site [about.frcdev.project516.dev](https://about.frcdev.project516.dev) shows what the IDE does.
 
-Open [frcdev.project516.dev](https://frcdev.project516.dev) in a modern browser. It opens a VS Code workbench with the WPILib
+Open [windup-ide.team3467.workers.dev](https://windup-ide.team3467.workers.dev/) in a modern browser. It opens a VS Code workbench with the WPILib
 extension. From the command palette (Ctrl+Shift+P):
 
 - **WPILib: Create a new project** from a template or example, or clone a team repository with **Git: Clone**.
@@ -22,7 +25,7 @@ extension. From the command palette (Ctrl+Shift+P):
 - **WPILib: Simulate Robot Code** runs it, with the WPILib Sim GUI in a panel.
 - **WPILib: Start Tool** opens Glass, OutlineViewer, AdvantageScope, Elastic and the other tools.
 
-A link opens a team repository directly: `https://frcdev.project516.dev/?github=owner/repo` asks to clone it
+A link opens a team repository directly: `https://windup-ide.team3467.workers.dev/?github=owner/repo` asks to clone it
 and opens it, as vscode.dev/github/owner/repo does.
 
 **WPILib: Copy Link to This Project** copies such a link for the open project. For a project that is not on GitHub it
@@ -31,15 +34,15 @@ small project fits in a chat message, a large one needs email or a shared docume
 
 Projects stay in your browser's storage. Push them to GitHub, or use **WPILib: Export Project as Zip** to keep a
 copy. For projects in the browser, all git traffic, including a GitHub token, passes through a proxy because
-GitHub sends no CORS headers for git. By default that is the project's own proxy (`packages/proxy`). To avoid
+GitHub sends no CORS headers for git. By default that is the proxy the site was built with, a copy of `packages/proxy`. To avoid
 it, [deploy your own](docs/user/proxy.md) and set `wpilib.vendorProxy` to its address, which moves git, GitHub sign-in and vendor
 library downloads to it. See [git remotes](docs/user/git.md).
 See [the Driver Station](docs/user/driver-station.md), [lessons](docs/user/lessons.md) and [the Robot Map](docs/user/robot-map.md) for those panels, [crashes and slow loops](docs/user/run-help.md), [live values and tuning](docs/user/tuning.md), [logs](docs/user/logs.md) for opening a saved log, and [privacy](docs/user/privacy.md) for where your work is kept and what leaves the browser.
 See [known limits](docs/user/known-limits.md) for what does not work yet, and [Copilot](docs/user/copilot.md) for
 GitHub Copilot chat.
 
-That site follows releases. [frcdev-nightly.project516.dev](https://frcdev-nightly.project516.dev) is built from
-`master` after every merge. It can break. Each site keeps its own projects in browser storage.
+The site is built from `master` after every merge. Another copy of the IDE at another address keeps its own projects in
+browser storage. [Hosting](docs/operations/hosting.md) has the setup of the site and its proxy.
 
 ## Development
 

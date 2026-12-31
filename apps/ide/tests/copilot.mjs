@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { defaultProxy } from '../../../scripts/proxy-url.ts'
 import { enterCommand, quickInputReady } from './quickInput.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -55,7 +56,7 @@ const url = server.resolvedUrls?.local[0] ?? 'http://localhost:4177/'
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1400, height: 900 } })
 // Without a sign-in route on the proxy, signing in asks for a token
-await context.route('https://frc-proxy.project516.dev/github/**', (route) => route.fulfill({ status: 404, headers: cors, body: 'Not Found' }))
+await context.route(`${defaultProxy(process.env)}/github/**`, (route) => route.fulfill({ status: 404, headers: cors, body: 'Not Found' }))
 await context.route('https://api.github.com/**', (route) => {
   const request = route.request()
   if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })

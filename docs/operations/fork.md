@@ -34,6 +34,22 @@ git push --force origin upstream-sync
 
 After a merge, check that every file in `tools/advantagescope/patches` still applies (`pnpm build:advantagescope`).
 
+## Name
+
+The product is called Windup IDE. The name is written in these upstream files, so a merge can conflict there:
+
+- `apps/ide/index.html`, `apps/ide/src/setup.ts` (window title, product name) and `apps/ide/src/frc/extension.ts`
+  (Get Started, Clear Site Data)
+- `apps/ide/src/frc/terminal/builtins.ts`, `ghcli.ts` and `pty.ts` (the shell's greeting and help)
+- `apps/ide/src/copilot/extension.ts` and `tools.ts` (what Copilot is told)
+- the tests that look for it: `smoke`, `terminal`, `gh`, `junit`, `junitTeam` and `wpilib2027` in `apps/ide/tests`
+- `README.md`
+
+Everything else keeps upstream's name on purpose. Storage keys, the browser's file store, command ids, the
+`frc-dev-wasm` publisher, the `frcDevWasm` globals and the package names are identifiers: a changed storage key
+loses users' projects. The About dialog and the README name FRC Dev WASM and Project516 as what this is based on,
+and must keep doing so. `apps/about` is upstream's own site, which this fork does not deploy.
+
 ## Working without the full build
 
 `pnpm build:all` needs bash, tar, python3, a C linker, emsdk and Rust, and does not run on Windows outside WSL.
@@ -223,15 +239,21 @@ the text, and `apps/ide/src/learn/links.ts` marks it. A drawing with parts retur
 
 To add one, write its rule in `RULES` and its drawing in `DRAWINGS`. The compiler asks for the second when the first is there.
 
-## Not set up yet
+## Hosting and the proxy
 
-- **Hosting.** The deploy workflows expect a `cloudflare` environment with upstream's secrets. Until this fork has
-  its own, the `nightly` job of CI fails on pushes to master and the deploy workflows cannot run.
-- **Proxy.** `wpilib.vendorProxy` still defaults to upstream's proxy. GitHub tokens pass through it, so a team
-  deployment needs its own Worker from `packages/proxy` as the default.
-- **CI proxy.** The `java` and `java-browser` suites download from Maven through the proxy, at the address in the
-  `CI_PROXY_URL` secret. Without the secret the test browsers go to upstream's proxy, which answers only upstream's
-  own pages, so both suites fail and the required `ci` job with them. This is so on unmodified master too. The other
-  suites and `checks` pass. See `docs/user/proxy.md` for the Worker, then add its address as the secret.
-- **Name.** The interface still says "FRC Dev WASM". Storage keys use the same name and must not change, or users
-  lose their projects.
+[Hosting](hosting.md) has the owner's steps: two Cloudflare secrets and the first deploy. Until they are done, the
+Deploy workflow fails before it builds, and the `java` and `java-browser` suites fail because there is no proxy to
+answer them. The required `ci` job fails with them. `hosting/site-worker` and `apps/ide/public/_headers` are ours.
+
+Upstream files edited for this:
+
+- `.github/workflows/deploy.yml` deploys on a push to `master` instead of a release, to Cloudflare, and sets the proxy.
+  `ci.yml` uses the team's proxy when there is no `CI_PROXY_URL` secret or `FRC_PROXY_URL` variable. The nightly job of
+  `ci.yml` and `deploy-about.yml` run only in upstream's repository. `scripts/ci-changes.sh` runs no suites for
+  `hosting`, whose test is in `test:scripts`.
+- `packages/proxy/wrangler.jsonc` has this fork's name and site address and no custom domain. Keep ours when a merge conflicts.
+- `apps/ide/vite.config.ts`, `apps/ide/src/appVersion.d.ts`, `apps/ide/src/frc/extension.ts`, `scripts/ci-proxy.mjs`,
+  `scripts/fetch-deps.mjs`, `packages/runtime/test/scenarios.ts` and the suites `copilot`, `gh` and `gitBrowser` take
+  the default proxy from `scripts/proxy-url.ts`.
+- `apps/ide/index.html`, `README.md`, `docs/user/proxy.md`, `git.md` and `privacy.md`, and `docs/operations/release.md`
+  and `building.md` have the addresses.

@@ -1,0 +1,18 @@
+{
+  "name": "windup-ide",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  // Served at https://windup-ide.<account subdomain>.workers.dev, so no domain or account value is needed here
+  "workers_dev": true,
+  "assets": {
+    "directory": "../../apps/ide/dist",
+    "binding": "ASSETS",
+    // Only these and missing files run the Worker, and count toward the account's daily requests.
+    // Every other file is a free static request.
+    // config_linux/config.ini is read by the JVM too, which needs its size in the answer to HEAD.
+    "run_worker_first": ["/runtime/*.jar", "/runtime/vscode-java/java/server/config_linux/*"],
+    // A missing file must be a 404, not index.html: java-web and the Java language server look files up
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": false }
+}

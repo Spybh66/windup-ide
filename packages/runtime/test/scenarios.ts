@@ -1,4 +1,5 @@
 import { DeviceState, JavaCompiler, Nt4Server, RobotSession, SIM_HOST_GLOBAL, TestRun, VendorLibraries, loadRobotProject, loadRuntimeAssets, loadTestSources, resolveProjectJars, resolveTestJars, testClassNames, type BridgeMessage, type SimHost, type SimStatus } from '../src/index.ts';
+import { UPSTREAM_PROXY } from '../../../scripts/proxy-url.ts';
 import type { RuntimeAssets } from '../src/assets.ts';
 
 // A TimedRobot with a PWM motor and a joystick, for the Sim GUI tests. It prints
@@ -447,7 +448,7 @@ async function junit(year: string, variant: string) {
   const projectFiles = { read: async (path: string) => files.get(path), list: async (dir: string) => [...files.keys()].filter((path) => path.startsWith(dir)) };
   const project = await loadRobotProject(projectFiles, assets, 'junit');
   const compiler = new JavaCompiler(assets);
-  const libraries = new VendorLibraries({ assets, transform: (jar, name) => compiler.transformVendorJar(jar, name), proxy: () => 'https://frc-proxy.project516.dev' });
+  const libraries = new VendorLibraries({ assets, transform: (jar, name) => compiler.transformVendorJar(jar, name), proxy: () => UPSTREAM_PROXY });
   const timings: Record<string, number> = {};
   const lap = (name: string, since: number) => (timings[name] = Math.round(performance.now() - since));
   try {

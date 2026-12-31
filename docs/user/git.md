@@ -8,7 +8,7 @@ allows cross-origin requests (CORS), and that decides which remotes work.
 GitHub works with no setup. GitHub sends no CORS headers for git requests, so
 for projects in the browser git reaches it through a proxy: the
 `git.corsProxy` setting, or the git route of `wpilib.vendorProxy` when that is
-empty, which is this project's own proxy by default. Every request, including
+empty, which is the site's own proxy by default. Every request, including
 your token, passes through it. To keep the token between you and GitHub, run
 your own proxy (see below) and set both settings.
 
@@ -30,7 +30,7 @@ below or set your own.
 Every request to the remote, including your username and password or token,
 passes through the proxy. Use one you trust.
 
-- `https://frc-proxy.project516.dev/git` is this project's proxy, a
+- The site's own proxy, the address in `wpilib.vendorProxy` with `/git` after it, is a
   Cloudflare Worker that only forwards git requests and stores nothing. Its
   code is in `packages/proxy`.
 - `https://cors.isomorphic-git.org` is a free public proxy run by the

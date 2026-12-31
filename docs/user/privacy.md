@@ -12,12 +12,16 @@ copy of the site can add their own hosting logs, so a site's operator should say
   yourself.
 - **Settings and sign-in.** Editor settings, and a GitHub token if you sign in, are kept in this browser.
 
+Browsers keep this storage per address. The team's copy has an address of its own,
+`windup-ide.team3467.workers.dev`, so no other site can read it.
+
 Clearing the site's data in the browser removes all of this. There is no account and no copy elsewhere, so push
 work you care about to a Git host or download the project.
 
 ## What leaves the browser
 
 - **Downloading the tools.** The page fetches WPILib, the Java runtime and the editor from the site's own host.
+  The team's copy is on Cloudflare, which sees visitors' IP addresses as any host does.
 - **Vendor libraries.** Adding a vendor library downloads it through a proxy, because the vendors' servers do not
   let a web page fetch from them directly. The proxy sees which library is asked for, not your code.
 - **Git.** Clone, fetch and push go through the same proxy to the Git host you name. A push sends your commits to

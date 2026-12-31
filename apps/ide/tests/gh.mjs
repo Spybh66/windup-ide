@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { defaultProxy } from '../../../scripts/proxy-url.ts'
 import { enterCommand, quickInputReady } from './quickInput.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -57,7 +58,7 @@ async function mockGitHub(context) {
   })
   // GitHub's device sign-in, through the proxy. Without deviceSignIn the proxy has no sign-in route,
   // and the token prompt opens.
-  await context.route('https://frc-proxy.project516.dev/github/**', (route) => {
+  await context.route(`${defaultProxy(process.env)}/github/**`, (route) => {
     if (!deviceSignIn) return route.fulfill({ status: 404, headers: cors, body: 'Not Found' })
     const body = new URL(route.request().url()).pathname.endsWith('/device/code')
       ? { device_code: 'dc', user_code: 'ABCD-1234', verification_uri: 'https://github.com/login/device', expires_in: 900, interval: 1 }
@@ -132,7 +133,7 @@ async function openTerminal() {
     }
   }
   await page.waitForFunction(
-    () => [...document.querySelectorAll('.terminal-wrapper .xterm-rows')].some((r) => r.textContent?.includes('FRC Dev WASM shell')),
+    () => [...document.querySelectorAll('.terminal-wrapper .xterm-rows')].some((r) => r.textContent?.includes('Windup IDE shell')),
     undefined,
     { timeout: 30_000 }
   )

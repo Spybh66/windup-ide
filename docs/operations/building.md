@@ -17,7 +17,7 @@ is needed: `pnpm fetch-deps` downloads each season's into `.cache/jdk/`.
 | `pnpm build:vscode-git`, `build:vscode-wpilib`, `build:vscode-java` | the bundled extensions | fetch upstream sources with git |
 | `pnpm build:java-web` | java-web | downloads two Temurin JDKs, deleted afterwards |
 | `pnpm build:wpigui-tools` | Glass, OutlineViewer, DataLogTool, SysId, Sim GUI | installs emsdk into `.cache/`; `--year`, `--jobs N` or `WPIGUI_JOBS=N` |
-| `pnpm build` | the static site in `apps/ide/dist` | `BASE_PATH=/sub/path/` to host under a subpath |
+| `pnpm build` | the static site in `apps/ide/dist` | `BASE_PATH=/sub/path/` to host under a subpath, `FRC_PROXY_URL=https://...` for the default proxy |
 
 For `pnpm dev`, `fetch-deps`, `build:java` and `build:vscode-wpilib` (which provides the WPILib commands) are the
 minimum. The other steps add the parts named in the table: without them the Sim GUI and tools do not open,
