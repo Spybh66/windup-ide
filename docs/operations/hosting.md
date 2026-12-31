@@ -66,6 +66,21 @@ has secrets with the same names, but GitHub never shows a secret's value again, 
    a `Content-Length` with the same size. Then create a project on the site, build it and simulate it, add a vendor
    library, and clone a repository with **Git: Clone**.
 
+## Who can publish
+
+Both workflows publish only from `master`. Run workflow on another branch builds the site as a check and stops there.
+
+That guards against a mistake, not against a person: someone who can push a branch can change the workflow in it. To
+make `master` the only way to publish, keep the two secrets on the `cloudflare` environment in place of the
+repository or the organization, and limit that environment to `master`:
+
+1. On the repository's [Environments page](https://github.com/WHS-FRC-3467/windup-ide/settings/environments), open
+   `cloudflare`. Under Deployment branches and tags, choose Selected branches and tags and add `master`.
+2. Under Environment secrets, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Take this repository out of the organization secrets of the same names, or delete the repository secrets.
+
+Check: Run workflow on a branch other than `master` ends without a deploy job, and a push to `master` still deploys.
+
 ## Deploy by hand
 
 From a computer with Node, in a checkout of `master`. `npx` comes with Node. Sign in once with
