@@ -25,6 +25,7 @@ import { createAgentTerminal, registerShell } from './terminal'
 import { OPEN_IN_TERMINAL } from './terminal/profile'
 import { IMPORT_VENDOR_JARS } from './vendorLibraries'
 import { FUEL_PROPERTIES, registerFieldFuel } from '../fieldfuel'
+import { registerDefinitions } from '../robotmap/definition'
 import { MAP_COMMANDS, MAP_PROPERTIES, MAP_VIEW, MAP_WELCOME, registerRobotMap } from '../robotmap'
 import { createSources } from '../robotmap/sources'
 import { LIVE_PROPERTIES, registerLiveValues } from '../livevalues'
@@ -302,6 +303,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
   registerFieldFuel(api)
   const sources = createSources(api)
   registerRobotMap(api, sources)
+  registerDefinitions(api, sources)
   registerLiveValues(api, sources)
   registerTuning(api, sources)
   registerAbout(api)

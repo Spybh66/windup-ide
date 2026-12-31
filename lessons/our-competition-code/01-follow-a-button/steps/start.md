@@ -7,10 +7,8 @@ In this lesson you follow one button of **Perry**, a robot our team built. The d
 motor in the **tower** turns. The tower is the part that moves fuel from the indexer to the shooter. You will find every step in
 between.
 
-Select **Start with this lesson's code** first. It adds a folder named `perry` to your project:
-
-- `perry/frc` has eight files of Perry's program, exactly as they were when this lesson was made.
-- `perry/my-trace.txt` is a page for your notes. You fill it in as you go.
+Select **Start with this lesson's code** first. It adds a folder named `perry` to your project. It has nine files of
+Perry's program, exactly as they were when this lesson was made.
 
 The `perry` folder is only for reading. It is not part of your robot program, so nothing in it can break your build.
 

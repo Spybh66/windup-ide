@@ -20,8 +20,7 @@ Who decides which `MotorIO` it is? The same kind of method as in your `FuelConst
 [`get`][get], at the end of `TowerConstants.java`. It is a `switch` on the mode, with a third case. `REPLAY` runs a saved
 log through the code.
 
-On line 4 of `my-trace.txt`, write the name of the class that talks to the motor when the mode is
-[`REAL`][real]. Then select **Check**.
+Which class talks to the motor when the mode is [`REAL`][real]? Type its name below, then select **Check**.
 
 ```links
 run: code perry/frc/lib/actuators/Actuator.java public void runCurrent(Current current) {

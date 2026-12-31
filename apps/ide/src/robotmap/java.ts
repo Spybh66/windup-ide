@@ -14,6 +14,7 @@ export interface Param {
   name: string
   type: string
   varargs: boolean
+  at: number
 }
 
 /** A method, a constructor or an initializer block. */
@@ -144,7 +145,8 @@ function parseParams(file: JavaFile, range: Range): Param[] {
   return splitCommas(file, range, true).map(([s, e]) => ({
     name: file.tokens[e - 1].text,
     type: typeName(file, [s, e - 1]),
-    varargs: file.tokens.slice(s, e).filter((t) => t.text === '.').length >= 3
+    varargs: file.tokens.slice(s, e).filter((t) => t.text === '.').length >= 3,
+    at: e - 1
   }))
 }
 

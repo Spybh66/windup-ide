@@ -1,9 +1,0 @@
-Perry: from the right trigger to the tower motor
-
-Write each answer after its colon.
-
-1. The method in RobotContainer that makes the command:
-2. The Tower method that FeedCommands starts to feed fuel:
-3. The amps the tower motor is given:
-4. The class that talks to the motor on a real robot:
-5. The CAN ID of the tower motor:

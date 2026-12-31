@@ -344,6 +344,22 @@ test('a step with a question is done once it is answered', () => {
   assert.equal(isComplete(l, p), true)
 })
 
+test('a typed answer passes when it matches', () => {
+  const ask = { type: 'answer', question: 'Which amps?', answer: '40', matches: '40(\\.0)?' }
+  const answer = (typed, check = ask) => evaluate(check, { answers: { 'Which amps?': typed } })
+  assert.deepEqual(answer(' 40.0 '), { passed: true, message: 'Right: `40`' })
+  assert.deepEqual(answer('400'), { passed: false, message: 'Not the right answer: 400' })
+  assert.equal(answer('40.0', { ...ask, matches: undefined }).passed, false)
+  assert.deepEqual(evaluate(ask, {}), { passed: false, message: 'Type an answer first: Which amps?' })
+  const l = lesson()
+  l.steps[2].checks = [ask]
+  assert.deepEqual(lessonProblems(l), [])
+  for (const matches of ['41', '(']) {
+    l.steps[2].checks = [{ ...ask, matches }]
+    assert.match(lessonProblems(l).join(), /matches must be a regular expression that the answer matches/)
+  }
+})
+
 test('the fields of a question are validated', () => {
   const problems = (...checks) => {
     const l = lesson()

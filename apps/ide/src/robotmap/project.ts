@@ -29,6 +29,8 @@ interface Made {
   place: Place
   env: Env
   set: Map<string, () => Value>
+  /** The constant that holds it, which names the numbers it was made with. */
+  from?: Field
 }
 
 type Value = { named: Named } | { made: Made } | { cls: JavaClass } | { missing: 'parameter' | 'unknown' }
@@ -150,7 +152,7 @@ export class Project {
   }
 
   /** A local variable declared before the token in the same method. */
-  private local(name: string, place: Place): { type: string; init?: Range } | undefined {
+  local(name: string, place: Place): { type: string; at: number; init?: Range } | undefined {
     const body = this.memberAt(place)?.body
     if (!body) return undefined
     const { tokens, match } = place.file
@@ -166,7 +168,7 @@ export class Project {
         else if (tokens[at].text === '<') depth--
         else if (depth === 0 && tokens[at].kind === 'id') break
       }
-      return { type: tokens[at].text, init: tokens[i + 1].text === '=' ? [i + 2, end] : undefined }
+      return { type: tokens[at].text, at: i, init: tokens[i + 1].text === '=' ? [i + 2, end] : undefined }
     }
     return undefined
   }
@@ -265,6 +267,7 @@ export class Project {
   private valueOf(field: Field, depth = 0): Value {
     if (!field.init) return UNKNOWN
     const value = this.evaluate(field.cls.file, field.init, NO_ENV, depth + 1)
+    if ('made' in value) return { made: { ...value.made, from: value.made.from ?? field } }
     return 'named' in value ? { named: { ...value.named, from: field } } : value
   }
 
@@ -290,7 +293,9 @@ export class Project {
     if (call?.length === 1 && /^with[A-Z]/.test(name)) return { made: { ...made, set: new Map([...made.set, [name.slice(4), () => this.evaluate(place.file, call[0], env, depth + 1)]]) } }
     if (call?.length === 0 && made.type === 'CANBus' && name === 'getName') return argument(0)
     const part = this.findClass(made.type, made.place.file)?.parts?.findIndex((p) => p.name === name) ?? -1
-    return part >= 0 ? argument(part) : UNKNOWN
+    if (part < 0) return UNKNOWN
+    const held = argument(part)
+    return 'named' in held && !held.named.from ? { named: { ...held.named, from: made.from } } : held
   }
 
   /** A record made with one of its shorter constructors, `this(p, i, d, 0.0)`, as if it had been given every part. */
@@ -318,8 +323,11 @@ export class Project {
   private callers(member: Member): Call[] {
     // A private one runs only from its own file, which tells apart constructors that take as many arguments
     const reaches = (call: Call) => !member.modifiers.includes('private') || call.place.file === member.cls.file
-    const fits = (call: Call) => reaches(call) && (call.args.length === member.params.length || (member.params.at(-1)?.varargs === true && call.args.length >= member.params.length - 1))
     const { cls } = member
+    // Java gives a call with more arguments than parameters to a varargs method only when no other one takes that many
+    const taken = (count: number) => count > member.params.length && cls.members.some((m) => m.name === member.name && m.constructor_ === member.constructor_ && m.params.length === count)
+    const fits = (call: Call) =>
+      reaches(call) && (call.args.length === member.params.length || (member.params.at(-1)?.varargs === true && call.args.length >= member.params.length - 1 && !taken(call.args.length)))
     if (member.constructor_) {
       const same = (name: string, call: Call) => this.findClass(name, call.place.file) === cls
       const chained = (call: Call) => {

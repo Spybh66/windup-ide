@@ -106,14 +106,18 @@ export function registerRobotMap(api: typeof vscode, sources: Sources): void {
 
   async function read(): Promise<void> {
     const mine = ++latest
-    const files = await sources.read()
-    if (mine === latest) show(files)
+    const [files, others] = await Promise.all([sources.read(), sources.readOthers()])
+    if (mine === latest) show(files, others)
   }
 
-  function show(files: JavaFile[]): void {
+  function show(files: JavaFile[], others: Map<string, JavaFile[]>): void {
     const project = new Project(files)
     const map = readRobotMap(project)
     nodes = mapNodes(map)
+    for (const [name, code] of others) {
+      const children = mapNodes(readRobotMap(new Project(code)))
+      if (children.length) nodes.push({ label: name, detail: 'not part of your robot program', icon: 'folder', children, open: true })
+    }
     changed.fire()
 
     const found = new Map<string, vscode.Diagnostic[]>()

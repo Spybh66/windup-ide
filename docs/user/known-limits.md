@@ -36,6 +36,11 @@ What the browser IDE does not do yet, or does differently from the desktop WPILi
 - A project builds with the 2027 pre-release the site serves, even when `build.gradle` names an older
   one. The build warns when the versions differ.
 
+## Editing
+
+- **Go to Definition** finds the classes, methods, fields and variables of your own project. For WPILib and vendor code,
+  and for completion and errors as you type, turn on `wpilib.javaLanguageSupport`, which uses over a gigabyte of memory.
+
 ## Simulation
 
 - The Sim GUI only shows what the robot sends over the simulation WebSocket protocol: no CAN or gyro data, and
