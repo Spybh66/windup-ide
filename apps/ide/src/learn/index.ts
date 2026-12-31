@@ -138,7 +138,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     const uri = await projectFile(api, action.file)
     if (!uri) return void api.window.showWarningMessage('Open a robot project first: this lesson works on its files.')
     const editor = await api.window.showTextDocument(uri, { preview: false }).then(undefined, () => undefined)
-    if (!editor) return void api.window.showWarningMessage("The project does not have this lesson's file yet. Select Start with this lesson's code on the lesson's first step.")
+    if (!editor) return void api.window.showWarningMessage(`The project does not have this lesson's file yet. Select Start with this lesson's code on the lesson's first step.`)
     if (action.type === 'open') {
       if (action.line) editor.revealRange(new api.Range(action.line - 1, 0, action.line - 1, 0), api.TextEditorRevealType.InCenter)
       return
