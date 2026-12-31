@@ -9,6 +9,9 @@ Click an entry to go to the code.
 
 It is read from the code under `src/main/java`, so it needs no build and follows what you type, saved or not.
 
+Java code in another folder of the project, such as a program that a lesson hands out to read, gets an entry of its own
+named after the folder. Its ports are not mixed with yours, and it gets no warnings.
+
 ## Robot warnings
 
 The same reading finds mistakes that compile and then go wrong on a robot. They are underlined in the editor and listed

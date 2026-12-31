@@ -23,7 +23,7 @@ You wrote this shape yourself: `run`, `park`, `whenCanceled`, `named`. Two thing
 `SHOOT_TORQUE_CURRENT.get()` is a tunable number, like the ones you made. Its starting value is where it is
 [made][number].
 
-On line 3 of `my-trace.txt`, write that number of amps. Then select **Check**.
+Type that number of amps below, then select **Check**.
 
 ```links
 shoot: code perry/frc/robot/subsystems/tower/Tower.java public Command shoot()

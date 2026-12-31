@@ -14,10 +14,10 @@ over the CAN bus. After it, the motor does the rest.
 One question is left: which motor? `TowerConstants` passes in [`LEADER_PORT`][leader], which is `Ports.tower`. Open
 `Ports.java` and find [`tower`][port].
 
-On line 5 of `my-trace.txt`, write the CAN ID. Then select **Check**.
+Type the CAN ID below, then select **Check**.
 
-You have followed the whole trail. Read your five answers from the top: a button, a command, a mechanism's method,
-a number, a class and a device.
+That is the whole trail: the right trigger, the command `aimedShot`, the tower's method `shoot`, 40 amps, the class
+`MotorIOTalonFX`, and one motor on the CAN bus.
 
 ```links
 run: code perry/frc/lib/io/motor/MotorIOTalonFX.java public void runCurrent(Current current) {

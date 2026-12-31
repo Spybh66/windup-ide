@@ -77,6 +77,8 @@ it is shown in place of the check's own wording.
 | `nt` | a NetworkTables value met a condition at some moment since the robot was enabled | `topic`, `op`, `value`, and optionally `index` for an array and `withinSeconds` |
 | `hal` | a simulated device has a value now, or with `sinceEnable` had it at some moment since the robot was enabled | `device`, `id`, `key`, `op`, `value` |
 | `junit` | the project's tests pass | `test` to run one test |
+| `question` | the learner picks the right choice, shown in the lesson | `question`, `choices`, `answer` (the place of the right choice, from 0), and optionally `why` |
+| `answer` | the learner types the right answer in the lesson | `question`, `answer`, and optionally `matches` (a regular expression for every spelling to accept) and `why` |
 | `git` | a git command that only reads printed something that matches | `args`, one of `status`, `log --oneline`, `diff`, `branch`, `branch --show-current` and `remote -v` as a list of words, `matches`, and optionally `absent` |
 
 `op` is one of `==`, `!=`, `>`, `>=`, `<`, `<=`.

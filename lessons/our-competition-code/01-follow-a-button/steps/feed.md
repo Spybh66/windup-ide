@@ -16,9 +16,9 @@ A trigger does not have to be a button. Perry names its conditions as triggers, 
 can all use the same one.
 
 Go back to `FeedCommands.java` and look at [`shoot`][shoot]. It runs two commands side by side, one of the tower and one of
-the indexer. On line 2 of `my-trace.txt`, write the name of the tower's method.
+the indexer. Note the name of the tower's method.
 
-Answer the question, then select **Check**.
+Answer both questions, then select **Check**.
 
 ```links
 feed: code perry/frc/robot/commands/FeedCommands.java public static void feedWhenReady(

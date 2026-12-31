@@ -21,8 +21,7 @@ later is a skill: note where it is and follow your trail.
 One word has two meanings here. The right trigger is a part of the controller. A `Trigger` in the code is
 anything that is true or false.
 
-On line 1 of `my-trace.txt`, write the name of the method that makes the shot's command. Then answer the question and
-select **Check**.
+Which method makes the shot's command? Answer both questions below, then select **Check**.
 
 ```links
 bindings: code perry/frc/robot/RobotContainer.java private void configureDriverBindings()

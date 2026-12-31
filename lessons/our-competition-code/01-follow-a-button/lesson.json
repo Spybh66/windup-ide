@@ -4,7 +4,6 @@
   "version": 1,
   "template": "Command v3 Robot",
   "checkpoint": [
-    "perry/my-trace.txt",
     "perry/frc/robot/RobotContainer.java",
     "perry/frc/robot/Ports.java",
     "perry/frc/robot/commands/FeedCommands.java",
@@ -12,7 +11,8 @@
     "perry/frc/robot/subsystems/tower/Tower.java",
     "perry/frc/robot/subsystems/tower/TowerConstants.java",
     "perry/frc/lib/actuators/Actuator.java",
-    "perry/frc/lib/io/motor/MotorIOTalonFX.java"
+    "perry/frc/lib/io/motor/MotorIOTalonFX.java",
+    "perry/frc/lib/util/Device.java"
   ],
   "steps": [
     {
@@ -51,24 +51,20 @@
       "hints": [
         "Find `configureDriverBindings` in `RobotContainer.java`. The comment above the line says Right trigger.",
         "The line is `bindShot(controller.rightTrigger(), aimedShot());`. The second value makes the command.",
-        "On line 1 of my-trace.txt, write `aimedShot` after the colon."
+        "The method is the second value: `aimedShot`."
       ],
       "actions": [
         {
           "type": "open",
           "file": "perry/frc/robot/RobotContainer.java"
-        },
-        {
-          "type": "open",
-          "file": "perry/my-trace.txt"
         }
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "perry/my-trace.txt",
-          "matches": "The method in RobotContainer that makes the command:[ \\t]*aimedShot",
-          "label": "line 1 names the method that makes the command"
+          "type": "answer",
+          "question": "What is the name of the method in `RobotContainer` that makes the command?",
+          "answer": "aimedShot",
+          "matches": "(RobotContainer\\.)?aimedShot(\\(\\))?"
         },
         {
           "type": "question",
@@ -140,7 +136,7 @@
       "text": "steps/feed.md",
       "hints": [
         "The last line of `feedWhenReady` forks `shoot(tower, indexer)`. That method is higher up in the same file.",
-        "It runs `tower.shoot()` and `indexer.shoot()`. Line 2 asks for the one that belongs to the tower: `shoot`."
+        "It runs `tower.shoot()` and `indexer.shoot()`. The question asks for the one that belongs to the tower: `shoot`."
       ],
       "actions": [
         {
@@ -150,18 +146,14 @@
         {
           "type": "open",
           "file": "perry/frc/robot/subsystems/shooter/ShooterSuperstructure.java"
-        },
-        {
-          "type": "open",
-          "file": "perry/my-trace.txt"
         }
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "perry/my-trace.txt",
-          "matches": "The Tower method that FeedCommands starts to feed fuel:[ \\t]*(?:tower\\s*\\.\\s*)?shoot\\b(?!er)",
-          "label": "line 2 names the Tower method"
+          "type": "answer",
+          "question": "Which method of `Tower` does `FeedCommands` use to feed fuel?",
+          "answer": "shoot",
+          "matches": "(tower\\s*\\.\\s*)?shoot(\\(\\))?"
         },
         {
           "type": "question",
@@ -187,18 +179,14 @@
         {
           "type": "open",
           "file": "perry/frc/robot/subsystems/tower/Tower.java"
-        },
-        {
-          "type": "open",
-          "file": "perry/my-trace.txt"
         }
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "perry/my-trace.txt",
-          "matches": "The amps the tower motor is given:[ \\t]*40(?:\\.0)?(?![\\d.])",
-          "label": "line 3 has the amps of the tower motor"
+          "type": "answer",
+          "question": "How many amps is the tower motor given?",
+          "answer": "40",
+          "matches": "40(\\.0)?\\s*([aA]|[aA]mps)?"
         }
       ]
     },
@@ -218,18 +206,13 @@
         {
           "type": "open",
           "file": "perry/frc/lib/actuators/Actuator.java"
-        },
-        {
-          "type": "open",
-          "file": "perry/my-trace.txt"
         }
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "perry/my-trace.txt",
-          "matches": "The class that talks to the motor on a real robot:[ \\t]*MotorIOTalonFX(?!Sim)",
-          "label": "line 4 names the class for the real motor"
+          "type": "answer",
+          "question": "Which class talks to the motor on a real robot?",
+          "answer": "MotorIOTalonFX"
         }
       ]
     },
@@ -248,18 +231,13 @@
         {
           "type": "open",
           "file": "perry/frc/robot/Ports.java"
-        },
-        {
-          "type": "open",
-          "file": "perry/my-trace.txt"
         }
       ],
       "checks": [
         {
-          "type": "source",
-          "file": "perry/my-trace.txt",
-          "matches": "The CAN ID of the tower motor:[ \\t]*20(?!\\d)",
-          "label": "line 5 has the CAN ID of the tower motor"
+          "type": "answer",
+          "question": "What is the CAN ID of the tower motor?",
+          "answer": "20"
         }
       ]
     },

@@ -116,6 +116,8 @@ and the launch angle are plausible numbers, not measured ones.
 exact, but it is off by default and needs over a gigabyte of memory. The reader has no types beyond the project's own
 classes. When it is not sure it leaves a thing out. `KINDS` in `map.ts` lists the devices it knows.
 
+Go to Definition (`definition.ts`) uses the same reader, and steps aside when the Java language server is on.
+
 The warnings (`warnings.ts`) must give nothing on correct code. Before you change a rule, run it on every example and
 template under `apps/ide/public/runtime/2027/vscode-wpilib/resources/java/src` and on the lessons' checkpoints. All of
 them gave no warning when the rules were written.

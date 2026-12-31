@@ -16,6 +16,8 @@ export type Check = Labelled &
   | { type: 'git'; args: string[]; matches: string; absent?: boolean }
   // Asked in the lesson view. `answer` is the place of the right choice in the list, from 0. `why` is shown once it is chosen
   | { type: 'question'; question: string; choices: string[]; answer: number; why?: string }
+  // A question with a text box. `matches` is a regular expression for the whole answer, for more spellings than `answer`
+  | { type: 'answer'; question: string; answer: string; matches?: string; why?: string }
   // Passes when the value was reached at any moment since the robot was enabled, which `sinceEnable` says out loud.
   // `latest` looks only at the newest sample. `forSeconds` wants the value to hold that long without a break.
   | {
@@ -138,6 +140,21 @@ function checkProblems(check: unknown, where: string): string[] {
       need(check.label === undefined, 'a question has no label, use why')
       break
     }
+    case 'answer':
+      need(isText(check.question), 'question must be text')
+      need(isText(check.answer), 'answer must be text')
+      need(check.why === undefined || isText(check.why), 'why must be text')
+      need(check.label === undefined, 'a question has no label, use why')
+      if (check.matches !== undefined) {
+        let right = false
+        try {
+          right = isText(check.matches) && typeof check.answer === 'string' && isRightAnswer(check as { answer: string; matches: string }, check.answer)
+        } catch {
+          // Not a regular expression
+        }
+        need(right, 'matches must be a regular expression that the answer matches')
+      }
+      break
     case 'nt':
       need(isText(check.topic) && check.topic.startsWith('/'), 'topic must start with /')
       need(COMPARISONS.includes(check.op as Comparison), `op must be one of ${COMPARISONS.join(' ')}`)
@@ -228,10 +245,15 @@ export function lessonProblems(lesson: unknown): string[] {
       else items.forEach((item, i) => problems.push(...check(item, `${where}.${list}[${i}]`)))
     }
     // Answers are kept by the question's text
-    const questions = (Array.isArray(step.checks) ? step.checks : []).flatMap((item) => (isObject(item) && item.type === 'question' ? [item.question] : []))
+    const questions = (Array.isArray(step.checks) ? step.checks : []).flatMap((item) => (isObject(item) && (item.type === 'question' || item.type === 'answer') ? [item.question] : []))
     if (new Set(questions).size < questions.length) problems.push(`${where}.checks: asks the same question twice`)
   })
   return problems
+}
+
+/** Whether what a learner typed answers a question. Spaces around it do not count. */
+export function isRightAnswer(check: { answer: string; matches?: string }, typed: string): boolean {
+  return check.matches === undefined ? typed.trim() === check.answer : new RegExp(`^(?:${check.matches})$`).test(typed.trim())
 }
 
 export function compare(actual: unknown, op: Comparison, expected: number | boolean | string): boolean {

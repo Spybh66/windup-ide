@@ -34,7 +34,8 @@ const LIST = '#list'
 
 const STYLE = `
 .lesson-pane { flex: 1; min-width: 0; height: 100%; overflow-y: auto; }
-.lesson { padding: 12px 16px 24px; line-height: 1.5; user-select: text; overflow-wrap: break-word; }
+/* The testing colors belong to VS Code's Testing view, which the IDE does not load */
+.lesson { --lesson-pass: var(--vscode-testing-iconPassed, #73c991); --lesson-fail: var(--vscode-testing-iconFailed, #f14c4c); padding: 12px 16px 24px; line-height: 1.5; user-select: text; overflow-wrap: break-word; }
 .lesson ol, .lesson ul { padding-left: 22px; }
 .lesson h1 { font-size: 1.35em; margin: 0 0 8px; }
 .lesson pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
@@ -46,20 +47,23 @@ const STYLE = `
 .lesson button:disabled { opacity: 0.5; cursor: default; }
 .lesson .lesson-result { margin: 4px 0; padding-left: 22px; position: relative; }
 .lesson .lesson-result::before { position: absolute; left: 0; font-weight: bold; }
-.lesson .lesson-result.pass::before { content: '\\2713'; color: var(--vscode-testing-iconPassed); }
-.lesson .lesson-result.fail::before { content: '\\2717'; color: var(--vscode-testing-iconFailed); }
+.lesson .lesson-result.pass::before { content: '\\2713'; color: var(--lesson-pass); }
+.lesson .lesson-result.fail::before { content: '\\2717'; color: var(--lesson-fail); }
 .lesson .lesson-tests { list-style: none; margin: 4px 0 0; padding: 0; }
 .lesson .lesson-tests li { margin: 2px 0; }
+.lesson .lesson-tests .passed { color: var(--lesson-pass); }
+.lesson .lesson-tests .failed { color: var(--lesson-fail); }
 .lesson .lesson-tests .lesson-state { margin-left: 0; }
 .lesson fieldset.lesson-question { border: 1px solid var(--vscode-widget-border, var(--vscode-textBlockQuote-border)); border-radius: 4px; margin: 14px 0 0; padding: 4px 12px 10px; min-width: 0; }
 .lesson .lesson-question legend { font-weight: bold; padding: 0 4px; }
 .lesson .lesson-question label { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; cursor: pointer; }
+.lesson .lesson-question input[type=text] { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 4px 6px; font: inherit; font-family: var(--vscode-editor-font-family); color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
 .lesson .lesson-notice { border: 1px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); padding: 8px 10px; border-radius: 4px; margin-bottom: 12px; }
 .lesson button.lesson-link { background: none; color: var(--vscode-textLink-foreground); padding: 0; margin-bottom: 8px; }
 .lesson .lesson-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 18px; }
 .lesson button.lesson-item { text-align: left; display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; }
 .lesson .lesson-item .lesson-mark { width: 1.2em; flex: none; font-weight: bold; }
-.lesson .lesson-item.done .lesson-mark { color: var(--vscode-testing-iconPassed); }
+.lesson .lesson-item.done .lesson-mark { color: var(--lesson-pass); }
 .lesson .lesson-item .lesson-state { margin-left: auto; color: var(--vscode-descriptionForeground); font-size: 0.9em; white-space: nowrap; }
 .lesson .lesson-note { color: var(--vscode-descriptionForeground); font-size: 0.9em; }
 .lesson .lesson-hint { border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); padding: 6px 10px; margin: 8px 0; }
@@ -70,8 +74,8 @@ interface Open {
   progress: Progress
   results: CheckResult[]
   hints: string[]
-  /** The choice made for each question of the step on screen. */
-  answers: Record<string, number>
+  /** The choice made or the text typed for each question of the step on screen. */
+  answers: Record<string, number | string>
   recorder: ReturnType<typeof recordLesson>
 }
 
@@ -379,7 +383,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     list.className = 'lesson-tests'
     for (const test of tests) {
       const item = document.createElement('li')
-      item.textContent = `${{ passed: '\u2713', failed: '\u2717', skipped: '\u2013' }[test.state]} ${test.name}${test.state === 'skipped' ? ' (skipped)' : ''}`
+      const mark = document.createElement('span')
+      mark.className = test.state
+      mark.textContent = { passed: '\u2713', failed: '\u2717', skipped: '\u2013' }[test.state]
+      item.append(mark, ` ${test.name}${test.state === 'skipped' ? ' (skipped)' : ''}`)
       if (test.message) {
         const message = document.createElement('div')
         message.className = 'lesson-state'
@@ -453,13 +460,25 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     if (progress.step === 0 && lesson.checkpoint?.length && api.workspace.workspaceFolders?.length) row(button("Start with this lesson's code", useCheckpoint))
 
     for (const [index, item] of (step.checks ?? []).entries()) {
-      if (item.type !== 'question') continue
+      if (item.type !== 'question' && item.type !== 'answer') continue
       const box = document.createElement('fieldset')
       box.className = 'lesson-question'
       const legend = document.createElement('legend')
       legend.innerHTML = renderInline(item.question)
       box.append(legend)
-      item.choices.forEach((choice, place) => {
+      if (item.type === 'answer') {
+        const input = document.createElement('input')
+        input.type = 'text'
+        input.spellcheck = false
+        input.autocomplete = 'off'
+        input.setAttribute('aria-label', item.question)
+        input.value = String(answers[item.question] ?? '')
+        input.addEventListener('input', () => (answers[item.question] = input.value))
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') void runCheck()
+        })
+        box.append(input)
+      } else item.choices.forEach((choice, place) => {
         const label = document.createElement('label')
         const input = document.createElement('input')
         input.type = 'radio'
@@ -485,7 +504,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     // Results are in the order of the step's checks, and a question has no code to compare
     // Finding the bug is the lesson, so there the answer waits until the hints are used up
     const mayCompare = !lesson.standalone || (!!step.hints?.length && hints.length >= step.hints.length)
-    if (mayCompare && results.some((result, i) => !result.passed && step.checks?.[i]?.type !== 'question') && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
+    if (mayCompare && results.some((result, i) => !result.passed && !['question', 'answer'].includes(step.checks?.[i]?.type ?? '')) && finishedFiles(entry)) row(button('Compare with the finished code', compareWithFinished))
     for (const result of results.filter((r, i) => results.findIndex((other) => other.message === r.message) === i)) {
       const element = document.createElement('div')
       element.className = `lesson-result ${result.passed ? 'pass' : 'fail'}`

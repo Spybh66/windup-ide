@@ -1,4 +1,4 @@
-import { compare, type Check } from './lesson.ts'
+import { compare, isRightAnswer, type Check } from './lesson.ts'
 import { heldFor, type Sample } from './samples.ts'
 import type { TestResult } from './testResults.ts'
 
@@ -24,8 +24,8 @@ export interface Evidence {
   hal?: Array<{ type: string; device: string; data: Record<string, unknown> }>
   /** The different values a HAL value has had since the robot was enabled, by `halKey`. */
   halSeen?: Record<string, unknown[]>
-  /** The choice the learner made, by question. */
-  answers?: Record<string, number>
+  /** The choice the learner made or the text they typed, by question. */
+  answers?: Record<string, number | string>
 }
 
 /** The name of a run of every test of the project, in `Evidence.junit`. */
@@ -86,6 +86,11 @@ function measure(check: Check, evidence: Evidence): CheckResult {
       if (failed.length) return withTests(fail('The test run failed. Read the terminal.'))
       return passed.length ? withTests(pass('All tests pass.')) : fail('No tests ran.')
     }
+    case 'answer': {
+      const typed = String(evidence.answers?.[check.question] ?? '').trim()
+      if (!typed) return fail(`Type an answer first: ${check.question}`)
+      return isRightAnswer(check, typed) ? pass(check.why ?? `Right: \`${check.answer}\``) : fail(`Not the right answer: ${typed}`)
+    }
     case 'source': {
       const text = evidence.files?.[check.file]
       if (text === undefined) return fail(`${check.file} does not exist.`)
@@ -106,7 +111,7 @@ function measure(check: Check, evidence: Evidence): CheckResult {
       return found === !check.absent ? pass(`git ${gitKey(check)} shows it.`) : fail(`Not reached: git ${gitKey(check)} does not show it.`)
     }
     case 'question': {
-      const chosen = evidence.answers?.[check.question]
+      const chosen = evidence.answers?.[check.question] as number | undefined
       if (chosen === undefined) return fail(`Choose an answer first: ${check.question}`)
       return chosen === check.answer ? pass(check.why ?? `Right: ${check.choices[check.answer]}`) : fail(`Not the right answer: ${check.choices[chosen]}`)
     }
