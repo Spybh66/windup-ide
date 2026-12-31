@@ -16,8 +16,8 @@ const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 const SEPARATOR = encoder.encode('\r\n\r\n')
 
-export const frame = (message: unknown): Uint8Array => {
-  const body = encoder.encode(JSON.stringify(message))
+export const frame = (message: unknown, replacer?: (key: string, value: unknown) => unknown): Uint8Array => {
+  const body = encoder.encode(JSON.stringify(message, replacer))
   const head = encoder.encode(`Content-Length: ${body.length}\r\n\r\n`)
   const bytes = new Uint8Array(head.length + body.length)
   bytes.set(head)
@@ -57,6 +57,14 @@ function indexOf(bytes: Uint8Array, pattern: Uint8Array): number {
   return -1
 }
 
+// In a browser on Windows VS Code gives the files of a request, such as setBreakpoints, with backslashes. The debug
+// server knows them by the workspace's own paths.
+const withSlashes = (key: string, value: unknown): unknown => {
+  if (key !== 'source' || typeof value !== 'object' || value === null) return value
+  const { path } = value as { path?: unknown }
+  return typeof path === 'string' && path.startsWith('\\') ? { ...value, path: path.replaceAll('\\', '/') } : value
+}
+
 // A debug adapter that talks to a debug server over a connection. Messages sent before it opens wait for it.
 export function connectAdapter(open: () => Promise<DapConnection>, onClosed: (error?: unknown) => void = () => undefined): DapAdapter {
   const listeners = new Set<(message: unknown) => unknown>()
@@ -93,7 +101,7 @@ export function connectAdapter(open: () => Promise<DapConnection>, onClosed: (er
       if (disposed) return
       queue = queue.then(async () => {
         await connection
-        await writer?.write(frame(message))
+        await writer?.write(frame(message, withSlashes))
       }).catch(fail)
     },
     dispose() {

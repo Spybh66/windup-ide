@@ -33,6 +33,8 @@ The server runs in a java-web VM in its own frame (`JdtlsServer` in `packages/ru
   `listingRoot` the host passes. Every server folder has one, and a Vite plugin writes the site root's.
 - java-web must get a 404 for a missing file, so `apps/ide/vite.config.ts` sets `appType: 'mpa'` instead of Vite's
   default fallback to `index.html`.
+- In a browser on Windows VS Code gives paths with backslashes, which the VM and the `fs` shim do not know. The build
+  and `replacements/context.ts` turn them into slashes. CI runs on Linux, so only a browser on Windows shows a mistake here.
 - There is no Gradle or Maven import. The project is an invisible one, with source paths and libraries from the
   host (a `getJavaConfig` patch).
 - The VM keeps its own copy of the project's `.java` files. A message to the server waits until the copies started
