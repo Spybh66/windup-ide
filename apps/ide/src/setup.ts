@@ -51,6 +51,7 @@ import { getWorkspaceTrustServices, setWorkspaceTrustedContext } from './workspa
 import { SHELL_PROFILE_TITLE } from './frc/terminal/profile'
 import type { Uri } from 'vscode'
 import { createWorkspaceProvider, mountWorkspace, workspaceFolder } from './workspace'
+import { TEAM_COLORS, TEAM_THEME } from './teamColors'
 
 const workers: Partial<Record<string, Worker>> = {
   editorWorkerService: new Worker(
@@ -100,7 +101,8 @@ const options: IWorkbenchConstructionOptions = {
   configurationDefaults: {
     'window.title': 'Windup IDE${separator}${dirty}${activeEditorShort}',
     'window.titleSeparator': ': ',
-    'workbench.colorTheme': 'Default Dark Modern',
+    'workbench.colorTheme': TEAM_THEME,
+    'workbench.colorCustomizations': TEAM_COLORS,
     'workbench.iconTheme': 'vs-seti',
     'workbench.startupEditor': 'welcomePage',
     'editor.fontSize': 14,
