@@ -110,8 +110,9 @@ try {
     // The formatter reaches into javac, so this runs the real one in java-web's JVM
     await shell(page, `echo "plugins { id 'com.diffplug.spotless' version '8.2.1' }" >> build.gradle`)
     await shell(page, `echo "spotless { java { target 'src/**/*.java'; palantirJavaFormat() } }" >> build.gradle`)
+    // The list of files can push the first line out of the terminal
     const violations = await shell(page, './gradlew spotlessCheck')
-    check('spotlessCheck finds files that are not formatted', violations.includes('format violations'), violations.slice(-600))
+    check('spotlessCheck finds files that are not formatted', violations.includes('to fix these violations'), violations.slice(-600))
     const applied = await shell(page, './gradlew spotlessApply')
     check('spotlessApply formats them', applied.includes('Formatted src/') && applied.includes('BUILD SUCCESSFUL'), applied.slice(-600))
     const again = await shell(page, './gradlew spotlessCheck')
