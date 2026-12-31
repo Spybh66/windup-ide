@@ -81,6 +81,21 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
   let view: { dispose(): void } | undefined
   // True while the view shows the list of lessons in place of a lesson
   let listing = false
+  // True once the folder is known to have no robot project. A first visit opens an empty folder, so a folder alone is
+  // no project
+  let noProject = false
+  const lookForProject = async (): Promise<void> => {
+    const folder = api.workspace.workspaceFolders?.[0]
+    const missing =
+      !folder ||
+      (await api.workspace.fs.stat(api.Uri.joinPath(folder.uri, 'build.gradle')).then(
+        () => false,
+        (error: unknown) => error instanceof api.FileSystemError && error.code === 'FileNotFound'
+      ))
+    if (missing === noProject) return
+    noProject = missing
+    render()
+  }
   const world = createWorld(api, sources)
   // The text of the step on screen. It is kept while the step is, so a check does not reset its visuals
   let shown: { entry: CatalogLesson; step: string; text: HTMLElement; stop(): void } | undefined
@@ -125,6 +140,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     open = { ...open, progress, results, hints, answers: moved ? {} : open.answers }
     save()
     render()
+    void lookForProject()
     if (moved) openStepFile()
   }
   // A step that names a file shows it as the step opens
@@ -394,11 +410,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const where = document.createElement('div')
     where.className = 'lesson-where'
     where.textContent = `${lesson.title} · step ${progress.step + 1} of ${lesson.steps.length}`
-    if (!api.workspace.workspaceFolders?.length) {
+    if (noProject) {
       const notice = document.createElement('div')
       notice.className = 'lesson-notice'
       const words = document.createElement('div')
-      words.textContent = `This lesson changes a robot project, and none is open. Create one from the ${lesson.template ?? 'Timed Robot'} template, or open one you have. The lesson comes back when the project opens.`
+      words.textContent = `This lesson changes a robot project, and none is open. Create one from the ${lesson.template ?? 'Timed Robot'} template, or open one you have. The lesson comes back when the project opens.${lesson.checkpoint?.length && api.workspace.workspaceFolders?.length ? " Start with this lesson's code, on the first step, makes one too." : ''}`
       const buttons = document.createElement('div')
       buttons.className = 'lesson-row'
       for (const [label, command] of [
@@ -577,7 +593,11 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     view?.dispose()
     view = undefined
   })
-  api.workspace.onDidChangeWorkspaceFolders(render)
+  api.workspace.onDidChangeWorkspaceFolders(lookForProject)
+  const builds = api.workspace.createFileSystemWatcher('**/build.gradle', false, true)
+  builds.onDidCreate(lookForProject)
+  builds.onDidDelete(lookForProject)
+  void lookForProject()
 
   const wanted = new URLSearchParams(window.location.search).get('lesson') ?? sessionStorage.getItem(ACTIVE_KEY)
   const entry = wanted ? findLesson(wanted) : undefined
