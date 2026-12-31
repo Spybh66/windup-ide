@@ -14,7 +14,9 @@ A lesson works on a robot project. With none open, the lesson offers to create o
 
 The lessons of a track build on one project: lesson 4 changes the code lesson 3 left. To begin at a later lesson,
 or to get back to a known state, select **Start with this lesson's code** on the lesson's first step. It replaces
-the files the lesson works on and keeps your own copies in the project's `lesson-backup` folder.
+the files the lesson works on and keeps your own copies in the project's `lesson-backup` folder. In a folder that is
+not a robot project yet, such as the empty one a first visit opens, it also adds the files of a new Java project
+(`gradlew`, `.wpilib` and the rest), so the code builds.
 
 ## Working through a step
 
