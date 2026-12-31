@@ -6,25 +6,25 @@ so each command sets the state when it starts.
 In `Fuel.java`, add one line at the top of the block of each command, just after `c -> {` and before the other
 lines.
 
-In `intake`:
+In [`intake`][intake]:
 
 ```java
 state = State.INTAKING;
 ```
 
-In `eject`:
+In [`eject`][eject]:
 
 ```java
 state = State.EJECTING;
 ```
 
-In `spinUp`:
+In [`spinUp`][spin-up]:
 
 ```java
 state = State.READY;
 ```
 
-In `launch`:
+In [`launch`][launch]:
 
 ```java
 state = State.LAUNCHING;
@@ -34,3 +34,10 @@ The line has to be inside the lambda. The code inside runs when the command runs
 command is built, which is once, when the robot turns on.
 
 Read your four lines again and match each name to its command. Then select **Check**.
+
+```links
+intake: code src/main/java/first/robot/subsystems/fuel/Fuel.java public Command intake() {
+eject: code src/main/java/first/robot/subsystems/fuel/Fuel.java public Command eject() {
+spin-up: code src/main/java/first/robot/subsystems/fuel/Fuel.java public Command spinUp() {
+launch: code src/main/java/first/robot/subsystems/fuel/Fuel.java public Command launch() {
+```

@@ -9,6 +9,11 @@ piles up between them, it blocks the light.
 
 The KitBot does not come with this sensor. Teams add one.
 
+```visual robot-3d
+description: The KitBot with its hopper marked, the open box where fuel waits. The sensor goes at the top of the hopper. The drawing does not show the sensor.
+part: hopper
+```
+
 In this lesson you connect the sensor to the fuel mechanism, play the part of the fuel in the simulator, and make
 the intake stop by itself.
 

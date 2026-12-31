@@ -32,7 +32,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "battery\\s*\\.\\s*isLow\\s*\\(\\s*\\)", "label": "isLow is called on the battery object" },
-        { "type": "console", "contains": "Main battery low: true", "label": "the robot printed \"Main battery low: true\"" }
+        { "type": "console", "contains": "Main battery low: true", "label": "the robot printed \"Main battery low: true\"" },
+        {"type": "question", "question": "`battery` holds a `Battery` object. Which of these lines in `Robot.java` stops the build?", "choices": ["boolean low = battery.isLow();", "double v = battery.volts;", "Battery other = new Battery(10.0);"], "answer": 1, "why": "`volts` is `private`, so only code inside `Battery` may use it."}
       ]
     },
     {
@@ -46,7 +47,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "Battery\\s+spare\\s*=\\s*new\\s+Battery\\s*\\(", "label": "a second Battery object named spare is made" },
-        { "type": "console", "contains": "Spare battery low: false", "label": "the robot printed \"Spare battery low: false\"" }
+        { "type": "console", "contains": "Spare battery low: false", "label": "the robot printed \"Spare battery low: false\"" },
+        {"type": "question", "question": "The code makes `Battery one = new Battery(13.0);` and then `Battery two = new Battery(10.0);`. What does `one.isLow()` give?", "choices": ["true, because 10.0 was set last", "false, because `one` has its own `volts` of 13.0", "Both `true` and `false`"], "answer": 1, "why": "Each object keeps its own copy of the field, so making `two` leaves `one` as it was."}
       ]
     },
     {

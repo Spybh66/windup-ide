@@ -147,6 +147,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The target is 70 and the launcher turns at 75. What does the correction do?",
+          "choices": [
+            "It adds volts",
+            "It takes volts away",
+            "Nothing, because the launcher is fast enough"
+          ],
+          "answer": 1,
+          "why": "Right. The error is 70 - 75, which is -5. A negative error times kP is a negative number of volts, so the launcher gets less than the guess."
         }
       ]
     },
@@ -179,6 +190,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The target is 70 and the tolerance is 3. The launcher turns at 74. What does `launcherAtSpeed` give back?",
+          "choices": [
+            "`true`, because 74 is more than 70",
+            "`false`, because the error is larger than the tolerance",
+            "`true`, because the error is negative"
+          ],
+          "answer": 1,
+          "why": "Right. The error is -4, and `Math.abs` makes that 4. 4 is not under 3, so the launcher is too fast to launch well."
         }
       ]
     },
@@ -234,6 +256,17 @@
           "op": ">",
           "value": 8,
           "label": "the feeder fed fuel once the launcher was at speed"
+        },
+        {
+          "type": "question",
+          "question": "The target is set to 200, which this motor can never reach. What does the robot do while you hold P?",
+          "choices": [
+            "It feeds after one second",
+            "It feeds at the highest speed it reaches",
+            "It never feeds"
+          ],
+          "answer": 2,
+          "why": "Right. `launcherAtSpeed` stays `false`, so the first loop never ends and the feeder keeps holding the fuel back."
         }
       ]
     },

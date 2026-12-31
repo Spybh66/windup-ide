@@ -10,7 +10,7 @@ In `RobotContainer.java`, add an import above the fuel ones:
 import first.robot.commands.DriveCommands;
 ```
 
-Then add this at the top of the block of `configureBindings`:
+Then add this at the top of the block of [`configureBindings`][bindings]:
 
 ```java
 // Pushing a stick forward or to the left gives a negative number, so all three are flipped
@@ -33,3 +33,7 @@ Now drive it:
 
 The check passes when the robot has gone faster than 2 meters per second. The drive logs its speed as a negative
 number while it moves, so the check looks for a speed under -2.
+
+```links
+bindings: code src/main/java/first/robot/RobotContainer.java private void configureBindings()
+```

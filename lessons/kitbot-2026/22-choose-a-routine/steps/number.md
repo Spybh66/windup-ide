@@ -9,7 +9,7 @@ In `RobotContainer.java`, add this import above the `GlobalPoseEstimator` one:
 import frc.lib.util.LoggedTunableNumber;
 ```
 
-Then add this under the `driver` line:
+Then add this under the [`driver` line][driver]:
 
 ```java
 // Which autonomous routine to run. Change it on the dashboard before autonomous starts.
@@ -17,3 +17,7 @@ private final LoggedTunableNumber autoChoice = new LoggedTunableNumber("Auto/Cho
 ```
 
 `"Auto/Choice"` is the name it has on the dashboard, and `1.0` is the value it starts with.
+
+```links
+driver: code src/main/java/first/robot/RobotContainer.java CommandGamepad driver =
+```

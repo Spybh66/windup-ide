@@ -18,7 +18,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bdouble\\s+batteryVolts\\s*=\\s*[\\d.]+\\s*;", "label": "a double variable named batteryVolts is declared" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "Could a line inside `robotPeriodic` print `batteryVolts`?", "choices": ["Yes, any block can use any variable", "No, `batteryVolts` belongs to the block it is declared in", "Yes, but only while the robot is disabled"], "answer": 1, "why": "`batteryVolts` is declared inside `public Robot()`, so other blocks cannot use it."}
       ]
     },
     {
@@ -33,7 +34,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bboolean\\s+batteryLow\\s*=\\s*batteryVolts\\s*<\\s*12(\\.0)?\\s*;", "label": "batteryLow holds the answer of batteryVolts < 12.0" },
-        { "type": "console", "contains": "Battery low: true", "label": "the robot printed \"Battery low: true\"" }
+        { "type": "console", "contains": "Battery low: true", "label": "the robot printed \"Battery low: true\"" },
+        {"type": "question", "question": "`batteryVolts` is exactly `12.0`. What is the value of `batteryVolts < 12.0`?", "choices": ["true", "false", "12.0"], "answer": 1, "why": "12.0 is not less than 12.0, and a comparison answers only `true` or `false`."}
       ]
     },
     {

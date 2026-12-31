@@ -163,6 +163,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The hopper is full when the robot is halfway to `fuelSpot`. What happens?",
+          "choices": [
+            "The robot drives on to `fuelSpot` and then goes back",
+            "The drive is canceled and the routine goes on with its next line",
+            "The whole routine ends"
+          ],
+          "answer": 1,
+          "why": "Right. The intake ends first and wins the race, so the drive is canceled. The routine moves on."
         }
       ]
     },
@@ -229,6 +240,17 @@
           "op": "==",
           "value": "Done",
           "label": "the routine got to its end"
+        },
+        {
+          "type": "question",
+          "question": "After a match, the last value of `Auto/Step` in the log is `Pick up fuel`. What does that tell you?",
+          "choices": [
+            "The routine did not get past the pick up",
+            "The second launch ran and missed",
+            "The robot never launched"
+          ],
+          "answer": 0,
+          "why": "Right. The line that logs `Second launch` comes right after the pick up, and it never ran. So you look at the pick up first."
         }
       ]
     },

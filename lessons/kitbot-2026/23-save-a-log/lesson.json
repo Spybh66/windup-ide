@@ -146,12 +146,38 @@
     {
       "id": "open",
       "title": "Open it in AdvantageScope",
-      "text": "steps/open.md"
+      "text": "steps/open.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A launcher did not launch in a match. In the log its target is 70, its volts are 12 and its measured speed stays at 0. Where do you look first?",
+          "choices": [
+            "At the binding, because the button did nothing",
+            "At the launcher itself: the motor, its wires, or something stuck in the roller",
+            "At kP, because it is too small"
+          ],
+          "answer": 1,
+          "why": "Right. The code asked for speed and the motor got all the volts there are, so the code did its part. The roller did not turn."
+        }
+      ]
     },
     {
       "id": "replay",
       "title": "Run the code on an old log",
-      "text": "steps/replay.md"
+      "text": "steps/replay.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Why can replay show what changed code would have done, with no robot there?",
+          "choices": [
+            "The log holds the inputs, so the code can be given the same readings again",
+            "The log holds a copy of the code that ran in the match",
+            "The simulator plays the same match again and measures it"
+          ],
+          "answer": 0,
+          "why": "Right. The code decides from its inputs. Give it the inputs of that match, and it decides as if it were there."
+        }
+      ]
     },
     {
       "id": "recap",

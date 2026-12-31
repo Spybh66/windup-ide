@@ -34,17 +34,25 @@ public static Command joystickDrive(Drive drive, DoubleSupplier forward, DoubleS
 }
 ```
 
-`while (true) { ... }` is a loop that repeats until the command is canceled.
+[`while (true) { ... }`][loop] is a loop that repeats until the command is canceled.
 
-`c.yield()` is what makes that safe. It says "I am done for this loop of the robot, carry on from here next
+[`c.yield()`][yield] is what makes that safe. It says "I am done for this loop of the robot, carry on from here next
 time". The scheduler runs the rest of the robot and comes back to the line after `c.yield()` 0.02 seconds later.
 A loop with no `c.yield()` in it would never give anything else a turn.
 
-Each pass of the loop asks the three suppliers for new numbers, because the sticks keep moving. A stick gives a
+Each pass of the loop [asks the three suppliers][ask] for new numbers, because the sticks keep moving. A stick gives a
 number from -1 to 1, and multiplying by a top speed turns it into meters per second.
 
-`new ChassisVelocities(forwardSpeed, leftSpeed, turnSpeed)` packs the three speeds into one object, and
+[`new ChassisVelocities(forwardSpeed, leftSpeed, turnSpeed)`][pack] packs the three speeds into one object, and
 `drive.runVelocity(...)` hands it to the drive.
 
-`drive::stop` means "the `stop` method of the drive", the way `this::stop` meant the `stop` method of the fuel
+[`drive::stop`][stop] means "the `stop` method of the drive", the way `this::stop` meant the `stop` method of the fuel
 mechanism.
+
+```links
+loop: code src/main/java/first/robot/commands/DriveCommands.java while (true) {
+yield: code src/main/java/first/robot/commands/DriveCommands.java c.yield();
+ask: code src/main/java/first/robot/commands/DriveCommands.java double forwardSpeed = forward.getAsDouble() * topSpeed; double leftSpeed = left.getAsDouble() * topSpeed; double turnSpeed = turn.getAsDouble() * topTurn;
+pack: code src/main/java/first/robot/commands/DriveCommands.java drive.runVelocity(new ChassisVelocities(forwardSpeed, leftSpeed, turnSpeed));
+stop: code src/main/java/first/robot/commands/DriveCommands.java .whenCanceled(drive::stop)
+```

@@ -19,9 +19,13 @@ private void runLauncher(double target) {
 When the launcher stands still, the error is 70 and the correction is large. Near the target speed, the error is
 near 0 and the guess does the work.
 
-`driveToPose` has no guess, only the correction. A robot that has arrived needs no power, but a launcher at speed
-needs power to stay there.
+`driveToPose` has no guess, [only the correction][correction]. A robot that has arrived needs no power, but a
+launcher at speed needs power to stay there.
 
 The method must be called every loop, because the measured speed changes every loop. Nothing calls it yet.
 
 Select **Check**.
+
+```links
+correction: code src/main/java/first/robot/commands/DriveCommands.java double xSpeed = Math.clamp(xError * DRIVE_KP, -MAX_DRIVE_METERS_PER_SECOND, MAX_DRIVE_METERS_PER_SECOND);
+```

@@ -9,7 +9,7 @@ Add its import just above the `Pose2d` one:
 import org.wpilib.command3.button.CommandGamepad;
 ```
 
-Then add this line under the `fuel` line:
+Then add this line under the [`fuel` line][fuel]:
 
 ```java
 private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);
@@ -19,3 +19,7 @@ private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);
 and it comes from the constant you wrote two lessons ago.
 
 `Constants` needs no import here. It is in the same package as `RobotContainer`.
+
+```links
+fuel: code src/main/java/first/robot/RobotContainer.java private final Fuel fuel = FuelConstants.get();
+```

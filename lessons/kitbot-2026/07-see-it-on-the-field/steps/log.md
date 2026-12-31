@@ -10,7 +10,7 @@ import frc.robot.GlobalPoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 ```
 
-Then add this method after `robotPeriodic`:
+Then add this method after [`robotPeriodic`][periodic]:
 
 ```java
 /** Logs where the robot is as three plain numbers, which are easy to read and to graph. */
@@ -22,7 +22,7 @@ private void logPose() {
 }
 ```
 
-And call it from `robotPeriodic`, on the line after the scheduler runs:
+And call it from `robotPeriodic`, on the line after the [scheduler runs][scheduler]:
 
 ```java
 logPose();
@@ -36,3 +36,8 @@ logPose();
 
 Each `Logger.recordOutput` takes a name and a value. The name is text in double quotes. The `/` in it sorts the
 value into a folder named `Drive` in the log.
+
+```links
+periodic: code src/main/java/first/robot/Robot.java public void robotPeriodic()
+scheduler: code src/main/java/first/robot/Robot.java Scheduler.getDefault().run();
+```

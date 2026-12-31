@@ -109,6 +109,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The target is at x 3 and the robot already stands at x 4. What does this command do?",
+          "choices": [
+            "It drives backward to x 3",
+            "It ends at once, without driving",
+            "It drives forward and never ends"
+          ],
+          "answer": 1,
+          "why": "Right. `xError` is 3 - 4, which is under 0. The first pass of the loop reaches `break`, and the command is over."
         }
       ]
     },
@@ -167,6 +178,17 @@
           "op": ">",
           "value": 10.5,
           "label": "the drive command ended and the robot launched"
+        },
+        {
+          "type": "question",
+          "question": "You raise `MAX_DRIVE_METERS_PER_SECOND` to 3.0. What happens to the overshoot?",
+          "choices": [
+            "It gets bigger",
+            "It gets smaller",
+            "It stays the same"
+          ],
+          "answer": 0,
+          "why": "Right. The command cuts the speed at the same place, and a faster robot needs more distance to stop."
         }
       ]
     },

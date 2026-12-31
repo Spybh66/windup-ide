@@ -32,7 +32,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "sayReady\\s*\\(\\s*\\)\\s*;", "label": "sayReady is called" },
-        { "type": "console", "contains": "Robot ready", "label": "the robot printed \"Robot ready\"" }
+        { "type": "console", "contains": "Robot ready", "label": "the robot printed \"Robot ready\"" },
+        {"type": "question", "question": "A block holds `sayReady();` and then, on the next line, `System.out.println(\"Go\");`. What appears in the terminal?", "choices": ["Go, then Robot ready", "Robot ready, then Go", "Robot ready only, because the block ends inside `sayReady`"], "answer": 1, "why": "Java jumps into `sayReady`, runs it to the end, and comes back to the line after the call."}
       ]
     },
     {
@@ -48,7 +49,8 @@
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "void\\s+reportBattery\\s*\\(\\s*double\\s+\\w+\\s*\\)\\s*\\{", "label": "reportBattery takes a double parameter" },
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "contains": "batteryVolts", "absent": true, "label": "the old battery lines are out of the Robot() block" },
-        { "type": "console", "contains": "Battery: 12.6 volts", "label": "the robot printed \"Battery: 12.6 volts\"" }
+        { "type": "console", "contains": "Battery: 12.6 volts", "label": "the robot printed \"Battery: 12.6 volts\"" },
+        {"type": "question", "question": "What does `reportBattery(12.0);` print under the line with the voltage?", "choices": ["Charge the battery", "Battery is good", "Both lines", "Nothing"], "answer": 1, "why": "`volts` holds 12.0. `12.0 < 12.0` is `false`, so the `else` block runs."}
       ]
     },
     {

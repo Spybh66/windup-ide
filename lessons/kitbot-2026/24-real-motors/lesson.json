@@ -168,6 +168,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "`Fuel.java` works with real motors and has not changed. Why is that?",
+          "choices": [
+            "It asks for two `RollerIO` objects, and the real class is one too",
+            "`Fuel.java` runs only in the simulator",
+            "The build puts the real motors into `Fuel.java`"
+          ],
+          "answer": 0,
+          "why": "Right. `Fuel.java` knows only the interface. Any class that keeps its promises fits."
         }
       ]
     },
@@ -179,6 +190,19 @@
         {
           "type": "open",
           "file": "src/main/java/frc/robot/generated/TunerConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "A team copies this file from another robot with the same gears, the same wheels and the same CAN IDs. Which numbers are still wrong?",
+          "choices": [
+            "None, because the parts are the same",
+            "The gear ratios",
+            "The encoder offsets"
+          ],
+          "answer": 2,
+          "why": "Right. The offsets are different for every module of every robot. With the wrong ones, the wheels point the wrong way."
         }
       ]
     },

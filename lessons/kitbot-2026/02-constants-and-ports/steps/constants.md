@@ -1,6 +1,6 @@
 # A class of constants
 
-`Constants.java` came with the project. It is open in the editor. Look at this line:
+`Constants.java` came with the project. It is open in the editor. Look at [this line][loop]:
 
 ```java
 public static final double LOOP_PERIOD_SECONDS = 0.02;
@@ -27,5 +27,11 @@ public static final int DRIVER_PORT = 0;
 The first line is a comment that says what the constant is for. A comment that starts with `/**` belongs to the
 line under it.
 
-The file also has `Mode` and `CURRENT_MODE`. They record whether the code is running on a real robot or in the
-simulator. The last lesson of this track comes back to them.
+The file also has [`Mode`][mode] and [`CURRENT_MODE`][current]. They record whether the code is running on a real
+robot or in the simulator. The last lesson of this track comes back to them.
+
+```links
+loop: code src/main/java/first/robot/Constants.java public static final double LOOP_PERIOD_SECONDS = 0.02;
+mode: code src/main/java/first/robot/Constants.java public enum Mode {
+current: code src/main/java/first/robot/Constants.java public static final Mode CURRENT_MODE
+```

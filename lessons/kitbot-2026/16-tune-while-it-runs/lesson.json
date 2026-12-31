@@ -101,6 +101,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "What would happen if a command called `get()` once, before its loop, and used that number in the loop?",
+          "choices": [
+            "A change would count only when the command starts again",
+            "A change would count from the next loop on",
+            "A change would never count"
+          ],
+          "answer": 0,
+          "why": "Right. The loop would keep the number it was given at the start. Asking inside the loop picks up a change while the button is held."
         }
       ]
     },
@@ -225,6 +236,19 @@
         {
           "type": "open",
           "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You set the speed to 80 in the Tuning panel and do not save it. Then you select **Simulate** again. How fast does the launcher aim to turn?",
+          "choices": [
+            "80, the last number you set",
+            "0, until you set a number again",
+            "70, the number in the code"
+          ],
+          "answer": 2,
+          "why": "Right. The program starts with the number in the code. A number that is not saved is gone at the next start."
         }
       ]
     },

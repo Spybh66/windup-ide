@@ -32,7 +32,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "runTwice\\s*\\(\\s*\\(\\s*\\)\\s*->", "label": "runTwice is handed a lambda" },
-        { "type": "console", "contains": "Beep", "label": "the robot printed \"Beep\"" }
+        { "type": "console", "contains": "Beep", "label": "the robot printed \"Beep\"" },
+        {"type": "question", "question": "A block holds only `Runnable job = () -> System.out.println(\"Hi\");`. What is printed?", "choices": ["Hi, once", "Hi, two times", "Nothing"], "answer": 2, "why": "The line only stores the code. It runs when something calls `job.run()`."}
       ]
     },
     {
@@ -62,7 +63,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "printReading\\s*\\(\\s*\"Target\"\\s*,\\s*\\(\\s*\\)\\s*->\\s*4\\.2\\s*\\)", "label": "printReading is handed a lambda that gives 4.2" },
-        { "type": "console", "contains": "Target: 4.2", "label": "the robot printed \"Target: 4.2\"" }
+        { "type": "console", "contains": "Target: 4.2", "label": "the robot printed \"Target: 4.2\"" },
+        {"type": "question", "question": "What does `printReading(\"Speed\", () -> 2.0 + 3.0);` print?", "choices": ["Speed: 2.0 + 3.0", "Speed: 5.0", "Speed: () -> 5.0"], "answer": 1, "why": "`getAsDouble()` runs the code after the arrow, which gives back 5.0."}
       ]
     },
     {

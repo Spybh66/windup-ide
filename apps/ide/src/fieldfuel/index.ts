@@ -1,7 +1,7 @@
 import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type Nt4Server, type SimHost } from '@frc-dev-wasm/runtime'
 import { decodeStruct } from '@frc-dev-wasm/learn'
-import { FieldFuel } from './core'
+import { FieldFuel, ORIGIN } from './core'
 import { DEFAULT_TOPICS } from './topics.ts'
 
 // Runs the fuel on the field beside a simulation. It reads the robot's pose and rollers from NetworkTables, as a
@@ -44,7 +44,7 @@ export function registerFieldFuel(api: typeof vscode): void {
     // The robot program has no use for these, and passing them on would cost it time every loop
     const publish = (name: string, type: string, value: number | Uint8Array) => nt.publish(name, type, value, { toRobot: false })
     const publishAll = () => {
-      publish(`${FOLDER}/Positions`, 'struct:Translation3d[]', new Uint8Array(Float64Array.from(fuel.positions()).buffer))
+      publish(`${FOLDER}/Positions`, 'struct:Translation3d[]', new Uint8Array(Float64Array.from(fuel.positions(), (value, i) => (i % 3 === 0 ? value - ORIGIN.x : i % 3 === 1 ? value - ORIGIN.y : value)).buffer))
       publish(`${FOLDER}/Held`, 'int', fuel.held)
       publish(`${FOLDER}/ScoredBlue`, 'int', fuel.scored.blue)
       publish(`${FOLDER}/ScoredRed`, 'int', fuel.scored.red)
@@ -65,7 +65,7 @@ export function registerFieldFuel(api: typeof vscode): void {
       if (!pose || !('radians' in pose)) return
       // Published only from here on: the server takes the robot's clock with its first value, and drops what is older than a value it has
       if (!shown) publish('/.schema/struct:Translation3d', 'structschema', new TextEncoder().encode('double x;double y;double z'))
-      const changed = fuel.update(seconds, { x: pose.x, y: pose.y, heading: pose.radians }, {
+      const changed = fuel.update(seconds, { x: pose.x + ORIGIN.x, y: pose.y + ORIGIN.y, heading: pose.radians }, {
         launcherVolts: number(topics.launcherVolts),
         launcherRotationsPerSecond: number(topics.launcherRotationsPerSecond),
         feederVolts: number(topics.feederVolts)

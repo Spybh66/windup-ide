@@ -14,6 +14,14 @@ case REAL ->
 Each `new RollerIOTalonFX(...)` takes three values: the CAN ID, whether the motor is inverted, and the gearing.
 This is where the IDs in `Ports.java` are used.
 
+```visual robot-3d
+description: The KitBot with its launcher motor marked. Below it are the motor's CAN ID and the line of your code that makes the motor.
+part: launcher-motor
+```
+
+The drawing reads your code. Once the lines are in, it finds the CAN ID of the [launcher motor][launcher] and of the
+[feeder motor][feeder], and the line that makes each one.
+
 The `case SIM` line stays as it is. `Fuel.java` does not change at all: it asked for two `RollerIO` objects, and
 it still gets two, and the sensor.
 
@@ -22,3 +30,8 @@ for each volt, so its kV is smaller. The tunable numbers and the graph are the t
 
 Select **Check**. Then, if you like, select **Simulate** and run the intake. Nothing is different: the mode is
 `SIM` here, so the program builds the Sim rollers and never makes a `RollerIOTalonFX` object.
+
+```links
+launcher: part launcher-motor
+feeder: part feeder-motor
+```

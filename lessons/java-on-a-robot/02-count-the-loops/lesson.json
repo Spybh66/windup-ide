@@ -31,7 +31,8 @@
       ],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*=\\s*loops\\s*\\+\\s*1\\s*;|loops\\s*\\+=\\s*1\\s*;|loops\\+\\+\\s*;|\\+\\+loops\\s*;" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "`loops` holds 7. The line `loops = loops + 1;` runs two times. What does `loops` hold?", "choices": ["7", "8", "9", "2"], "answer": 2, "why": "Each run takes the value in the box, adds one and puts it back: 7 becomes 8, then 8 becomes 9."}
       ]
     },
     {
@@ -46,7 +47,8 @@
       "actions": [{ "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*%\\s*50\\s*==\\s*0" },
-        { "type": "console", "contains": "Seconds: 3" }
+        { "type": "console", "contains": "Seconds: 3" },
+        {"type": "question", "question": "`loops` is 125. What does `if (loops % 50 == 0)` do?", "choices": ["It runs the block and prints 2", "It runs the block and prints 2.5", "It skips the block"], "answer": 2, "why": "125 divided by 50 leaves a remainder of 25. That is not 0, so the block does not run."}
       ]
     },
     { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }

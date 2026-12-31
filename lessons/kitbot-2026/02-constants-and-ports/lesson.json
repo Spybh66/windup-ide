@@ -59,7 +59,20 @@
     {
       "id": "why",
       "title": "Why numbers get names",
-      "text": "steps/why.md"
+      "text": "steps/why.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Which of these should be a constant?",
+          "choices": [
+            "How fast the launcher is spinning at this moment",
+            "Whether the driver is holding the left bumper",
+            "How many volts the intake runs at"
+          ],
+          "answer": 2,
+          "why": "Right. A person picks that number and it stays the same while the robot runs. The other two change all the time."
+        }
+      ]
     },
     {
       "id": "constants",
@@ -143,6 +156,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "On a real robot the feeder motor is set to ID 20, and `Ports.java` still says 16. The project builds. What does the feeder do when the program runs it?",
+          "choices": [
+            "It turns, because the name `FEEDER` is right",
+            "It does not turn, because the program talks to ID 16 and no motor has that ID",
+            "The launcher turns in its place"
+          ],
+          "answer": 1,
+          "why": "Right. The build cannot see how the motors are set up, so nothing warns you there. The ID on the device and the ID in the code have to be the same."
         }
       ]
     },

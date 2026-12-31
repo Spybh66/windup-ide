@@ -131,7 +131,20 @@
     {
       "id": "supplier",
       "title": "A value that is asked for again and again",
-      "text": "steps/supplier.md"
+      "text": "steps/supplier.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A command needs one of these numbers. For which one does it have to be handed a supplier, and not a plain `double`?",
+          "choices": [
+            "How far the robot is from the goal while it drives",
+            "The voltage the intake always runs at",
+            "The time one loop takes"
+          ],
+          "answer": 0,
+          "why": "Right. That distance changes while the command runs, so the command has to ask for it again and again. The other two stay the same, so handing them over once is enough."
+        }
+      ]
     },
     {
       "id": "joystick",
@@ -181,6 +194,18 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The drive can go 5 meters per second and `DRIVE_SCALING` is 0.5. The driver pushes the stick halfway forward. What is `forwardSpeed`?",
+          "choices": [
+            "0.5",
+            "1.25",
+            "2.5",
+            "5"
+          ],
+          "answer": 1,
+          "why": "Right. The top speed is 5 * 0.5 = 2.5 meters per second, and the stick gives 0.5, so the robot is asked for half of that."
         }
       ]
     },

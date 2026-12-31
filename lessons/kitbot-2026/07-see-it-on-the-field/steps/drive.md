@@ -9,5 +9,11 @@ Drive, and let the checks read your three outputs:
 
 Driving forward raises x. Sliding to the left raises y. Turning counterclockwise raises the heading.
 
-To watch the numbers yourself, open the NetworkTables list of the Simulation GUI and look for `AdvantageKit`,
-then `RealOutputs`, then `Drive`.
+To watch the numbers yourself, look at the lines you wrote in `Robot.java`: [x][x], [y][y] and the [heading][heading].
+While the simulation runs, each line that logs a value shows the newest one at its end.
+
+```links
+x: code src/main/java/first/robot/Robot.java Logger.recordOutput("Drive/XMeters", pose.getX());
+y: code src/main/java/first/robot/Robot.java Logger.recordOutput("Drive/YMeters", pose.getY());
+heading: code src/main/java/first/robot/Robot.java Logger.recordOutput("Drive/HeadingDegrees", pose.getRotation().getDegrees());
+```

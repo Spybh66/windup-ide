@@ -2,7 +2,7 @@
 
 When the part after the point matters, the method has to work with `double` values.
 
-Change two things in `toSeconds`: the return type, and the number it divides by.
+Change two things in [`toSeconds`][seconds]: the return type, and [the number it divides by][divide].
 
 ```java
 public double toSeconds(int loopCount) {
@@ -25,3 +25,8 @@ How to choose between the two types:
 - Use `double` for things you measure: volts, meters, seconds.
 
 Select **Check**.
+
+```links
+seconds: code src/main/java/first/robot/Robot.java toSeconds(int loopCount)
+divide: code src/main/java/first/robot/Robot.java return loopCount / 50
+```

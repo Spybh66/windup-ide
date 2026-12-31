@@ -129,6 +129,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Someone forgets `.withTimeout(Seconds.of(1.0))` on the drive command. What does the robot do in autonomous?",
+          "choices": [
+            "It drives on, and never launches",
+            "It skips the drive and launches at once",
+            "It drives and launches at the same time"
+          ],
+          "answer": 0,
+          "why": "Right. `joystickDrive` never ends by itself, and `c.await` waits until it does. The line with the launch is never reached."
         }
       ]
     },
@@ -186,6 +197,17 @@
           "op": ">",
           "value": 10.5,
           "label": "the robot launched after driving"
+        },
+        {
+          "type": "question",
+          "question": "Autonomous ends while the robot is still launching. What happens?",
+          "choices": [
+            "The launch goes on until its five seconds are over",
+            "The routine starts again from the first step",
+            "The routine is canceled and the rollers stop"
+          ],
+          "answer": 2,
+          "why": "Right. `autonomousEnd` cancels the routine. That cancels the launch command too, and its `whenCanceled` switches the rollers off."
         }
       ]
     },

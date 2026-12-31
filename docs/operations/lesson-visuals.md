@@ -104,8 +104,8 @@ the description have to say it too.
 | `proportional-control` | 12 Slow down to stop |
 | `x-stance` | 13 Hold your ground |
 | `fuel-path` | 01 Meet the KitBot, 04 A mechanism and its first command (`show: intake`), 05 Bind a button (`show: eject`), 09 A command with steps (`show: launch`) |
-| `video` | 01 Meet the KitBot, 14 Real motors, when the team has filmed its robot |
-| `robot-3d` | 01 Meet the KitBot, 02 Constants and ports (`part: launcher-motor`), 14 Real motors (`part: launcher-motor`) |
+| `video` | 01 Meet the KitBot, 24 Real motors, when the team has filmed its robot |
+| `robot-3d` | 01 Meet the KitBot, 02 Constants and ports (`part: launcher-motor`), 24 Real motors (`part: launcher-motor`) |
 | `live-rollers` | 04 A mechanism and its first command, 05 Bind a button, 09 A command with steps |
 | `live-robot` | 06 Drive with sticks, 07 See it on the field, 08 Field-relative driving, 13 Hold your ground |
 

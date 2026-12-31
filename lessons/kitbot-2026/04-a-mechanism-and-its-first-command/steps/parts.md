@@ -1,6 +1,6 @@
 # Park, cancel, name
 
-Three parts of that method are new.
+Three parts of that method are new: [`c.park()`][park], [`whenCanceled`][canceled] and [`named`][named].
 
 ```java
 c.park();
@@ -26,3 +26,9 @@ moment.
 
 The dots chain one call onto the result of the one before: make the command, then add the cancel step, then name
 it.
+
+```links
+park: code src/main/java/first/robot/subsystems/fuel/Fuel.java c.park();
+canceled: code src/main/java/first/robot/subsystems/fuel/Fuel.java .whenCanceled(this::stop)
+named: code src/main/java/first/robot/subsystems/fuel/Fuel.java .named("Intake")
+```

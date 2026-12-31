@@ -104,7 +104,20 @@
     {
       "id": "lambda",
       "title": "Code you hand to someone else",
-      "text": "steps/lambda.md"
+      "text": "steps/lambda.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The program hands `c -> { launcher.setVolts(10.0); }` to the scheduler. When does the launcher get its 10 volts?",
+          "choices": [
+            "As soon as Java reaches that line",
+            "When the project is built",
+            "When the scheduler runs the block"
+          ],
+          "answer": 2,
+          "why": "Right. The line only passes the block along. The launcher gets its volts when the scheduler runs the code inside."
+        }
+      ]
     },
     {
       "id": "intake",
@@ -165,6 +178,19 @@
         {
           "type": "open",
           "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You leave out `c.park();` and run the intake command. What happens?",
+          "choices": [
+            "The rollers never start",
+            "The command ends at once, and the rollers keep turning",
+            "The command ends at once, and `stop` stops the rollers"
+          ],
+          "answer": 1,
+          "why": "Right. After the two `setVolts` lines the block is finished, so the command ends by itself. It was not canceled, so nothing calls `stop`, and the motors keep doing the last thing they were told."
         }
       ]
     },

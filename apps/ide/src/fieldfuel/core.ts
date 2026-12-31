@@ -28,6 +28,11 @@ interface Piece {
 
 export const FIELD = { length: 16.541, width: 8.069 }
 /** The hubs' centers, halfway between the AprilTags on their sides. */
+/**
+ * Where a robot program's x 0, y 0 is, counted as this file counts: from the blue corner. Programs in this IDE measure
+ * from the middle of the field, which is also what AdvantageScope is set to (`center-red` in advantageScopeView.ts).
+ */
+export const ORIGIN = { x: FIELD.length / 2, y: FIELD.width / 2 }
 export const HUBS = { blue: { x: 4.626, y: 4.035 }, red: { x: 11.915, y: 4.035 } }
 const HUB_HALF = 0.6
 const HUB_TOP = 1.83

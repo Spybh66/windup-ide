@@ -14,3 +14,5 @@ Put `2.5` back when you are done, so the next lesson starts from the same code.
 You can also give the routine a harder target. In `RobotContainer.java`, a `Transform2d` of
 `(1.0, 0.5, new Rotation2d(Math.PI / 2))` is a meter forward, half a meter to the left, and a quarter turn. Put
 the original back afterward.
+
+Answer the question, then select **Check**.

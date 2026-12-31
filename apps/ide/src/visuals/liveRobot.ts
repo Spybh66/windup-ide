@@ -1,5 +1,5 @@
 import type { Visual } from '@frc-dev-wasm/learn'
-import { FIELD } from '../fieldfuel/core.ts'
+import { FIELD, ORIGIN } from '../fieldfuel/core.ts'
 import { COLORS, arrow, drawing, every, html, place, say, says, set, svg } from './kit'
 import { NOT_RUNNING, readRobot } from './live.ts'
 import { wrap } from './math.ts'
@@ -29,7 +29,8 @@ export function liveRobot(box: HTMLElement, _visual: Visual, world: World): () =
     let grid = ''
     for (let i = -2; i <= 2; i++) grid += `M ${(x + (right % METER) + i * METER).toFixed(1)} 0 V ${HEIGHT} M 0 ${(y + (down % METER) + i * METER).toFixed(1)} H ${WIDTH} `
     set(lines, { d: grid })
-    set(field, { x: x + right - FIELD.width * METER, y: y + down - FIELD.length * METER })
+    // The walls are counted from the blue corner, the robot from the middle of the field
+    set(field, { x: x + right + (ORIGIN.y - FIELD.width) * METER, y: y + down + (ORIGIN.x - FIELD.length) * METER })
     place(robot, x, y, at.degrees)
     CORNERS.forEach(([cx, cy], i) => {
       const { speed, degrees } = at.wheels[i] ?? { speed: 0, degrees: 0 }

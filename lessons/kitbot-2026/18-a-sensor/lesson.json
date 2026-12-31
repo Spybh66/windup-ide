@@ -101,6 +101,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Fuel blocks the beam. What do `beam.get()` and `inputs.full` give?",
+          "choices": [
+            "`beam.get()` is true and `full` is true",
+            "`beam.get()` is true and `full` is false",
+            "`beam.get()` is false and `full` is true"
+          ],
+          "answer": 2,
+          "why": "Right. The eye sees no light, so the input reads false. The `!` turns that into true for `full`."
         }
       ]
     },
@@ -240,6 +251,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "You leave out `stop();` after the wait. The hopper fills up. What do the rollers do?",
+          "choices": [
+            "They stop, because `whenCanceled` stops them",
+            "They keep turning",
+            "They stop, because the command is over"
+          ],
+          "answer": 1,
+          "why": "Right. The command ended by itself, so `whenCanceled` does not run and nothing sets the volts to 0."
         }
       ]
     },

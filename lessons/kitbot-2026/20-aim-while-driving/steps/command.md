@@ -1,6 +1,6 @@
 # Write the aiming command
 
-This command is `fieldRelativeDrive` with one change: the turning speed comes from the program and not from a
+This command is [`fieldRelativeDrive`][field] with one change: the turning speed comes from the program and not from a
 stick. Open `DriveCommands.java` and add these four imports, each in its place in the list:
 
 ```java
@@ -61,4 +61,10 @@ back.
 `Math.atan2(y, x)` gives the angle of an arrow. The y comes first.
 
 `minus` on two headings gives the turn from one to the other, always the short way round. The turning is the
-proportional control of `driveToPose`, with the same `TURN_KP`.
+proportional control of [`driveToPose`][to-pose], with the same [`TURN_KP`][turn-kp].
+
+```links
+field: code src/main/java/first/robot/commands/DriveCommands.java public static Command fieldRelativeDrive(
+to-pose: code src/main/java/first/robot/commands/DriveCommands.java public static Command driveToPose(
+turn-kp: code src/main/java/first/robot/commands/DriveCommands.java double TURN_KP =
+```

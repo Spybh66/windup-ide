@@ -22,4 +22,5 @@ If moving the file does not work in your browser, select **Add the file for me**
 select **Delete**.
 
 Select **Check**. `Robot.java` may now show an error, because it can no longer find the class. That is expected.
-The next step fixes it.
+The next step fixes it. To jump to the line a build error names, hold Ctrl (Cmd on a Mac) and select the file path
+in the terminal.

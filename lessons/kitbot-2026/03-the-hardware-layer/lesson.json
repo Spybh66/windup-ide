@@ -60,7 +60,20 @@
     {
       "id": "why",
       "title": "Why the code does not talk to motors directly",
-      "text": "steps/why.md"
+      "text": "steps/why.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The team puts a different kind of motor on the real launcher. Which part of the program has to change?",
+          "choices": [
+            "Only the hardware layer",
+            "Only the mechanism",
+            "Both layers, because both run the launcher"
+          ],
+          "answer": 0,
+          "why": "Right. What should happen stays the same, so the mechanism does too. Only the code that talks to that motor changes."
+        }
+      ]
     },
     {
       "id": "interface",
@@ -108,6 +121,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Which of these could be one more input of a roller?",
+          "choices": [
+            "How many volts the code will ask for next",
+            "How warm its motor is",
+            "Which button makes it turn"
+          ],
+          "answer": 1,
+          "why": "Right. The hardware measures it and reports it to the program. The other two are decided by the code."
         }
       ]
     },

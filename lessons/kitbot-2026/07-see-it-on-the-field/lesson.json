@@ -65,12 +65,38 @@
     {
       "id": "what",
       "title": "Where is the robot?",
-      "text": "steps/what.md"
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot starts at x 0, y 0 and heading 0. It slides 2 meters to its right, and then turns a quarter turn clockwise. What is its pose?",
+          "choices": [
+            "x 2, y 0, heading 90",
+            "x 0, y 2, heading -90",
+            "x 0, y -2, heading -90"
+          ],
+          "answer": 2,
+          "why": "Right. Left is positive y, so right is negative. Counterclockwise is positive, so a clockwise turn is negative."
+        }
+      ]
     },
     {
       "id": "inputs",
       "title": "Inputs and outputs",
-      "text": "steps/inputs.md"
+      "text": "steps/inputs.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Which of these is an output?",
+          "choices": [
+            "How far the robot is from the goal, worked out from the pose",
+            "How far a wheel has rolled, from its motor",
+            "Which way the robot faces, from the gyro"
+          ],
+          "answer": 0,
+          "why": "Right. The code works it out. The other two are reported by the hardware, so they are inputs."
+        }
+      ]
     },
     {
       "id": "log",

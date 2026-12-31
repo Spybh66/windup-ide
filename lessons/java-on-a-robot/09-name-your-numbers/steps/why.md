@@ -1,6 +1,6 @@
 # Why numbers get names
 
-Look at this line of `Battery.java`:
+Look at [this line][line] of `Battery.java`:
 
 ```java
 return volts < 12.0;
@@ -15,3 +15,7 @@ So programmers give such a number a name, once, in one place. A named value that
 **constant**.
 
 This lesson continues from the last one. If you skipped it, select **Start with this lesson's code** first.
+
+```links
+line: code src/main/java/first/robot/Battery.java return volts < 12.0;
+```

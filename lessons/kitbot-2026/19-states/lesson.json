@@ -149,6 +149,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "You write `state = State.LAUNCHING;` in `launch`, but above `return this.run(` and outside the lambda. When does that line run?",
+          "choices": [
+            "When the command is built, and not when it runs",
+            "Each time the driver launches",
+            "In every loop while the robot launches"
+          ],
+          "answer": 0,
+          "why": "Right. Only the code inside the lambda runs with the command. So the log does not say `LAUNCHING` when the driver launches."
         }
       ]
     },
@@ -204,6 +215,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The hopper is full and nobody touches a button. What does the launcher do?",
+          "choices": [
+            "It stands still until the driver holds the launch button",
+            "It turns at 70 rotations per second",
+            "It turns at 35 rotations per second"
+          ],
+          "answer": 2,
+          "why": "Right. `hold` runs, sees a full hopper, and keeps the launcher at the ready speed."
         }
       ]
     },
@@ -259,6 +281,17 @@
           "op": "==",
           "value": "LAUNCHING",
           "label": "it launched"
+        },
+        {
+          "type": "question",
+          "question": "The driver launches until the hopper is empty, then lets go of the button. Which state comes next?",
+          "choices": [
+            "`READY`",
+            "`IDLE`",
+            "`LAUNCHING`, until another button is pressed"
+          ],
+          "answer": 1,
+          "why": "Right. `hold` takes over again. The sensor sees no fuel, so the `else` part sets `IDLE`."
         }
       ]
     },

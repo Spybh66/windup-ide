@@ -20,4 +20,8 @@ public Command launch() {
 
 It has the shape of `intake`, with two more lines in the middle.
 
-`c.wait(...)` pauses the command for the time given. `FuelConstants.SPIN_UP_SECONDS` is 1.0.
+`c.wait(...)` pauses the command for the time given. [`FuelConstants.SPIN_UP_SECONDS`][seconds] is 1.0.
+
+```links
+seconds: code src/main/java/first/robot/subsystems/fuel/FuelConstants.java SPIN_UP_SECONDS = 1.0;
+```

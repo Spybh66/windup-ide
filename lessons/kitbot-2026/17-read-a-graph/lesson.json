@@ -157,14 +157,27 @@
     {
       "id": "read",
       "title": "Read a number off it",
-      "text": "steps/read.md"
+      "text": "steps/read.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "On a graph, the target jumps to 70 at 12.0 seconds. The feeder volts jump to 9 at 13.4 seconds. What is the spin up time?",
+          "choices": [
+            "13.4 seconds",
+            "1.4 seconds",
+            "12.0 seconds"
+          ],
+          "answer": 1,
+          "why": "Right. The spin up time is the time between the two moments: 13.4 minus 12.0."
+        }
+      ]
     },
     {
       "id": "tune",
       "title": "Find a better kP",
       "text": "steps/tune.md",
       "hints": [
-        "The number is at `Tunables`, then `Tuning`, then `Launcher`, then `KP`. Keep the simulation running while you change it.",
+        "In the Tuning panel the number is `KP`, under `Tuning/Launcher`. Keep the simulation running while you change it.",
         "Try 0.4, click this text, hold P for three seconds, let go, and wait until the launcher has stopped before the next try."
       ],
       "actions": [
@@ -190,6 +203,17 @@
           "op": ">",
           "value": 67,
           "label": "the launcher reached its speed with it"
+        },
+        {
+          "type": "question",
+          "question": "The spin up time is the same with a kP of 0.4 and a kP of 1.0. Which one do you keep?",
+          "choices": [
+            "1.0, because a larger kP always reacts better",
+            "Either one, because nothing else changes",
+            "0.4, because it is the smallest one that is this quick"
+          ],
+          "answer": 2,
+          "why": "Right. A larger kP gains no time here, and one that is too large makes the volts jump, which wears the motor."
         }
       ]
     },

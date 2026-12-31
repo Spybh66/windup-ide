@@ -16,4 +16,4 @@ Then drag `AdvantageKit/Fuel/Launcher/Volts` onto the right axis too. It starts 
 has, and then falls as the error shrinks. With a small kP it starts to fall early, long before the launcher is at
 speed. The motor is getting less than it could, and that is time you can win back.
 
-There is nothing to check on this step.
+The question below uses times from another graph. Answer it, then select **Check**.

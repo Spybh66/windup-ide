@@ -47,7 +47,8 @@
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "public\\s+Battery\\s*\\(\\s*double\\s+volts\\s*\\)\\s*\\{", "label": "Battery has a constructor that takes the voltage" },
         { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "this\\s*\\.\\s*volts\\s*=\\s*volts\\s*;", "label": "the constructor stores the voltage in the field" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "The constructor line reads `volts = volts;`, without `this.`. What does the field hold after `new Battery(12.6)`?", "choices": ["12.6", "0.0", "Nothing, because the project does not build"], "answer": 1, "why": "Both names mean the parameter, so the value never reaches the field. A `double` field with no value holds 0.0."}
       ]
     },
     {
@@ -61,7 +62,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Battery.java" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "public\\s+boolean\\s+isLow\\s*\\(\\s*\\)\\s*\\{", "label": "Battery has a public isLow method with no parameter" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "`isLow` has no parameter. Where does the `volts` it compares come from?", "choices": ["From the field of the battery", "From the variable `batteryVolts` in `Robot.java`", "From whoever calls `isLow`, in the round brackets"], "answer": 0, "why": "A method of a class can read the fields of that class, so the battery answers from its own voltage."}
       ]
     },
     { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }

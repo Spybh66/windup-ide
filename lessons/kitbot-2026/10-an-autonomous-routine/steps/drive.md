@@ -37,5 +37,9 @@ The command it waits for is your `joystickDrive`. There are no sticks in autonom
 fixed numbers: half speed forward, no slide, no turn. Robot-relative is the right choice here: "forward" should
 be the way the robot was placed on the field.
 
-`joystickDrive` loops until it is canceled. `.withTimeout(Seconds.of(1.0))` wraps it in a command that cancels it
-after one second.
+[`joystickDrive`][drive] loops until it is canceled. `.withTimeout(Seconds.of(1.0))` wraps it in a command that
+cancels it after one second.
+
+```links
+drive: code src/main/java/first/robot/commands/DriveCommands.java public static Command joystickDrive(
+```

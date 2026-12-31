@@ -36,7 +36,8 @@
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "matches": "class\\s+PretendDistanceSensor\\s+implements\\s+DistanceSensor\\b", "label": "PretendDistanceSensor implements DistanceSensor" },
         { "type": "source", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "matches": "@Override\\s+public\\s+double\\s+getMeters", "label": "getMeters is marked with @Override" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "A class says `implements DistanceSensor`, and its only method is spelled `getMeter`. What happens?", "choices": ["It builds, and `getMeters` returns 0.0", "The project does not build", "It builds, and Java uses `getMeter` instead"], "answer": 1, "why": "The interface promises `getMeters`, and Java checks that the class has it."}
       ]
     },
     {
@@ -64,7 +65,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bDistanceSensor\\s+sensor\\s*=", "label": "the variable sensor has the type DistanceSensor" },
-        { "type": "console", "contains": "Distance: 1.2 meters", "label": "the robot printed \"Distance: 1.2 meters\"" }
+        { "type": "console", "contains": "Distance: 1.2 meters", "label": "the robot printed \"Distance: 1.2 meters\"" },
+        {"type": "question", "question": "The line reads `DistanceSensor sensor = new PretendDistanceSensor();`. What does `sensor.getMeters()` return?", "choices": ["1.2", "2.5", "Nothing, because `DistanceSensor` has no body"], "answer": 1, "why": "The type of the variable is the interface, and the object in it decides which method runs: the pretend one."}
       ]
     },
     { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }

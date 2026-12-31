@@ -2,7 +2,7 @@
 
 A number does nothing by itself. `getAutonomousCommand` has to turn it into a routine.
 
-In `RobotContainer.java`, replace the whole `getAutonomousCommand` method, with its comment, by these two
+In `RobotContainer.java`, replace the whole [`getAutonomousCommand`][auto] method, with its comment, by these two
 methods:
 
 ```java
@@ -34,3 +34,7 @@ thought of, so a typing mistake still gives a routine that works. Keep the `;` a
 `switch`.
 
 Doing nothing is a real choice. It is for a match where a partner needs the space.
+
+```links
+auto: code src/main/java/first/robot/RobotContainer.java public Command getAutonomousCommand() {
+```

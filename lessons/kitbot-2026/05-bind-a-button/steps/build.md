@@ -10,7 +10,7 @@ import first.robot.subsystems.fuel.Fuel;
 import first.robot.subsystems.fuel.FuelConstants;
 ```
 
-Then add this line inside the class, under the `drive` line:
+Then add this line inside the class, under the [`drive` line][drive]:
 
 ```java
 private final Fuel fuel = FuelConstants.get();
@@ -22,3 +22,7 @@ method picks real motors on a real robot.
 
 `private final Fuel fuel` is a variable that belongs to the `RobotContainer` object. `private` keeps it to this
 class. `final` means it will always hold this one `Fuel` object.
+
+```links
+drive: code src/main/java/first/robot/RobotContainer.java private final Drive drive = DriveConstants.get();
+```

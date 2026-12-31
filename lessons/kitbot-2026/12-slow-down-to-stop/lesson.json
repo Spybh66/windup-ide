@@ -65,7 +65,20 @@
     {
       "id": "what",
       "title": "Slow down before you get there",
-      "text": "steps/what.md"
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A robot with proportional control has come closer, and the error is half of what it was. What is the speed it asks for?",
+          "choices": [
+            "The same as before",
+            "Twice as much as before",
+            "Half as much as before"
+          ],
+          "answer": 2,
+          "why": "Right. The speed is the error times a number, so half the error gives half the speed."
+        }
+      ]
     },
     {
       "id": "constants",
@@ -153,6 +166,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The robot stands exactly on the target, but it is turned 20 degrees too far. What does the loop do?",
+          "choices": [
+            "It goes on, because `atHeading` is false",
+            "It ends, because `atPosition` is true",
+            "It ends, because the two errors cancel out"
+          ],
+          "answer": 0,
+          "why": "Right. `&&` needs both to be true. 20 degrees is more than the tolerance of 3 degrees."
         }
       ]
     },
@@ -227,6 +251,19 @@
         {
           "type": "open",
           "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot stops cleanly, but it takes too long over the last few centimeters. What do you try?",
+          "choices": [
+            "A larger `DRIVE_KP`",
+            "A larger `MAX_DRIVE_METERS_PER_SECOND`",
+            "A smaller `DRIVE_KP`"
+          ],
+          "answer": 0,
+          "why": "Right. Close to the target the speed is a small error times kP, so a larger kP makes it faster there. The top speed only counts far away."
         }
       ]
     },

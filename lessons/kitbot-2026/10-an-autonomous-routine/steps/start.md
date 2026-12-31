@@ -46,7 +46,18 @@ seconds, then select **Check**.
 The check reads the `XMeters` you logged: the robot should end more than a meter down the field. Select
 **Simulate** again before each try, so the robot starts from x 0.
 
-To see the routine, use AdvantageScope as in the lesson on logging. The **3D Field** tab with `EstimatedPose` shows the
-robot drive forward and stop. In a **Line Graph** tab, put `XMeters` from the folder `RealOutputs`, then `Drive`, and
-`Volts` from `Fuel`, then `Launcher`. The x line climbs and goes flat, and then the launcher line jumps up. That is the
-first step ending and the second one starting.
+The drawing shows the robot of the running program from above. Its x is the same number, and it stops growing
+when the drive ends. The [line that logs `XMeters`][x] shows the newest value at its end while a simulation runs.
+
+```visual live-robot
+description: The robot of your running program from above, with its place on the field, its heading, and the direction and speed of each wheel.
+```
+
+To see the routine on the field, use AdvantageScope as in the lesson on logging. The **3D Field** tab with
+`EstimatedPose` shows the robot drive forward and stop. In a **Line Graph** tab, put `XMeters` from the folder
+`RealOutputs`, then `Drive`, and `Volts` from `Fuel`, then `Launcher`. The x line climbs and goes flat, and then
+the launcher line jumps up. That is the first step ending and the second one starting.
+
+```links
+x: code src/main/java/first/robot/Robot.java Logger.recordOutput("Drive/XMeters", pose.getX());
+```

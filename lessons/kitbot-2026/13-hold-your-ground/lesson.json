@@ -65,7 +65,20 @@
     {
       "id": "what",
       "title": "Hard to push",
-      "text": "steps/what.md"
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Why does a robot with its wheels in an X stay where it is?",
+          "choices": [
+            "The motors push back against the other robot",
+            "The wheels point different ways, so some would have to skid sideways",
+            "The wheels are lifted off the floor"
+          ],
+          "answer": 1,
+          "why": "Right. A tire rolls easily along its own direction and grips across it. In an X there is no direction in which all four can roll."
+        }
+      ]
     },
     {
       "id": "command",
@@ -103,6 +116,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The driver holds the button of this command and pushes the stick forward. What does the robot do?",
+          "choices": [
+            "It drives forward with its wheels in an X",
+            "It switches between the two commands",
+            "It stands still"
+          ],
+          "answer": 2,
+          "why": "Right. The drive runs one command at a time. While the button is held it is this one, so the command that reads the sticks does not run."
         }
       ]
     },

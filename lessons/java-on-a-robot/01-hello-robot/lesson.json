@@ -42,7 +42,8 @@
         },
         {
           "type": "compiles"
-        }
+        },
+        {"type": "question", "question": "What does `System.out.println(\"2 + 2\");` print?", "choices": ["4", "2 + 2", "\"2 + 2\""], "answer": 1, "why": "The quotes make it a string, so Java prints the text as it is and does no adding. The quotes themselves are not printed."}
       ]
     },
     {
@@ -95,7 +96,8 @@
         {
           "type": "console",
           "contains": "Driver in control"
-        }
+        },
+        {"type": "question", "question": "You start the simulation and do not enable the robot. Which of your lines are in the terminal?", "choices": ["Driver in control only", "Both lines", "Hello, robot only", "Neither line"], "answer": 2, "why": "`public Robot()` runs when the robot turns on. `teleopStart()` waits until teleop is enabled."}
       ]
     },
     {

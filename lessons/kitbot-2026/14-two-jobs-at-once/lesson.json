@@ -223,7 +223,31 @@
     {
       "id": "choose",
       "title": "Which one to use",
-      "text": "steps/choose.md"
+      "text": "steps/choose.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "In the routine, someone writes `c.awaitAll` where the race has `c.awaitAny`, with the same `driveToPose` and `spinUp`. What happens?",
+          "choices": [
+            "The robot launches as soon as it arrives",
+            "The robot arrives and never launches",
+            "The robot launches before it arrives"
+          ],
+          "answer": 1,
+          "why": "Right. `awaitAll` waits until both have ended, and `spinUp` never ends by itself. The next line is not reached."
+        },
+        {
+          "type": "question",
+          "question": "Which two commands can run side by side?",
+          "choices": [
+            "`fuel.spinUp()` and `fuel.launch()`",
+            "`driveToPose` and `stopWithX`",
+            "`fuel.spinUp()` and `stopWithX`"
+          ],
+          "answer": 2,
+          "why": "Right. One uses the fuel mechanism and the other uses the drive. The other pairs both want the same mechanism."
+        }
+      ]
     },
     {
       "id": "recap",

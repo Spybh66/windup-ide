@@ -177,6 +177,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The robot is at x 0, y 2. The goal is at x 3.645, y 0. What is the arrow from the robot to the goal?",
+          "choices": [
+            "x 3.645, y 2",
+            "x 3.645, y -2",
+            "x -3.645, y 2"
+          ],
+          "answer": 1,
+          "why": "Right. Goal minus robot is 3.645 - 0 and 0 - 2. The other way round, the robot would turn its back to the goal."
         }
       ]
     },
@@ -242,6 +253,19 @@
         },
         {
           "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot slides past the goal, and for a moment the error is 0. What turning speed does the command ask for at that moment?",
+          "choices": [
+            "The speed that keeps up with the goal",
+            "The top turning speed",
+            "0, so the robot falls behind again"
+          ],
+          "answer": 2,
+          "why": "Right. The turning speed is the error times `TURN_KP`. With no error there is no turning, and the goal moves on around the robot."
         }
       ]
     },

@@ -1,7 +1,7 @@
 # Bind the intake
 
-`RobotContainer` has a method named `configureBindings` with an empty block. Put each line in the block on a line
-of its own, and add the first binding:
+`RobotContainer` has a method named [`configureBindings`][bindings] with an empty block. Put each line in the block
+on a line of its own, and add the first binding:
 
 ```java
 private void configureBindings() {
@@ -27,4 +27,13 @@ Now try it:
 3. Click on this text, hold **O** for a second, then let go.
 4. Select **Check**.
 
-While the key is held, the launcher gets 10 volts and the feeder gets -12. Both go back to 0 when you let go.
+```visual live-rollers
+description: The fuel mechanism of your running program from the side. The rollers turn as your code turns them, with the volts and the speed of each motor below.
+```
+
+While the key is held, the launcher gets 10 volts and the feeder gets -12. Both go back to 0 when you let go. Watch it
+in the drawing.
+
+```links
+bindings: code src/main/java/first/robot/RobotContainer.java private void configureBindings()
+```

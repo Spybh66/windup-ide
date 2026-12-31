@@ -3,7 +3,7 @@
 With a good battery the robot would stay silent, and the drivers could not tell a good battery from a program that
 did not run. `else` adds a second block, for when the answer is `false`.
 
-Change the `if` so it reads:
+Change [the `if`][if] so it reads:
 
 ```java
 if (batteryLow) {
@@ -15,7 +15,7 @@ if (batteryLow) {
 
 Exactly one of the two blocks runs. Never both, never neither.
 
-To see the second block run, pretend someone put in a fresh battery. Change the first value from `11.4` to `12.6`:
+To see the second block run, pretend someone put in a fresh battery. Change [the first value][volts] from `11.4` to `12.6`:
 
 ```java
 double batteryVolts = 12.6;
@@ -29,3 +29,8 @@ Battery is good
 ```
 
 You changed one number and the program took the other path. Select **Check**.
+
+```links
+if: code src/main/java/first/robot/Robot.java if (batteryLow)
+volts: code src/main/java/first/robot/Robot.java double batteryVolts =
+```

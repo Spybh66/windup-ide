@@ -25,4 +25,9 @@ The three speeds are field speeds, and the line you already have turns them for 
 
 Select **Simulate**, then **Enable autonomous**. Wait for the launcher to finish, then select **Check**.
 
-Look at `XMeters` again. The robot stops within a few centimeters of 1 meter.
+Look at `XMeters` again. The [line that logs it][x] shows the newest value at its end while a simulation runs.
+The robot stops within a few centimeters of 1 meter.
+
+```links
+x: code src/main/java/first/robot/Robot.java Logger.recordOutput("Drive/XMeters", pose.getX());
+```

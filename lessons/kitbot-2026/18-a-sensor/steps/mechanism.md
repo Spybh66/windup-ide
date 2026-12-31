@@ -24,7 +24,7 @@ public Fuel(RollerIO launcher, RollerIO feeder, HopperSensorIO hopperSensor) {
   this.hopperSensor = hopperSensor;
 ```
 
-In `periodic`, add the first line under the two `updateInputs` lines and the second under the two
+In [`periodic`][periodic], add the first line under the two `updateInputs` lines and the second under the two
 `processInputs` lines:
 
 ```java
@@ -35,7 +35,7 @@ hopperSensor.updateInputs(hopperInputs);
 Logger.processInputs(FuelConstants.NAME + "/Hopper", hopperInputs);
 ```
 
-In `FuelConstants.java`, add `import first.robot.Ports;` under the `Constants` import, and change `get` to:
+In `FuelConstants.java`, add `import first.robot.Ports;` under the `Constants` import, and change [`get`][get] to:
 
 ```java
 /** Builds the fuel mechanism with the hardware that fits where the code is running. */
@@ -50,4 +50,14 @@ public static Fuel get() {
 }
 ```
 
-The build fails until both files are done. Both `new Fuel(...)` calls need `hopperSensor`. Then select **Check**.
+The build fails until both files are done. Both `new Fuel(...)` calls need `hopperSensor`.
+
+To see what you connected, open the **Robot Map** section of the Explorer. It lists the hopper sensor with your fuel
+mechanism, and its port under **Ports in use**.
+
+Select **Check**.
+
+```links
+periodic: code src/main/java/first/robot/subsystems/fuel/Fuel.java private void periodic() {
+get: code src/main/java/first/robot/subsystems/fuel/FuelConstants.java public static Fuel get() {
+```

@@ -24,5 +24,16 @@ driver
 4. Hold **I** for two seconds, then let go. The feeder turns forward only after the first second.
 5. Select **Check**.
 
+The drawings show both mechanisms of your running program. While you hold **I**, the wheels point at the middle of
+the robot and the rollers turn.
+
+```visual live-robot
+description: The robot of your running program from above, with the direction and speed of each wheel. In the X stance the wheels point at the middle of the robot.
+```
+
+```visual live-rollers
+description: The rollers of the KitBot from the side, turning as your program turns them. The volts and the speed of the launcher and of the feeder stand below.
+```
+
 To watch both mechanisms in AdvantageScope, open the **Swerve** tab for the wheels, and graph
 `Fuel/Feeder/Volts` for the feeder.

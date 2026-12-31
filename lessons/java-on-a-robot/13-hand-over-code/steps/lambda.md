@@ -1,6 +1,6 @@
 # Write a lambda
 
-Now hand `runTwice` something to do. Add this line at the end of the `public Robot()` block:
+Now hand [`runTwice`][twice] something to do. Add this line at the end of the `public Robot()` block:
 
 ```java
 runTwice(() -> System.out.println("Beep"));
@@ -23,3 +23,7 @@ A lambda is a short way to write what the last lesson did with an anonymous clas
 interface with one method.
 
 Select **Simulate**. The terminal shows `Beep` two times. Select **Check**.
+
+```links
+twice: code src/main/java/first/robot/Robot.java public void runTwice(Runnable job)
+```

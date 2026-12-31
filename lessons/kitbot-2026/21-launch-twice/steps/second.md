@@ -12,7 +12,7 @@ c.await(fuel.launch().withTimeout(Seconds.of(3.0)));
 Logger.recordOutput("Auto/Step", "Done");
 ```
 
-Then choose this routine. In `getAutonomousCommand`, change the `return` line to:
+Then choose this routine. In [`getAutonomousCommand`][auto], change the `return` line to:
 
 ```java
 return launchTwice();
@@ -29,3 +29,7 @@ fuel after about 4 seconds, comes back to launch again, and is done after about 
 
 If the check fails, look at `Auto/Step`. Selecting **Check** before it says `Done` is too early. If the pick up
 ends at once, the hopper sensor is still low from earlier, so select **Simulate** again.
+
+```links
+auto: code src/main/java/first/robot/RobotContainer.java public Command getAutonomousCommand() {
+```

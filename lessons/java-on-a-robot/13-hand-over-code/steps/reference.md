@@ -1,6 +1,6 @@
 # Hand over a method you already have
 
-Often the code to hand over is a method that exists already. `sayReady` takes nothing and gives nothing back, which
+Often the code to hand over is a method that exists already. [`sayReady`][ready] takes nothing and gives nothing back, which
 is exactly what a `Runnable` is.
 
 Add this line at the end of the `public Robot()` block:
@@ -15,6 +15,11 @@ named". Together: "my own `sayReady` method". It does the same as the lambda `()
 Note what is missing: there are no round brackets after `sayReady`. `sayReady()` would call the method right now.
 `this::sayReady` hands the method over, to be called later.
 
-A method of another object works the same way. `sensor::getMeters` is a `DoubleSupplier` that asks the sensor.
+A method of another object works the same way. `sensor::getMeters` is a `DoubleSupplier` that asks [the sensor][sensor].
 
 Select **Simulate**. `Robot ready` appears two more times at the end of the output. Select **Check**.
+
+```links
+ready: code src/main/java/first/robot/Robot.java public void sayReady()
+sensor: code src/main/java/first/robot/Robot.java DistanceSensor sensor =
+```

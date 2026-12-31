@@ -85,12 +85,38 @@
     {
       "id": "robot",
       "title": "What is on the robot",
-      "text": "steps/robot.md"
+      "text": "steps/robot.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The launcher motor turns the same way to pick fuel up and to throw it. What decides which of the two happens?",
+          "choices": [
+            "How fast the intake rollers turn",
+            "Which way the feeder roller turns",
+            "How much fuel is in the hopper"
+          ],
+          "answer": 1,
+          "why": "Right. The feeder carries fuel up into the hopper when it turns one way, and pushes it into the launcher when it turns the other way."
+        }
+      ]
     },
     {
       "id": "swerve",
       "title": "A swerve drive",
-      "text": "steps/swerve.md"
+      "text": "steps/swerve.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A tank robot and a swerve robot both face the goal. Each has to move one meter to its left and still face the goal. How do they do it?",
+          "choices": [
+            "The swerve robot points its wheels to the left and rolls. The tank robot has to turn, drive, and turn back.",
+            "Both spin their left wheels backward and their right wheels forward.",
+            "Both have to turn, drive, and turn back. The swerve robot only turns faster."
+          ],
+          "answer": 0,
+          "why": "Right. The steer motors turn the wheels and the body stays as it is. The wheels of a tank robot only point where its body points."
+        }
+      ]
     },
     {
       "id": "handed",

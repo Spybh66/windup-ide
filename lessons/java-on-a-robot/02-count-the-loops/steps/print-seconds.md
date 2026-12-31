@@ -1,9 +1,9 @@
 # Print once each second
 
-Printing `loops` in every run would fill the terminal with 50 lines each second. The robot should print only when
+Printing [`loops`][loops] in every run would fill the terminal with 50 lines each second. The robot should print only when
 a whole second has passed, which is every 50th run.
 
-Add an `if` after the line that adds one:
+Add an `if` in [`robotPeriodic`][periodic], after the line that adds one:
 
 ```java
 if (loops % 50 == 0) {
@@ -21,3 +21,8 @@ In the print, `"Seconds: " + loops / 50` joins text and a number. `loops / 50` d
 keeps the result whole: 150 / 50 is 3.
 
 Simulate, wait for `Seconds: 3` in the terminal, then select **Check**.
+
+```links
+periodic: code src/main/java/first/robot/Robot.java public void robotPeriodic()
+loops: code src/main/java/first/robot/Robot.java int loops = 0;
+```

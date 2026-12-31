@@ -147,6 +147,30 @@
           "type": "open",
           "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
         }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The driver lets go of the button after half a second. What does the feeder do?",
+          "choices": [
+            "It waits for the full second and then feeds",
+            "It stops, and it never turned forward",
+            "It turns forward for half a second"
+          ],
+          "answer": 1,
+          "why": "Right. The command is canceled during the wait, so the line that feeds never runs. `stop` switches both rollers off."
+        },
+        {
+          "type": "question",
+          "question": "What does the drive do while the launch command is in `c.wait`?",
+          "choices": [
+            "It stands still until the wait is over",
+            "It keeps the speed it had when the wait began",
+            "It follows the sticks as usual"
+          ],
+          "answer": 2,
+          "why": "Right. `c.wait` pauses only this command. The scheduler keeps running the commands of the other mechanisms."
+        }
       ]
     },
     {

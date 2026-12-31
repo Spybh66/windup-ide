@@ -1,8 +1,8 @@
 # Add one, every loop
 
-`robotPeriodic` runs 50 times each second. If it adds one to `loops` each time, `loops` counts the runs.
+`robotPeriodic` runs 50 times each second. If it adds one to [`loops`][loops] each time, `loops` counts the runs.
 
-Find the empty block:
+Find [the empty block][periodic]:
 
 ```java
 public void robotPeriodic() {}
@@ -19,3 +19,8 @@ the right into the box on the left**. So the line reads: take what is in `loops`
 in `loops`.
 
 Programmers add one so often that Java has a short way to write it: `loops++;`. Either is fine.
+
+```links
+loops: code src/main/java/first/robot/Robot.java int loops = 0;
+periodic: code src/main/java/first/robot/Robot.java public void robotPeriodic()
+```

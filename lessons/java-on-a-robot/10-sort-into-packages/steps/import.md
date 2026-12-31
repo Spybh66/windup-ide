@@ -1,9 +1,9 @@
 # Import the class
 
-`Robot` is in the package `first.robot`. The sensor class is now in `first.robot.sensors`. That is another package,
+`Robot` is in the package `first.robot`. [The sensor class][sensor] is now in `first.robot.sensors`. That is another package,
 so the short name no longer works by itself.
 
-Open `Robot.java`. Add this line above the other `import` lines:
+Open `Robot.java`. Add this line above [the other `import` lines][imports]:
 
 ```java
 import first.robot.sensors.PretendDistanceSensor;
@@ -18,3 +18,8 @@ packages it decides what can be used at all.
 `Battery` could be sorted into a package the same way. Leave it where it is for now.
 
 Select **Check**. The project builds again.
+
+```links
+imports: code src/main/java/first/robot/Robot.java import org.wpilib.framework.TimedRobot;
+sensor: code src/main/java/first/robot/Robot.java PretendDistanceSensor sensor =
+```

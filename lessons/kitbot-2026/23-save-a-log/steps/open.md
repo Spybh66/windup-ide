@@ -15,4 +15,6 @@ a saved log the names have no `AdvantageKit` folder in front of them.
 Drag along the time line, and the robot on the field drives your run again.
 
 Exercise: using only the file, find how long the launcher took to get to speed. Read the time when the target
-jumps to 70, then the time when the measured speed gets there, and subtract. There is nothing to check.
+jumps to 70, then the time when the measured speed gets there, and subtract.
+
+Then answer the question below, which is about a log from another robot, and select **Check**.

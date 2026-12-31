@@ -1,6 +1,6 @@
 # Make it the default
 
-In `RobotContainer.java`, change one word. The default command becomes:
+In `RobotContainer.java`, change one word. The [default command][default] becomes:
 
 ```java
 drive.setDefaultCommand(
@@ -18,6 +18,10 @@ Now try the thing only a swerve robot can do:
 The robot travels down the field while it spins. With the robot-relative command the same keys drove it in a
 small circle.
 
+```visual live-robot
+description: The robot of your running program from above. Up is away from the driver. While the robot spins, the floor keeps moving down under it, so its path runs up the field.
+```
+
 The check passes when the heading has gone past 90 degrees and x has gone past 2.5 meters.
 
 Look at it in AdvantageScope too, set up as in the last lesson. Open the **3D Field** tab with `EstimatedPose` from
@@ -28,3 +32,7 @@ Then open the **Swerve** tab with `Measured` from the folder `SwerveStates`. Whi
 four wheels keep turning to new directions, and each does so at its own moment.
 
 `joystickDrive` stays in the file. A later lesson uses it.
+
+```links
+default: code src/main/java/first/robot/RobotContainer.java drive.setDefaultCommand(
+```

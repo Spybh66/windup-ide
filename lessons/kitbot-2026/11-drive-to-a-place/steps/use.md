@@ -31,6 +31,12 @@ The `driveToPose` step needs no timeout, because it ends when the robot gets the
 
 Select **Simulate**, then **Enable autonomous**. Wait for the launcher to finish, then select **Check**.
 
+Watch the x in the drawing while the robot drives:
+
+```visual live-robot
+description: The robot of your running program from above, with its place on the field, its heading, and the direction and speed of each wheel.
+```
+
 Then look at `XMeters`. In AdvantageScope, put it in a **Line Graph** tab: it is in the folder `RealOutputs`, then
 `Drive`. The target was 1 meter. The line climbs steeply, goes straight through 1, and goes flat well past it.
 

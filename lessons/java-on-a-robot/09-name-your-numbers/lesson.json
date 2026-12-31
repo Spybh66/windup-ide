@@ -20,7 +20,8 @@
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "static\\s+final\\s+double\\s+LOW_VOLTS\\s*=\\s*12(\\.0)?\\s*;", "label": "Battery has the constant LOW_VOLTS" },
         { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "volts\\s*<\\s*LOW_VOLTS", "label": "isLow compares with LOW_VOLTS" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "A method of `Battery` has the line `LOW_VOLTS = 11.5;`. What happens?", "choices": ["The limit is 11.5 from then on", "The limit is 11.5 for that one battery", "The project does not build"], "answer": 2, "why": "`final` means the value can never be changed, and Java refuses to build code that tries."}
       ]
     },
     {
@@ -62,7 +63,8 @@
       "actions": [{ "type": "open", "file": "src/main/java/first/robot/Constants.java" }],
       "checks": [
         { "type": "source", "file": "src/main/java/first/robot/Constants.java", "matches": "private\\s+Constants\\s*\\(\\s*\\)\\s*\\{\\s*\\}", "label": "the constructor of Constants is private" },
-        { "type": "compiles" }
+        { "type": "compiles" },
+        {"type": "question", "question": "With the `private` constructor in place, which line in `Robot.java` still builds?", "choices": ["Constants c = new Constants();", "double rate = Constants.LOOPS_PER_SECOND;", "Constants.LOOPS_PER_SECOND = 100.0;"], "answer": 1, "why": "Reading a `public static` value needs no object. Making an object and changing a `final` value are both refused."}
       ]
     },
     { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }

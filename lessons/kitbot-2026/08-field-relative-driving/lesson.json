@@ -65,7 +65,20 @@
     {
       "id": "what",
       "title": "Forward for the driver",
-      "text": "steps/what.md"
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot has turned to face the driver. The driver pushes the stick away, with field-relative driving. What does the drive have to be told?",
+          "choices": [
+            "Drive forward",
+            "Drive backward",
+            "Turn around, then drive forward"
+          ],
+          "answer": 1,
+          "why": "Right. Away from the driver is behind the robot, so it backs up. It can go there without turning first."
+        }
+      ]
     },
     {
       "id": "deadband",
@@ -189,7 +202,20 @@
     {
       "id": "alliance",
       "title": "Which end is the driver at?",
-      "text": "steps/alliance.md"
+      "text": "steps/alliance.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot really faces to the driver's left, but its gyro has drifted and says heading 0. The driver pushes the stick away, with field-relative driving. Where does the robot go?",
+          "choices": [
+            "Away from the driver, because the driving is field-relative",
+            "Nowhere, because the heading is wrong",
+            "To the driver's left"
+          ],
+          "answer": 2,
+          "why": "Right. The code believes the robot faces down the field, so it tells it to drive forward. Its front points to the left, so that is where it goes."
+        }
+      ]
     },
     {
       "id": "recap",

@@ -2,12 +2,13 @@
 
 Try other values and measure each one. Change only kP, so that any difference comes from kP.
 
-Keep the simulation running. In the Driver Station panel, under Tunable numbers, type a new number in the box
-for `Launcher/KP` and press Enter. Then for each try:
+Keep the simulation running and open the **Tuning** panel, beside the Driver Station. It has a slider and a number
+box for each tunable number. Type a number in the box for `KP`, under `Tuning/Launcher`, and press Enter. Then for
+each try:
 
 1. Wait until the launcher stands still, about four seconds.
-2. Hold **P** for three seconds. While the cursor is in a number box the keys do not drive the robot, so press
-   Enter first.
+2. Click on this text and hold **P** for three seconds. While the cursor is in a number box, the keys do not
+   reach the robot.
 3. Measure the spin up time on the graph.
 
 Try 0.1, 0.2, 0.4 and 1.0, and then 20.

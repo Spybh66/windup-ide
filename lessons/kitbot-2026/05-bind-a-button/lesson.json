@@ -169,6 +169,17 @@
           "op": "<",
           "value": -11,
           "label": "the feeder roller carried fuel toward the hopper"
+        },
+        {
+          "type": "question",
+          "question": "You want the intake to run while the left trigger is held, and not the left bumper. Which part of the line has to change?",
+          "choices": [
+            "`driver.leftBumper()`",
+            "`whileTrue(...)`",
+            "`fuel.intake()`"
+          ],
+          "answer": 0,
+          "why": "Right. That part says what to watch. The command and the rule for starting and stopping it stay the same."
         }
       ]
     },
@@ -233,6 +244,17 @@
           "op": ">",
           "value": 11,
           "label": "the feeder roller pushed fuel back out"
+        },
+        {
+          "type": "question",
+          "question": "You write `eject` and forget the `-` in front of `FuelConstants.INTAKE_FEEDER_VOLTS`. The project builds. What do the rollers do while J is held?",
+          "choices": [
+            "Both turn the eject way, but slower",
+            "Neither turns, because the two voltages cancel out",
+            "The intake rollers push out, and the feeder still turns the intake way"
+          ],
+          "answer": 2,
+          "why": "Right. Each motor does what its own line says. Only the launcher line has a minus sign, so only that motor turns the other way."
         }
       ]
     },

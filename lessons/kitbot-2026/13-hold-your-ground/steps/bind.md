@@ -13,5 +13,10 @@ keyboard it is **K**.
 Select **Check**. Then try it: **Simulate**, **Enable teleop**, **Use the keyboard as a gamepad**, and click on
 this text. Drive with **W**, then hold **K**. The robot stops. While **K** is held, **W** does nothing.
 
-To see the X, open the **Swerve** tab in AdvantageScope from the logging lesson. The four wheel arrows turn to
-point across the corners.
+The drawing shows the X. When you hold **K**, the four wheels turn to point at the middle of the robot.
+
+```visual live-robot
+description: The robot of your running program from above, with its heading and the direction and speed of each wheel. In the X stance the wheels point at the middle of the robot.
+```
+
+The **Swerve** tab in AdvantageScope from the logging lesson shows it too.

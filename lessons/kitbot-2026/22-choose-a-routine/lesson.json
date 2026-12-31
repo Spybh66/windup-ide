@@ -144,6 +144,17 @@
         },
         {
           "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Somebody types 2.9 as the choice. Which routine does `getAutonomousCommand` give back?",
+          "choices": [
+            "The one for 3, because 2.9 is closest to 3",
+            "`launchTwice`",
+            "The `default` one, because 2.9 is not in the list"
+          ],
+          "answer": 1,
+          "why": "Right. `(int)` drops what comes after the point, so 2.9 becomes 2."
         }
       ]
     },
@@ -219,6 +230,17 @@
           "op": "==",
           "value": "Pick up fuel",
           "label": "it went to pick up fuel"
+        },
+        {
+          "type": "question",
+          "question": "Autonomous started with the choice at 1. Two seconds later somebody sets it to 2. What does the robot do?",
+          "choices": [
+            "It switches to `Launch Twice` at once",
+            "It stops, because the choice changed",
+            "It goes on with `Drive And Launch`"
+          ],
+          "answer": 2,
+          "why": "Right. The choice is read once, at the moment autonomous starts. The 2 counts the next time."
         }
       ]
     },

@@ -10,7 +10,7 @@ public static final Mode CURRENT_MODE = RobotBase.isReal() ? Mode.REAL : Mode.SI
 `question ? a : b` as "if the question is true, the value is `a`, otherwise it is `b`". So `CURRENT_MODE` is
 `Mode.REAL` on a robot and `Mode.SIM` here.
 
-Select the second **Show the file** button to open `FuelConstants.java`, and look at `get`:
+Select the second **Show the file** button to open `FuelConstants.java`, and look at [`get`][get]:
 
 ```java
 public static Fuel get() {
@@ -31,3 +31,7 @@ The hopper sensor is made above the `switch`, because its one class works in bot
 
 `new RollerIO() {}` makes an object straight from the interface, with nothing added. Both of the interface's
 methods have an empty `default` block, so this roller does nothing. It is a stand-in, and this lesson replaces it.
+
+```links
+get: code src/main/java/first/robot/subsystems/fuel/FuelConstants.java public static Fuel get() {
+```

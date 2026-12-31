@@ -17,10 +17,17 @@ as `DriveCommands.joystickDrive(...)`.
 
 These are the methods of the handed-out `Drive` that your commands will call:
 
-- `drive.runVelocity(velocities)`: go at these three speeds.
-- `drive.stop()`: stop.
-- `drive.getMaxLinearSpeedMetersPerSec()`: the fastest the robot can drive.
-- `drive.getMaxAngularSpeedRadPerSec()`: the fastest the robot can spin.
+- [`drive.runVelocity(velocities)`][run]: go at these three speeds.
+- [`drive.stop()`][stop]: stop.
+- [`drive.getMaxLinearSpeedMetersPerSec()`][linear]: the fastest the robot can drive.
+- [`drive.getMaxAngularSpeedRadPerSec()`][angular]: the fastest the robot can spin.
 - `drive.run(...)`: make a command that belongs to the drive, as `this.run(...)` did inside `Fuel`.
 
 Select **Check** to make sure the project builds with the new file.
+
+```links
+run: code src/main/java/frc/robot/subsystems/drive/Drive.java public void runVelocity(ChassisVelocities speeds)
+stop: code src/main/java/frc/robot/subsystems/drive/Drive.java public void stop()
+linear: code src/main/java/frc/robot/subsystems/drive/Drive.java public double getMaxLinearSpeedMetersPerSec()
+angular: code src/main/java/frc/robot/subsystems/drive/Drive.java public double getMaxAngularSpeedRadPerSec()
+```

@@ -1,6 +1,6 @@
 # Write the field-relative command
 
-Add this method to `DriveCommands.java`, after `joystickDrive`:
+Add this method to `DriveCommands.java`, after [`joystickDrive`][joystick]:
 
 ```java
 /**
@@ -35,13 +35,20 @@ public static Command fieldRelativeDrive(
 }
 ```
 
-It starts like `joystickDrive`, with the deadband added to each stick.
+It starts like `joystickDrive`, with the [deadband][deadband] added to each stick.
 
-The new part is the last three lines before the yield. `fieldSpeeds` holds the three speeds as the driver means
-them: along the field, across the field, and turning.
+The new part is the last three lines before the yield. [`fieldSpeeds`][field] holds the three speeds as the driver
+means them: along the field, across the field, and turning.
 
-`fieldSpeeds.toRobotRelative(pose.getRotation())` does the conversion. It takes the robot's heading and gives
-back a new `ChassisVelocities` with the same motion, measured from the robot. If the robot faces left and the
+[`fieldSpeeds.toRobotRelative(pose.getRotation())`][convert] does the conversion. It takes the robot's heading and
+gives back a new `ChassisVelocities` with the same motion, measured from the robot. If the robot faces left and the
 driver asks for "down the field", the result says "slide to your right".
 
 The turn speed is not changed by the conversion. Spinning is the same whichever way you measure it.
+
+```links
+joystick: code src/main/java/first/robot/commands/DriveCommands.java public static Command joystickDrive(Drive drive,
+deadband: code src/main/java/first/robot/commands/DriveCommands.java MathUtil.applyDeadband(forward.getAsDouble(), STICK_DEADBAND)
+field: code src/main/java/first/robot/commands/DriveCommands.java ChassisVelocities fieldSpeeds = new ChassisVelocities(forwardSpeed, leftSpeed, turnSpeed);
+convert: code src/main/java/first/robot/commands/DriveCommands.java drive.runVelocity(fieldSpeeds.toRobotRelative(pose.getRotation()));
+```

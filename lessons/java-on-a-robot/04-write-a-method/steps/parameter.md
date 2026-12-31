@@ -1,9 +1,9 @@
 # Hand a value to a method
 
-The battery check only works on the one number typed above it. A method can take a value as input, so the same
+The battery check only works on [the one number typed above it][number]. A method can take a value as input, so the same
 check can work on any battery. An input of a method is called a **parameter**.
 
-Add this method after the `}` that ends `sayReady`:
+Add this method after the `}` that ends [`sayReady`][ready]:
 
 ```java
 public void reportBattery(double volts) {
@@ -35,3 +35,8 @@ down to the `}` that closes the `else` block. Put one call in their place. The e
 The call puts 12.6 into `volts` and runs the body.
 
 Select **Simulate**. The terminal shows `Battery: 12.6 volts` and `Battery is good`. Select **Check**.
+
+```links
+number: code src/main/java/first/robot/Robot.java double batteryVolts = 12.6;
+ready: code src/main/java/first/robot/Robot.java public void sayReady()
+```
