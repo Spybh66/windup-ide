@@ -3,6 +3,7 @@
   "title": "Hello, robot",
   "version": 1,
   "template": "Timed Robot",
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
   "steps": [
     {
       "id": "welcome",

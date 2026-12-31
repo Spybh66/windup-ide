@@ -12,7 +12,7 @@ export interface Origin {
   value?: number
   /** Where that value is written, when it is one number in the source. */
   literal?: Literal
-  /** True for a constant that can hold only whole numbers. */
+  /** True where the code can hold only whole numbers. */
   whole: boolean
 }
 
@@ -21,6 +21,7 @@ export type Found = { origin: Origin & { literal: Literal } } | { why: string }
 export const ROOT = '/Tunables/'
 // WPILib's calls that take a name and a starting value
 const ADDS = ['addDouble', 'addFloat', 'addInt', 'addLong']
+const WHOLE_ADDS = new Set(['addInt', 'addLong'])
 const WHOLE = new Set(['int', 'long', 'short', 'byte', 'Integer', 'Long'])
 
 export function findOrigins(project: Project): Origin[] {
@@ -30,10 +31,11 @@ export function findOrigins(project: Project): Origin[] {
   const makes: Call[] = [...ADDS.flatMap((name) => project.calls(name)), ...[...types].flatMap((type) => project.creations(type))]
 
   const origins: Origin[] = []
-  for (const { place, args } of makes) {
+  for (const make of makes) {
+    const { place, args } = make
     if (args.length < 2) continue
     const parts = joinedParts(place.file, args[0])
-    for (const { result } of project.resolve(place, [...parts, args[1]])) {
+    for (const { result, through } of project.resolve(place, [...parts, args[1]])) {
       const names = result.slice(0, -1).map((r) => r?.value)
       const start = result.at(-1)
       if (!names.some((n) => typeof n === 'string' && n.length > 1) || typeof start?.value === 'string') continue
@@ -44,11 +46,31 @@ export function findOrigins(project: Project): Origin[] {
         exact: !names.includes(undefined),
         value: start?.value,
         literal: start?.literal,
-        whole: WHOLE.has(start?.from?.type ?? '')
+        whole: WHOLE.has(start?.from?.type ?? '') || (start?.literal !== undefined && holdsWhole(project, start.literal, make, through))
       })
     }
   }
   return origins
+}
+
+/** Whether a number is written where Java takes only a whole one: a variable's value, or an argument of a call. */
+function holdsWhole(project: Project, { path, start }: Literal, make: Call, through: Call[]): boolean {
+  const file = project.files.find((f) => f.path === path)
+  if (!file) return false
+  const token = file.tokens.findIndex((t) => t.at === start)
+  if (file.tokens[token - 1]?.text === '=') return WHOLE.has(file.tokens[token - 3]?.text)
+  for (const [i, { place, args }] of [make, ...through].entries()) {
+    const index = place.file === file ? args.findIndex(([from, to]) => from <= token && token < to) : -1
+    if (index < 0) continue
+    if (i > 0) return WHOLE.has(project.memberAt((i === 1 ? make : through[i - 2]).place)?.params[index]?.type ?? '')
+    const name = file.tokens[place.token].text
+    if (WHOLE_ADDS.has(name)) return true
+    // creations() gives the place of `new`
+    const made = name === 'new' ? project.findClass(project.madeAt(place)?.type ?? '', file) : undefined
+    const fits = made?.members.filter((m) => m.constructor_ && m.params.length === args.length) ?? []
+    return fits.length > 0 && fits.every((m) => WHOLE.has(m.params[index].type))
+  }
+  return false
 }
 
 /** The number in the source for a topic that started at a value. Says why when it is not certain. */

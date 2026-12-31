@@ -40,6 +40,7 @@ import getWorkbenchServiceOverride from '@codingame/monaco-vscode-workbench-serv
 import getWorkingCopyServiceOverride from '@codingame/monaco-vscode-working-copy-service-override'
 import getConfigurationServiceOverride from '@codingame/monaco-vscode-configuration-service-override'
 import { createIndexedDBProviders } from '@codingame/monaco-vscode-files-service-override'
+import { ColorScheme } from '@codingame/monaco-vscode-api/vscode/vs/platform/theme/common/theme'
 import 'vscode/localExtensionHost'
 import { replaceChatSetup } from './copilot/account'
 import { copilotEnabled } from './copilot/enabled'
@@ -51,7 +52,7 @@ import { getWorkspaceTrustServices, setWorkspaceTrustedContext } from './workspa
 import { SHELL_PROFILE_TITLE } from './frc/terminal/profile'
 import type { Uri } from 'vscode'
 import { createWorkspaceProvider, mountWorkspace, workspaceFolder } from './workspace'
-import { TEAM_COLORS, TEAM_THEME } from './teamColors'
+import { registerTeamTheme, TEAM_COLORS, TEAM_THEME } from './teamColors'
 
 const workers: Partial<Record<string, Worker>> = {
   editorWorkerService: new Worker(
@@ -98,11 +99,12 @@ const options: IWorkbenchConstructionOptions = {
   enableWorkspaceTrust: false,
   secretStorageProvider,
   windowIndicator: { label: 'Windup IDE', tooltip: '', command: '' },
+  // Shown until the theme has loaded, or the page would start white
+  initialColorTheme: { themeType: ColorScheme.DARK, colors: TEAM_COLORS },
   configurationDefaults: {
     'window.title': 'Windup IDE${separator}${dirty}${activeEditorShort}',
     'window.titleSeparator': ': ',
     'workbench.colorTheme': TEAM_THEME,
-    'workbench.colorCustomizations': TEAM_COLORS,
     'workbench.iconTheme': 'vs-seti',
     'workbench.startupEditor': 'welcomePage',
     'editor.fontSize': 14,
@@ -187,6 +189,7 @@ export async function startWorkbench(folder: Uri): Promise<void> {
   // Fixed to the visible viewport; 100vh overflows behind mobile and toolbar-shrunk viewports.
   container.style.cssText = 'position:fixed;inset:0;overflow:hidden'
   document.body.replaceChildren(container)
+  registerTeamTheme()
   await initialize({ ...services, ...copilot, ...debug }, container, { ...options, workspaceProvider: createWorkspaceProvider(folder) }, { userHome: workspaceFolder.with({ path: '/' }) })
   await setWorkspaceTrustedContext()
   if (copilotEnabled()) replaceChatSetup()

@@ -36,11 +36,18 @@ export function connectLinks(api: typeof vscode, text: HTMLElement, source: stri
     return found && new api.Range(document.positionAt(found.start), document.positionAt(found.end))
   }
 
-  async function mark(): Promise<void> {
+  // Where each file of a link was found. Typing looks here, so it costs no search of the project
+  const places = new Map<string, vscode.Uri | undefined>()
+
+  async function mark(known = false): Promise<void> {
     const mine = ++latest
     const link = pointed ?? focused ?? kept
     drawings.mark(link?.kind === 'part' ? link.part : undefined)
-    const uri = link?.kind === 'code' ? await projectFile(api, link.file) : undefined
+    let uri: vscode.Uri | undefined
+    if (link?.kind === 'code') {
+      uri = known && places.has(link.file) ? places.get(link.file) : await projectFile(api, link.file)
+      places.set(link.file, uri)
+    }
     if (mine !== latest) return
     // Only editors that are open already. Pointing at a word opens and scrolls nothing
     for (const editor of api.window.visibleTextEditors) {
@@ -90,10 +97,12 @@ export function connectLinks(api: typeof vscode, text: HTMLElement, source: stri
     })
   }
 
-  const again = () => {
-    if ((pointed ?? focused ?? kept)?.kind === 'code') void mark()
+  const again = (edited?: vscode.TextDocument) => {
+    const link = pointed ?? focused ?? kept
+    if (link?.kind !== 'code' || (edited && edited.uri.toString() !== places.get(link.file)?.toString())) return
+    void mark(!!edited)
   }
-  const watching = [api.window.onDidChangeVisibleTextEditors(again), api.workspace.onDidChangeTextDocument(again)]
+  const watching = [api.window.onDidChangeVisibleTextEditors(() => again()), api.workspace.onDidChangeTextDocument((e) => again(e.document))]
   return () => {
     latest = Infinity
     for (const watcher of watching) watcher.dispose()

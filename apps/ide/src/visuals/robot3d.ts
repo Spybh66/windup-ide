@@ -80,15 +80,23 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
     return pick(camera(view), meshes, ((event.clientX - left) / width) * 2 - 1, 1 - ((event.clientY - top) / height) * 2)
   }
   let drag: { x: number; y: number; moved: boolean } | undefined
+  let looking = 0
   canvas.addEventListener('pointerdown', (event) => {
     drag = { x: event.clientX, y: event.clientY, moved: false }
     canvas.setPointerCapture(event.pointerId)
   })
   canvas.addEventListener('pointermove', (event) => {
     if (!drag) {
-      hovered = at(event)
-      canvas.title = parts[hovered]?.name ?? ''
-      return draw()
+      // Once for each picture, however often the pointer reports
+      cancelAnimationFrame(looking)
+      looking = requestAnimationFrame(() => {
+        const under = drag ? -1 : at(event)
+        if (under === hovered) return
+        hovered = under
+        canvas.title = parts[hovered]?.name ?? ''
+        draw()
+      })
+      return
     }
     const [dx, dy] = [event.clientX - drag.x, event.clientY - drag.y]
     if (!drag.moved && Math.hypot(dx, dy) < 4) return
@@ -108,6 +116,7 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
   canvas.addEventListener('pointerup', drop)
   canvas.addEventListener('pointercancel', drop)
   canvas.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(looking)
     hovered = -1
     draw()
   })
@@ -154,6 +163,7 @@ export function robot3d(box: HTMLElement, { words: options }: Visual, world: Wor
     dispose() {
       disposed = true
       latest = Infinity
+      cancelAnimationFrame(looking)
       window.clearTimeout(timer)
       stopCode()
       stopTheme()

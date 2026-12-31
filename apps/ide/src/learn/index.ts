@@ -39,7 +39,7 @@ const STYLE = `
 .lesson ol, .lesson ul { padding-left: 22px; }
 .lesson h1 { font-size: 1.35em; margin: 0 0 8px; }
 .lesson pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
-.lesson code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; }
+.lesson code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; overflow-wrap: anywhere; }
 .lesson .lesson-where { color: var(--vscode-descriptionForeground); font-size: 0.9em; margin-bottom: 8px; }
 .lesson .lesson-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .lesson button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; font: inherit; }
@@ -262,6 +262,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
     const PACKAGE = /^package\s+[\w.]+\s*;/m
     const backup = api.Uri.joinPath(folder.uri, 'lesson-backup')
     let first: vscode.Uri | undefined
+    const changes: { uri: vscode.Uri; old: string | undefined; text: string; backup: string }[] = []
     for (const file of files) {
       const text = entry.checkpoint(file)
       if (text === undefined) continue
@@ -272,14 +273,35 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
       if (handedOut && old === text) continue
       if (!handedOut) first ??= uri
       const ownPackage = handedOut ? undefined : PACKAGE.exec(old ?? '')?.[0]
-      if (old !== undefined) {
+      changes.push({ uri, old, text: ownPackage ? text.replace(PACKAGE, ownPackage) : text, backup: backupName(file) })
+    }
+    // Every backup is made before the first file changes, and a write that fails puts back the ones before it: half of
+    // one program and half of another does not build
+    const written: typeof changes = []
+    try {
+      for (const change of changes) {
+        if (change.old === undefined) continue
         await api.workspace.fs.createDirectory(backup)
         // An earlier backup is the learner's older work, so it is never written over
-        let copy = api.Uri.joinPath(backup, `${backupName(file)}.txt`)
-        for (let n = 2; (await read(copy)) !== undefined; n++) copy = api.Uri.joinPath(backup, `${backupName(file)}.${n}.txt`)
-        await api.workspace.fs.writeFile(copy, new TextEncoder().encode(old))
-      } else await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
-      await api.workspace.fs.writeFile(uri, new TextEncoder().encode(ownPackage ? text.replace(PACKAGE, ownPackage) : text))
+        let copy = api.Uri.joinPath(backup, `${change.backup}.txt`)
+        for (let n = 2; (await read(copy)) !== undefined; n++) copy = api.Uri.joinPath(backup, `${change.backup}.${n}.txt`)
+        await api.workspace.fs.writeFile(copy, new TextEncoder().encode(change.old))
+      }
+      for (const change of changes) {
+        if (change.old === undefined) await api.workspace.fs.createDirectory(api.Uri.joinPath(change.uri, '..'))
+        written.push(change)
+        await api.workspace.fs.writeFile(change.uri, new TextEncoder().encode(change.text))
+      }
+    } catch (error) {
+      let restored = true
+      for (const { uri, old } of written) {
+        const undo = old === undefined ? api.workspace.fs.delete(uri) : api.workspace.fs.writeFile(uri, new TextEncoder().encode(old))
+        await undo.then(undefined, async () => {
+          if ((await read(uri)) !== old) restored = false
+        })
+      }
+      const reason = error instanceof Error ? error.message : String(error)
+      return void api.window.showErrorMessage(plainText(`The lesson's code could not be written. ${restored ? 'Your files are as they were.' : 'Some files may have changed: your own are in the lesson-backup folder.'} ${reason}`))
     }
     if (first) await api.window.showTextDocument(first, { preview: false })
   }

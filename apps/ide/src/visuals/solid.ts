@@ -86,15 +86,22 @@ export function project(matrix: number[], [x, y, z]: Vector): Vector {
 export function pick(matrix: number[], solids: Triangles[], x: number, y: number): number {
   let best = -1
   let nearest = Infinity
+  // The corners of one triangle as project() gives them. The model has over 20,000, so none gets objects of its own
+  const at = new Float64Array(9)
   solids.forEach((triangles, index) => {
     for (let i = 0; i < triangles.length; i += 9) {
-      const [a, b, c] = [0, 3, 6].map((j) => project(matrix, [triangles[i + j], triangles[i + j + 1], triangles[i + j + 2]]))
-      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+      for (let j = 0; j < 9; j += 3) {
+        const [px, py, pz] = [triangles[i + j], triangles[i + j + 1], triangles[i + j + 2]]
+        const size = matrix[3] * px + matrix[7] * py + matrix[11] * pz + matrix[15]
+        for (let row = 0; row < 3; row++) at[j + row] = (matrix[row] * px + matrix[4 + row] * py + matrix[8 + row] * pz + matrix[12 + row]) / size
+      }
+      const [ux, uy, vx, vy] = [at[3] - at[0], at[4] - at[1], at[6] - at[0], at[7] - at[1]]
+      const area = ux * vy - vx * uy
       if (Math.abs(area) < 1e-12) continue
-      const v = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / area
-      const w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / area
+      const v = ((x - at[0]) * vy - vx * (y - at[1])) / area
+      const w = (ux * (y - at[1]) - (x - at[0]) * uy) / area
       if (v < 0 || w < 0 || v + w > 1) continue
-      const depth = a[2] + v * (b[2] - a[2]) + w * (c[2] - a[2])
+      const depth = at[2] + v * (at[5] - at[2]) + w * (at[8] - at[2])
       if (depth < nearest) [nearest, best] = [depth, index]
     }
   })

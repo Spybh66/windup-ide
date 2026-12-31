@@ -22,6 +22,8 @@ const FRAME = /^\s+at (?:[\w.$-]*(?:@[\w.-]+)?\/)*([\w.$]+)\.([\w$<>]+)\(([\w$]+
 const HEADER = /^(.*?Unhandled exception(?: instantiating robot \S+)?:? |Exception in thread "[^"]*" |Caused by: )?((?:[a-z_]\w*\.)+[A-Z][\w$]*)(?:: (.*))?$/
 const EPOCH = /^(?:Warning at \S*Tracer\S*\(Tracer\.java:\d+\): )?\t(.+): (\d+\.\d+)s$/
 const MAX_MESSAGE_LINES = 12
+// Of a line that has not ended. A program can print for hours without a line break
+const MAX_OPEN_LINE = 10_000
 // The first loops are slow while Java warms up, and a busy computer makes one slow now and then. WPILib reports slow
 // loops at most once a second
 const SLOW_REPORTS = 3
@@ -96,7 +98,7 @@ export class RunWatch {
   /** Takes the next output and returns what it shows. A crash is kept for `end`, after the last of its messages. */
   add(text: string): Finding[] {
     const lines = (this.rest + text).split(/\r?\n/)
-    this.rest = lines.pop()!
+    this.rest = lines.pop()!.slice(0, MAX_OPEN_LINE)
     return lines.flatMap((line) => this.line(line))
   }
 
