@@ -42,6 +42,9 @@ export function createBridge({ pollMs = POLL_MS, callMs = CALL_MS } = {}) {
       return new Promise((resolve) => {
         const timer = setTimeout(() => {
           pending.delete(id)
+          // A page that attaches later must not run a call its caller gave up on
+          const at = queued.findIndex((request) => request.id === id)
+          if (at !== -1) queued.splice(at, 1)
           resolve({ id, ok: false, error: 'no page answered. Open the IDE with the devBridge address that serve printed' })
         }, callMs)
         pending.set(id, { resolve, timer })

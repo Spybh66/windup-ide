@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import { test } from 'node:test'
 import { createBridge, createHandler } from './dev-bridge.mjs'
-import { bridgeTarget, dispatch, stringParam } from '../apps/ide/src/devbridge/protocol.ts'
+import { bridgeHost, bridgeTarget, dispatch, stringParam } from '../apps/ide/src/devbridge/protocol.ts'
 
 const TOKEN = 'a'.repeat(32)
 
@@ -57,6 +57,13 @@ test('a call with no page ends with an error', async () => {
   const answer = await bridge.call('ping')
   assert.equal(answer.ok, false)
   assert.match(answer.error, /no page answered/)
+  // A page that attaches afterwards is not handed the call
+  assert.deepEqual(await bridge.poll(true), [])
+})
+
+test('only a site on this computer can be driven', () => {
+  for (const host of ['localhost', '127.0.0.1', '[::1]', 'app.localhost']) assert.equal(bridgeHost(host), true, host)
+  for (const host of ['windup-ide.team3467.workers.dev', 'localhost.example.com', 'example.com']) assert.equal(bridgeHost(host), false, host)
 })
 
 test('the server wants the token and allows the page origin', async () => {

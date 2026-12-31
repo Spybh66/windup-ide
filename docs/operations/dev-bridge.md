@@ -53,6 +53,9 @@ request and posts the result back. `call` hands one request to the server and wa
 - **Whoever has the token has the page.** `vscode.command` can run any workbench command and `fs.write` can
   overwrite any project file, including git commands that push with the signed-in account. Use it on your own
   machine with your own projects.
+- **Only on your own computer.** The page starts the bridge only when it is served from `localhost`, `127.0.0.1`,
+  `[::1]` or a name ending in `.localhost`. The hosted site ignores the address, so a link cannot hand a visitor's
+  project to a program on their computer.
 - **Never in a lesson.** An address with `lesson=` does not start the bridge, and opening a lesson from the command
   palette stops a running bridge until the page is reloaded. A learner's page cannot be driven from outside.
 - **A deployed site needs the browser's permission.** A page from the internet may call 127.0.0.1 only when the
