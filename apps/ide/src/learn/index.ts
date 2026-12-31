@@ -5,6 +5,7 @@ import { stopDevBridge } from '../devbridge'
 import { catalog, findLesson, type CatalogLesson } from './catalog'
 import { gather, projectFile, recordLesson, type LearnHost } from './evidence'
 import { ensureRobotProject } from './project'
+import { plainText } from '../plainText'
 
 const FINISHED_SCHEME = 'frc-lesson-finished'
 
@@ -115,7 +116,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
       (bytes) => new TextDecoder().decode(bytes),
       () => undefined
     )
-    if (own === undefined) return void api.window.showWarningMessage(`The project has no ${file.slice(file.lastIndexOf('/') + 1)} to compare.`)
+    if (own === undefined) return void api.window.showWarningMessage(plainText(`The project has no ${file.slice(file.lastIndexOf('/') + 1)} to compare.`))
     await api.workspace.saveAll(false)
     const PACKAGE = /^package\s+[\w.]+\s*;/m
     const ownPackage = PACKAGE.exec(own)?.[0]
@@ -231,7 +232,7 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
   }
   async function applyProgress(text: string): Promise<void> {
     const result = importProgress(text, catalog().map((entry) => entry.lesson))
-    if ('problem' in result) return void api.window.showErrorMessage(result.problem)
+    if ('problem' in result) return void api.window.showErrorMessage(plainText(result.problem))
     const ids = Object.keys(result.progress)
     if (!ids.length) return void api.window.showWarningMessage('The file has no progress for the lessons of this site.')
     const replaced = ids.filter((id) => stored(id)).length
@@ -242,7 +243,9 @@ export function registerLearn(api: typeof vscode, host: LearnHost): void {
     for (const id of ids) localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(result.progress[id]))
     if (open && result.progress[open.entry.lesson.id]) open = { ...open, progress: result.progress[open.entry.lesson.id], results: [], hints: [] }
     render()
-    void api.window.showInformationMessage(`Loaded the progress of ${ids.length} ${ids.length === 1 ? 'lesson' : 'lessons'}.${result.skipped ? ` ${result.skipped} in the file are not lessons of this site and were left out.` : ''}`)
+    void api.window.showInformationMessage(
+      plainText(`Loaded the progress of ${ids.length} ${ids.length === 1 ? 'lesson' : 'lessons'}.${result.skipped ? ` ${result.skipped} in the file are not lessons of this site and were left out.` : ''}`)
+    )
   }
   function loadProgress(): void {
     const input = document.createElement('input')
