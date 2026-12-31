@@ -102,6 +102,12 @@ test('each check type passes on matching evidence', () => {
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'Thread.sleep', absent: true }, { files }).passed, true)
   assert.equal(evaluate({ type: 'source', file: 'A.java', contains: 'motor.set', absent: true }, { files }).passed, false)
   assert.equal(evaluate({ type: 'console', contains: 'Hello' }, { console: 'Hello robot\n' }).passed, true)
+  const commit = { type: 'git', args: ['log', '--oneline'], matches: '^\\w+ Add a checklist$', label: 'the checklist is in a commit' }
+  const log = { git: { 'log --oneline': 'b2 Raise the voltage\na1 Add a checklist\n' } }
+  assert.equal(evaluate(commit, log).passed, true)
+  assert.equal(evaluate({ ...commit, absent: true }, log).message, 'Not yet: the checklist is in a commit.')
+  assert.match(evaluate(commit, {}).message, /no commit yet/)
+  assert.match(evaluate({ ...commit, args: ['status'] }, {}).message, /git init/)
   assert.equal(evaluate({ type: 'hal', device: 'PWM', id: '0', key: '<speed', op: '>', value: 0 }, { hal: [{ type: 'PWM', device: '0', data: { '<speed': 0.5 } }] }).passed, true)
 })
 

@@ -1,0 +1,312 @@
+{
+  "id": "follow-a-button",
+  "title": "Follow a button through a competition robot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "checkpoint": [
+    "perry/my-trace.txt",
+    "perry/frc/robot/RobotContainer.java",
+    "perry/frc/robot/Ports.java",
+    "perry/frc/robot/commands/FeedCommands.java",
+    "perry/frc/robot/subsystems/shooter/ShooterSuperstructure.java",
+    "perry/frc/robot/subsystems/tower/Tower.java",
+    "perry/frc/robot/subsystems/tower/TowerConstants.java",
+    "perry/frc/lib/actuators/Actuator.java",
+    "perry/frc/lib/io/motor/MotorIOTalonFX.java"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "A big program, one button",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "map",
+      "title": "Where things are",
+      "text": "steps/map.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "You want to change how fast the tower's motor may turn on this robot. Where do you look first?",
+          "choices": [
+            "`frc/lib`",
+            "`frc/robot/subsystems/tower`",
+            "`frc/robot/commands`"
+          ],
+          "answer": 1,
+          "why": "Right. Everything about one mechanism is in its own folder, and its numbers are in the file that ends in `Constants`."
+        }
+      ]
+    },
+    {
+      "id": "button",
+      "title": "Start at the button",
+      "text": "steps/button.md",
+      "hints": [
+        "Find `configureDriverBindings` in `RobotContainer.java`. The comment above the line says Right trigger.",
+        "The line is `bindShot(controller.rightTrigger(), aimedShot());`. The second value makes the command.",
+        "On line 1 of my-trace.txt, write `aimedShot` after the colon."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/RobotContainer.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/my-trace.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "perry/my-trace.txt",
+          "matches": "The method in RobotContainer that makes the command:[ \\t]*aimedShot",
+          "label": "line 1 names the method that makes the command"
+        },
+        {
+          "type": "question",
+          "question": "The driver lets go of the right trigger. What runs then?",
+          "choices": [
+            "Nothing, the motors go on turning",
+            "`stopShooting()`",
+            "`aimedShot()` once more"
+          ],
+          "answer": 1,
+          "why": "Right. `bindShot` adds `.onFalse(stopShooting())` to every shot button."
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "title": "Commands that run inside a command",
+      "text": "steps/fork.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "What would happen without the `c.park()` at the end of `aimedShot`?",
+          "choices": [
+            "The command would end at once after the feeding starts, and the forked commands would be canceled",
+            "The robot would shoot faster",
+            "The tower would never start"
+          ],
+          "answer": 0,
+          "why": "Right. Forked commands live only as long as the command that forked them. `c.park()` keeps it running until the driver lets go."
+        }
+      ]
+    },
+    {
+      "id": "priority",
+      "title": "Which command wins",
+      "text": "steps/priority.md",
+      "hints": [
+        "`unjam` is near the end of `RobotContainer.java`. Which mechanisms does it use, and does it have a priority of its own?"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The driver is shooting with the right trigger and presses D-pad down, which is bound to `unjam()`. What happens?",
+          "choices": [
+            "`unjam` takes the tower, because it was pressed last",
+            "The shot goes on, and `unjam` does not start",
+            "Both run the tower at the same time"
+          ],
+          "answer": 1,
+          "why": "Right. `unjam` needs the tower and the indexer, and the shot that has them outranks it."
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "title": "Wait until the shot is ready",
+      "text": "steps/feed.md",
+      "hints": [
+        "The last line of `feedWhenReady` forks `shoot(tower, indexer)`. That method is higher up in the same file.",
+        "It runs `tower.shoot()` and `indexer.shoot()`. Line 2 asks for the one that belongs to the tower: `shoot`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/commands/FeedCommands.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/frc/robot/subsystems/shooter/ShooterSuperstructure.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/my-trace.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "perry/my-trace.txt",
+          "matches": "The Tower method that FeedCommands starts to feed fuel:[ \\t]*(?:tower\\s*\\.\\s*)?shoot\\b(?!er)",
+          "label": "line 2 names the Tower method"
+        },
+        {
+          "type": "question",
+          "question": "The flywheel is up to speed, but the robot does not face the target yet. Does the tower feed?",
+          "choices": [
+            "Yes, the flywheel is what matters",
+            "No, both have to be true"
+          ],
+          "answer": 1,
+          "why": "Right. `readyToShootAtCurrentTarget` joins the two with `&&`, so the robot waits for both."
+        }
+      ]
+    },
+    {
+      "id": "tower",
+      "title": "A mechanism you can read",
+      "text": "steps/tower.md",
+      "hints": [
+        "In `shoot()`, the amps come from `SHOOT_TORQUE_CURRENT`. That constant is near the top of the file.",
+        "The second value of `new LoggedTunableNumber(...)` is the number: 40.0."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/subsystems/tower/Tower.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/my-trace.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "perry/my-trace.txt",
+          "matches": "The amps the tower motor is given:[ \\t]*40(?:\\.0)?(?![\\d.])",
+          "label": "line 3 has the amps of the tower motor"
+        }
+      ]
+    },
+    {
+      "id": "actuator",
+      "title": "The layer in between",
+      "text": "steps/actuator.md",
+      "hints": [
+        "Look at `get()` at the end of `TowerConstants.java`, at the line that starts with `case REAL`.",
+        "`FlywheelActuatorReal` is the layer in between. The object made inside its brackets talks to the motor: `MotorIOTalonFX`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/subsystems/tower/TowerConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/frc/lib/actuators/Actuator.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/my-trace.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "perry/my-trace.txt",
+          "matches": "The class that talks to the motor on a real robot:[ \\t]*MotorIOTalonFX(?!Sim)",
+          "label": "line 4 names the class for the real motor"
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "title": "The end of the trail",
+      "text": "steps/motor.md",
+      "hints": [
+        "`Ports.java` has a line for the tower: `new CAN(20, ...)`. The first value is the CAN ID."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/lib/io/motor/MotorIOTalonFX.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/frc/robot/Ports.java"
+        },
+        {
+          "type": "open",
+          "file": "perry/my-trace.txt"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "perry/my-trace.txt",
+          "matches": "The CAN ID of the tower motor:[ \\t]*20(?!\\d)",
+          "label": "line 5 has the CAN ID of the tower motor"
+        }
+      ]
+    },
+    {
+      "id": "alone",
+      "title": "Follow one by yourself",
+      "text": "steps/alone.md",
+      "hints": [
+        "In `configureDriverBindings`, look for `dpadDown`. It is bound to `unjam()`, further down in the same file.",
+        "`unjam()` runs three commands at once. One of them is `tower.eject()`. Find `eject()` in `Tower.java`.",
+        "`eject()` uses `EJECT_TORQUE_CURRENT`, which is near the top of `Tower.java`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "perry/frc/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The driver holds D-pad down, and nothing else is running. What does the tower motor get?",
+          "choices": [
+            "40 amps",
+            "-40 amps",
+            "0 amps"
+          ],
+          "answer": 1,
+          "why": "Right. `dpadDown`, `unjam()`, `tower.eject()`, `EJECT_TORQUE_CURRENT`: -40 amps, which turns the tower backward."
+        },
+        {
+          "type": "question",
+          "question": "Which three mechanisms does that button run?",
+          "choices": [
+            "Intake, indexer and tower",
+            "Drive, shooter and tower",
+            "Intake, hood and shooter"
+          ],
+          "answer": 0,
+          "why": "Right. `unjam()` joins `intake.ejectRoller()`, `indexer.eject()` and `tower.eject()` with `Command.parallel`."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -65,6 +65,9 @@ test('the live rollers need both motors', () => {
   const volts = [topic('/AdvantageKit/Fuel/Launcher/Volts', 'double', 10), topic('/AdvantageKit/Fuel/Feeder/Volts', 'double', -12)]
   assert.equal(readRollers(new Map(volts.slice(0, 1))), undefined)
   assert.deepEqual(readRollers(new Map([...volts, topic('/AdvantageKit/Fuel/Feeder/VelocityRotationsPerSecond', 'double', -40)])), { launcherVolts: 10, feederVolts: -12, launcherRotationsPerSecond: 0, feederRotationsPerSecond: -40 })
+  // A program that works the numbers out itself logs them as outputs
+  const outputs = [topic('/AdvantageKit/RealOutputs/Fuel/Launcher/Volts', 'double', 9), topic('/AdvantageKit/RealOutputs/Fuel/Feeder/Volts', 'double', 8)]
+  assert.deepEqual(readRollers(new Map(outputs)), { launcherVolts: 9, feederVolts: 8, launcherRotationsPerSecond: 0, feederRotationsPerSecond: 0 })
   assert.deepEqual([0, 0.1, 40, -40, 500].map(drawnTurns), [0, 0, 1.3, -1.3, 1.5])
 })
 

@@ -430,7 +430,10 @@ export function registerLearn(api: typeof vscode, host: LearnHost, sources: Sour
       if (children.length) root.append(element)
     }
 
-    row(...(step.actions ?? []).map((action) => button(actionLabel(action), () => act(action))))
+    const actions = step.actions ?? []
+    // With several files to show, each button names its own
+    const several = actions.filter((action) => action.type === 'open').length > 1
+    row(...actions.map((action) => button(several && action.type === 'open' ? `Show ${action.file.slice(action.file.lastIndexOf('/') + 1)}` : actionLabel(action), () => act(action))))
     if (progress.step === 0 && lesson.checkpoint?.length && api.workspace.workspaceFolders?.length) row(button("Start with this lesson's code", useCheckpoint))
 
     for (const [index, item] of (step.checks ?? []).entries()) {

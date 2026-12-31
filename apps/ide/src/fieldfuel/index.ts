@@ -2,7 +2,7 @@ import type * as vscode from 'vscode'
 import { SIM_HOST_GLOBAL, type Nt4Server, type SimHost } from '@frc-dev-wasm/runtime'
 import { decodeStruct } from '@frc-dev-wasm/learn'
 import { FieldFuel, ORIGIN } from './core'
-import { DEFAULT_TOPICS } from './topics.ts'
+import { DEFAULT_TOPICS, rollerValue } from './topics.ts'
 
 // Runs the fuel on the field beside a simulation. It reads the robot's pose and rollers from NetworkTables, as a
 // dashboard would, and publishes the fuel there, so the robot program needs no code for it.
@@ -56,10 +56,7 @@ export function registerFieldFuel(api: typeof vscode): void {
       const seconds = (now - last) / 1000
       last = now
       const values = new Map(nt.getTopics().map((topic) => [topic.name, topic]))
-      const number = (name: string) => {
-        const value = values.get(name)?.value
-        return typeof value === 'number' ? value : 0
-      }
+      const number = (name: string) => rollerValue((topic) => values.get(topic)?.value, name) ?? 0
       const topic = values.get(topics.pose)
       const pose = topic?.value instanceof Uint8Array ? decodeStruct(topic.type, topic.value) : undefined
       if (!pose || !('radians' in pose)) return

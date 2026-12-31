@@ -1,0 +1,439 @@
+{
+  "id": "shoot-from-anywhere",
+  "title": "Shot tables: launch from anywhere",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "java-for-team-code"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/commands/ShotCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/ShotPoint.java",
+    "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "One speed is not enough",
+      "text": "steps/start.md"
+    },
+    {
+      "id": "goal",
+      "title": "Which hub is ours?",
+      "text": "steps/goal.md",
+      "hints": [
+        "The constant is `RED_GOAL`, and the method that chooses is `goal()`.",
+        "In `DriveCommands.java`, `FieldConstants.GOAL.minus` becomes `FieldConstants.goal().minus`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/FieldConstants.java"
+        },
+        {
+          "type": "insert",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "after": "package first.robot;",
+          "text": "\nimport static org.wpilib.units.Units.Meters;\n\nimport frc.robot.GlobalPoseEstimator;\nimport org.wpilib.driverstation.Alliance;\nimport org.wpilib.driverstation.MatchState;\nimport org.wpilib.units.measure.Distance;"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "Translation2d\\s+RED_GOAL\\s*=\\s*new\\s+Translation2d\\s*\\(\\s*3\\.645\\s*,\\s*0\\.0\\s*\\)\\s*;",
+          "label": "the red hub has a name"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "MatchState\\s*\\.\\s*getAlliance\\s*\\(\\s*\\)\\s*\\.\\s*orElse\\s*\\(\\s*Alliance\\s*\\.\\s*RED\\s*\\)\\s*=\\s*=\\s*Alliance\\s*\\.\\s*BLUE\\s*;",
+          "label": "the program asks for its alliance"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "return\\s+new\\s+Translation2d\\s*\\(\\s*-\\s*place\\s*\\.\\s*getX\\s*\\(\\s*\\)\\s*,\\s*-\\s*place\\s*\\.\\s*getY\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "a place can be flipped to the other side"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "FieldConstants\\s*\\.\\s*goal\\s*\\(\\s*\\)\\s*\\.\\s*minus\\s*\\(\\s*pose\\s*\\.\\s*getTranslation\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the robot aims at its own hub"
+        },
+        {
+          "type": "question",
+          "question": "The red alliance picks up fuel at x 7, y -2. Where is the same place for blue?",
+          "choices": [
+            "x -7, y 2",
+            "x -7, y -2",
+            "x 7, y 2"
+          ],
+          "answer": 0,
+          "why": "Right. Half a turn changes the sign of both. Changing only x would be a mirror, and this field is turned."
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "A distance with a unit",
+      "text": "steps/distance.md",
+      "hints": [
+        "The four lines to replace start with `double meters =`.",
+        "A static import goes at the top, under the `package` line: `import static org.wpilib.units.Units.Meters;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/FieldConstants.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "public\\s+static\\s+Distance\\s+distanceToGoal\\s*\\(\\s*\\)",
+          "label": "there is a method for the distance to our hub"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "Meters\\s*\\.\\s*of\\s*\\(\\s*pose\\s*\\.\\s*getTranslation\\s*\\(\\s*\\)\\s*\\.\\s*getDistance\\s*\\(\\s*goal\\s*\\(\\s*\\)\\s*\\)\\s*\\)\\s*;",
+          "label": "the distance has a unit"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Distance\\s+distance\\s*=\\s*FieldConstants\\s*\\.\\s*distanceToGoal\\s*\\(\\s*\\)\\s*;",
+          "label": "Robot uses it"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "between",
+      "title": "The speeds in between",
+      "text": "steps/between.md",
+      "hints": [
+        "`SPEEDS` and the `static` block go after the list, because they use it.",
+        "The import for Robot.java is `import static org.wpilib.units.Units.RotationsPerSecond;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java"
+        },
+        {
+          "type": "insert",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "after": "package first.robot.subsystems.fuel;",
+          "text": "\nimport static org.wpilib.units.Units.Meters;\nimport static org.wpilib.units.Units.RotationsPerSecond;\n\nimport org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;\nimport org.wpilib.units.measure.AngularVelocity;\nimport org.wpilib.units.measure.Distance;"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "SPEEDS\\s*\\.\\s*put\\s*\\(\\s*point\\s*\\.\\s*meters\\s*\\(\\s*\\)\\s*,\\s*point\\s*\\.\\s*rotationsPerSecond\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "every point is in the map"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "public\\s+static\\s+AngularVelocity\\s+speedFor\\s*\\(\\s*Distance\\s+distance\\s*\\)",
+          "label": "the table gives a speed for any distance"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/ShotTable.java",
+          "matches": "public\\s+static\\s+boolean\\s+inRange\\s*\\(\\s*Distance\\s+distance\\s*\\)",
+          "label": "the table says when it is out of range"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "ShotTable\\s*\\.\\s*speedFor\\s*\\(\\s*distance\\s*\\)\\s*\\.\\s*in\\s*\\(\\s*RotationsPerSecond\\s*\\)\\s*\\)\\s*;",
+          "label": "Robot logs the speed"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The table has 78 for 4.0 meters and 81.5 for 4.5 meters. What speed does it give for 4.25 meters?",
+          "choices": [
+            "78",
+            "79.75",
+            "81.5"
+          ],
+          "answer": 1,
+          "why": "Right. Halfway between the distances is halfway between the speeds."
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "title": "A launcher that takes any speed",
+      "text": "steps/fuel.md",
+      "hints": [
+        "Work from top to bottom: imports, the field, the three methods, then `hold`, `spinUp` and `launch`.",
+        "In `launch`, `runLauncher(speed.get())` comes before the loop too. The launcher must have its target before you ask if it is there.",
+        "If the build says a double cannot be converted to AngularVelocity, a call of `runLauncher` still hands over a plain number."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "private\\s+void\\s+runLauncher\\s*\\(\\s*AngularVelocity\\s+target\\s*\\)",
+          "label": "the launcher takes a speed with a unit"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "launcher\\s*\\.\\s*getVelocity\\s*\\(\\s*\\)\\s*\\.\\s*isNear\\s*\\(\\s*launcherTarget\\s*,\\s*tolerance\\s*\\)\\s*;",
+          "label": "at speed means the speed it was asked for"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+spinUp\\s*\\(\\s*Supplier\\s*<\\s*AngularVelocity\\s*>\\s*speed\\s*\\)",
+          "label": "spinUp takes a speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+launch\\s*\\(\\s*Supplier\\s*<\\s*AngularVelocity\\s*>\\s*speed\\s*\\)",
+          "label": "launch takes a speed"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "title": "A shot for this distance",
+      "text": "steps/shot.md",
+      "hints": [
+        "The two calls that change are `fuel.spinUp()` and `fuel.launch()`. Both get `speed`.",
+        "`c.yield();` goes between the fork and `c.waitUntil(ready);`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java"
+        },
+        {
+          "type": "insert",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "after": "package first.robot.commands;",
+          "text": "\nimport first.robot.FieldConstants;\nimport first.robot.subsystems.fuel.ShotTable;\nimport java.util.function.Supplier;\nimport org.wpilib.units.measure.AngularVelocity;"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "\\(\\s*\\)\\s*->\\s*ShotTable\\s*\\.\\s*speedFor\\s*\\(\\s*FieldConstants\\s*\\.\\s*distanceToGoal\\s*\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the speed comes from the table"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "fuel\\s*\\.\\s*spinUp\\s*\\(\\s*speed\\s*\\)\\s*\\)\\s*;",
+          "label": "the launcher spins up to that speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "c\\s*\\.\\s*yield\\s*\\(\\s*\\)\\s*;",
+          "label": "the shot gives the trigger a loop"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/ShotCommands.java",
+          "matches": "c\\s*\\.\\s*await\\s*\\(\\s*fuel\\s*\\.\\s*launch\\s*\\(\\s*speed\\s*\\)\\s*\\)\\s*;",
+          "label": "the launch uses that speed"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\.\\s*and\\s*\\(\\s*\\(\\s*\\)\\s*->\\s*ShotTable\\s*\\.\\s*inRange\\s*\\(\\s*FieldConstants\\s*\\.\\s*distanceToGoal\\s*\\(\\s*\\)\\s*\\)\\s*\\)\\s*;",
+          "label": "a shot out of range waits"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "far",
+      "title": "From near and from far",
+      "text": "steps/far.md",
+      "hints": [
+        "Select Show the file: `Shot/Meters` in Robot.java shows the distance. For the far shot it has to be between 4 and 5.3.",
+        "For the near shot it has to be below 3.1. Let go of P in between, so you can see the speed change.",
+        "If the robot is too close to back away again, select Simulate to start from the middle."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "fuel"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/LauncherTarget",
+          "op": ">",
+          "value": 78,
+          "label": "the launcher was asked for more from far away"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Shot/Step",
+          "op": "==",
+          "value": "Launching",
+          "label": "the robot launched"
+        },
+        {
+          "type": "nt",
+          "topic": "/FieldFuel/ScoredRed",
+          "op": ">",
+          "value": 0,
+          "label": "fuel fell into the red hub"
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "title": "Play for blue",
+      "text": "steps/blue.md",
+      "hints": [
+        "The Alliance station list is in the Driver Station panel, and it works only while a simulation runs.",
+        "Hold P for about five seconds. The robot has to turn half a turn before it launches."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "fuel"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/FieldFuel/ScoredBlue",
+          "op": ">",
+          "value": 0,
+          "label": "fuel fell into the blue hub"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

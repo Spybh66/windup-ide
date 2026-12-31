@@ -30,7 +30,7 @@ import { createSources } from '../robotmap/sources'
 import { LIVE_PROPERTIES, registerLiveValues } from '../livevalues'
 import { copyProjectLink, watchProjectLinks } from './shareLink'
 import { exportProjectAsZip, importProjectFromZip } from './zip'
-import { realGitFolder } from '../workspace'
+import { realGitFolder, workspaceFolder } from '../workspace'
 import { registerGitHubSessions } from '../git/githubSessions'
 import { registerVscodeGit, vscodeGitBuilt } from '../git/vscodeGit'
 import { registerVscodeWpilib, type VscodeWpilib } from './vscodeWpilib'
@@ -319,6 +319,7 @@ export async function registerFrcExtension(createServices: FrcServicesFactory, v
           }
         }),
       simulate: () => services.simulate(),
+      git: (args) => host.git(args, workspaceFolder.path),
       showLayout: showAdvantageScopeLayout
     },
     sources
