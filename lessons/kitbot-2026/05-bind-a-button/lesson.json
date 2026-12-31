@@ -1,0 +1,267 @@
+{
+  "id": "bind-a-button",
+  "title": "Triggers: bind a button",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "a-mechanism-and-its-first-command"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "From a button to a command",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "build",
+      "title": "Build the mechanism",
+      "text": "steps/build.md",
+      "hints": [
+        "The two `import` lines go in RobotContainer.java, after the `package first.robot;` line and above the two imports that are there.",
+        "The variable goes under the `drive` line: `private final Fuel fuel = FuelConstants.get();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "import\\s+first\\.robot\\.subsystems\\.fuel\\.Fuel\\s*;",
+          "label": "RobotContainer imports Fuel"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Fuel\\s+fuel\\s*=\\s*FuelConstants\\s*\\.\\s*get\\(\\s*\\)\\s*;",
+          "label": "a Fuel object named fuel is built"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "gamepad",
+      "title": "Add the driver's controller",
+      "text": "steps/gamepad.md",
+      "hints": [
+        "The import is `import org.wpilib.command3.button.CommandGamepad;`",
+        "The variable goes under the `fuel` line: `private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "CommandGamepad\\s+driver\\s*=\\s*new\\s+CommandGamepad\\(\\s*Constants\\s*\\.\\s*DRIVER_PORT\\s*\\)\\s*;",
+          "label": "a CommandGamepad named driver is made on the driver port"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "title": "Bind the intake",
+      "text": "steps/bind.md",
+      "hints": [
+        "`private void configureBindings() {}` is on one line. Put the new line between its `{` and `}`, on a line of its own.",
+        "The line is `driver.leftBumper().whileTrue(fuel.intake());`",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold O for a second, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*leftBumper\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*fuel\\s*\\.\\s*intake\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the left bumper is bound to the intake command"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 9,
+          "label": "the launcher roller ran while the bumper was held"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": "<",
+          "value": -11,
+          "label": "the feeder roller carried fuel toward the hopper"
+        },
+        {
+          "type": "question",
+          "question": "You want the intake to run while the left trigger is held, and not the left bumper. Which part of the line has to change?",
+          "choices": [
+            "`driver.leftBumper()`",
+            "`whileTrue(...)`",
+            "`fuel.intake()`"
+          ],
+          "answer": 0,
+          "why": "Right. That part says what to watch. The command and the rule for starting and stopping it stay the same."
+        }
+      ]
+    },
+    {
+      "id": "eject",
+      "title": "Write and bind your own command",
+      "text": "steps/eject.md",
+      "hints": [
+        "In Fuel.java, copy the whole `intake` method, paste it under itself, and change the copy: the name `eject`, a `-` before each `FuelConstants`, and `\"Eject\"`.",
+        "The binding in RobotContainer.java is `driver.faceDown().whileTrue(fuel.eject());`",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold J for a second, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+eject\\(\\s*\\)",
+          "label": "Fuel has a method named eject that gives back a Command"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\.\\s*named\\(\\s*\"Eject\"\\s*\\)",
+          "label": "the command is named Eject"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*faceDown\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*fuel\\s*\\.\\s*eject\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the bottom face button is bound to the eject command"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": "<",
+          "value": -9,
+          "label": "the launcher roller ran backward while the button was held"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 11,
+          "label": "the feeder roller pushed fuel back out"
+        },
+        {
+          "type": "question",
+          "question": "You write `eject` and forget the `-` in front of `FuelConstants.INTAKE_FEEDER_VOLTS`. The project builds. What do the rollers do while J is held?",
+          "choices": [
+            "Both turn the eject way, but slower",
+            "Neither turns, because the two voltages cancel out",
+            "The intake rollers push out, and the feeder still turns the intake way"
+          ],
+          "answer": 2,
+          "why": "Right. Each motor does what its own line says. Only the launcher line has a minus sign, so only that motor turns the other way."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

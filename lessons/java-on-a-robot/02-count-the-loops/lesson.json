@@ -1,0 +1,56 @@
+{
+  "id": "count-the-loops",
+  "title": "Variables: count the loops",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["hello-robot"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "Why a robot needs memory", "text": "steps/why.md" },
+    {
+      "id": "declare",
+      "title": "Make a variable",
+      "text": "steps/declare.md",
+      "hints": [
+        "The line goes right after `public class Robot extends TimedRobot {`, before any block starts.",
+        "The whole line is `int loops = 0;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bint\\s+loops\\s*(=\\s*0\\s*)?;" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "add-one",
+      "title": "Add one, every loop",
+      "text": "steps/add-one.md",
+      "hints": [
+        "Find `public void robotPeriodic() {}` and put the new line between its `{` and `}`.",
+        "It becomes `public void robotPeriodic() { loops = loops + 1; }`."
+      ],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*=\\s*loops\\s*\\+\\s*1\\s*;|loops\\s*\\+=\\s*1\\s*;|loops\\+\\+\\s*;|\\+\\+loops\\s*;" },
+        { "type": "compiles" },
+        {"type": "question", "question": "`loops` holds 7. The line `loops = loops + 1;` runs two times. What does `loops` hold?", "choices": ["7", "8", "9", "2"], "answer": 2, "why": "Each run takes the value in the box, adds one and puts it back: 7 becomes 8, then 8 becomes 9."}
+      ]
+    },
+    {
+      "id": "print-seconds",
+      "title": "Print once each second",
+      "text": "steps/print-seconds.md",
+      "hints": [
+        "The `if` line goes inside `robotPeriodic`, after the line that adds one.",
+        "The block reads `{ loops = loops + 1; if (loops % 50 == 0) { System.out.println(\"Seconds: \" + loops / 50); } }`.",
+        "Simulate and wait until the terminal shows `Seconds: 3`."
+      ],
+      "actions": [{ "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "loops\\s*%\\s*50\\s*==\\s*0" },
+        { "type": "console", "contains": "Seconds: 3" },
+        {"type": "question", "question": "`loops` is 125. What does `if (loops % 50 == 0)` do?", "choices": ["It runs the block and prints 2", "It runs the block and prints 2.5", "It skips the block"], "answer": 2, "why": "125 divided by 50 leaves a remainder of 25. That is not 0, so the block does not run."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

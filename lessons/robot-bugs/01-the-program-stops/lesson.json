@@ -1,0 +1,108 @@
+{
+  "id": "the-program-stops",
+  "title": "The program stops: read a crash",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
+      "checks": [
+        {
+          "type": "console",
+          "contains": "NullPointerException",
+          "label": "you saw the robot program stop"
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Read the crash",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "Which variable was `null` when the program stopped?",
+          "choices": [
+            "driver",
+            "throttle",
+            "intakeMotor"
+          ],
+          "answer": 2,
+          "why": "Right. `intakeMotor` held no object when `teleopPeriodic` used it."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Find the reason",
+      "text": "steps/fix.md",
+      "hints": [
+        "There are two lines that look alike: `private PWMSparkMax intakeMotor;` and the line in the constructor. What is the difference between giving a variable a value and making a new variable?",
+        "A type in front of a name makes a **new** variable. The constructor makes a second variable called `intakeMotor`, which is gone when the constructor ends. The first one never gets a value.",
+        "In the constructor, take out the type, so the line reads `intakeMotor = new PWMSparkMax(2);`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": ">",
+          "value": 0.5,
+          "label": "the intake ran while the bumper was held"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": "==",
+          "value": 0,
+          "latest": true,
+          "label": "the intake stopped when you let go"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+Let the page that embeds AdvantageScope connect it, load a layout and set first-run preferences with postMessage. Same origin and direct parent only.
+
+--- a/src/main/lite/main.ts
++++ b/src/main/lite/main.ts
+@@ -404,6 +404,37 @@ async function initHub() {
+   if (state !== null) sendMessage(hubPort, "restore-state", state);
+   sendMessage(hubPort, "show-when-ready");
+ 
++  // Host control: the same-origin page that embeds AdvantageScope drives it with postMessage
++  window.addEventListener("message", (event) => {
++    if (event.origin !== window.location.origin || event.source !== window.parent) return;
++    let message = event.data;
++    if (message === null || typeof message !== "object" || message.target !== "advantagescope") return;
++    switch (message.type) {
++      case "connect":
++        sendMessage(hubPort, "start-live", "robot");
++        break;
++      case "load-layout":
++        if (message.state !== null && typeof message.state === "object") {
++          sendMessage(hubPort, "restore-state", message.state);
++        }
++        break;
++      case "default-preferences": {
++        // Applies only until the user has saved preferences of their own
++        if (localStorage.getItem(LocalStorageKeys.PREFS) !== null) break;
++        let hostPrefs = Object.assign({}, DEFAULT_PREFS);
++        if (message.preferences !== null && typeof message.preferences === "object") {
++          mergePreferences(hostPrefs, message.preferences);
++        }
++        localStorage.setItem(LocalStorageKeys.PREFS, JSON.stringify(hostPrefs));
++        sendMessage(hubPort, "set-preferences", hostPrefs);
++        break;
++      }
++    }
++  });
++  if (window.parent !== window) {
++    window.parent.postMessage({ source: "advantagescope", type: "ready" }, window.location.origin);
++  }
++
+   // Add cursor event handlers
+   HUB_FRAME.contentWindow?.addEventListener("contextmenu", (event) => {
+     event.preventDefault();

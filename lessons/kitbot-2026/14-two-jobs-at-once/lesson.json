@@ -1,0 +1,258 @@
+{
+  "id": "two-jobs-at-once",
+  "title": "Parallel: two jobs at once",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "hold-your-ground"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Waiting wastes a match",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "spin-up",
+      "title": "A command that gets ready",
+      "text": "steps/spin-up.md",
+      "hints": [
+        "The method goes in Fuel.java, after the `}` that ends `eject` and before `launch`.",
+        "The lambda has three lines: `launcher.setVolts(FuelConstants.LAUNCH_LAUNCHER_VOLTS);`, `feeder.setVolts(FuelConstants.SPIN_UP_FEEDER_VOLTS);` and `c.park();`",
+        "The method ends with `.whenCanceled(this::stop)` and `.named(\"Spin Up\");`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+spinUp\\(\\s*\\)",
+          "label": "Fuel has a method named spinUp that gives back a Command"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\.\\s*named\\(\\s*\"Spin Up\"\\s*\\)",
+          "label": "the command is named Spin Up"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "title": "A race: stop when the first one ends",
+      "text": "steps/race.md",
+      "hints": [
+        "The line to change is in RobotContainer.java, in `getAutonomousCommand`: the `c.await` with `driveToPose` in it.",
+        "It becomes `c.awaitAny(DriveCommands.driveToPose(drive, target), fuel.spinUp());`",
+        "To test: Simulate, Enable autonomous, wait about eight seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "\\w+\\s*\\.\\s*awaitAny\\(\\s*DriveCommands\\s*\\.\\s*driveToPose\\([\\s\\S]*?,\\s*fuel\\s*\\.\\s*spinUp\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the routine drives and spins up at the same time"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "withinSeconds": 1,
+          "label": "the launcher was already spinning in the first second"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the drive ended the race, and the robot launched"
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "title": "A time limit",
+      "text": "steps/limit.md",
+      "hints": [
+        "Add `.withTimeout(Seconds.of(4.0))` straight after `driveToPose(drive, target)`, before the comma.",
+        "The whole line is `c.awaitAny(DriveCommands.driveToPose(drive, target).withTimeout(Seconds.of(4.0)), fuel.spinUp());`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driveToPose\\(\\s*drive\\s*,\\s*target\\s*\\)\\s*\\.\\s*withTimeout\\(\\s*Seconds\\s*\\.\\s*of\\(\\s*4(\\.0)?\\s*\\)\\s*\\)",
+          "label": "the drive gives up after four seconds"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "title": "One button, two mechanisms",
+      "text": "steps/together.md",
+      "hints": [
+        "The binding goes in RobotContainer.java, inside `configureBindings`, after the X stance binding.",
+        "It is `driver.faceUp().whileTrue(Command.parallel(DriveCommands.stopWithX(drive), fuel.launch()).named(\"Launch From X\"));`",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold W for a second, let go, hold I for two seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*faceUp\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*Command\\s*\\.\\s*parallel\\(\\s*DriveCommands\\s*\\.\\s*stopWithX\\(\\s*drive\\s*\\)\\s*,\\s*fuel\\s*\\.\\s*launch\\(\\s*\\)\\s*\\)",
+          "label": "the top face button is bound to two commands at once"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Drive/ModuleFrontLeft/Steer/Position",
+          "op": ">",
+          "value": 0.7,
+          "label": "the wheels turned into the X"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the robot launched"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "title": "Which one to use",
+      "text": "steps/choose.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "In the routine, someone writes `c.awaitAll` where the race has `c.awaitAny`, with the same `driveToPose` and `spinUp`. What happens?",
+          "choices": [
+            "The robot launches as soon as it arrives",
+            "The robot arrives and never launches",
+            "The robot launches before it arrives"
+          ],
+          "answer": 1,
+          "why": "Right. `awaitAll` waits until both have ended, and `spinUp` never ends by itself. The next line is not reached."
+        },
+        {
+          "type": "question",
+          "question": "Which two commands can run side by side?",
+          "choices": [
+            "`fuel.spinUp()` and `fuel.launch()`",
+            "`driveToPose` and `stopWithX`",
+            "`fuel.spinUp()` and `stopWithX`"
+          ],
+          "answer": 2,
+          "why": "Right. One uses the fuel mechanism and the other uses the drive. The other pairs both want the same mechanism."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

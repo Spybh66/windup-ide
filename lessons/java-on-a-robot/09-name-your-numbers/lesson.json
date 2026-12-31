@@ -1,0 +1,72 @@
+{
+  "id": "name-your-numbers",
+  "title": "Constants: name your numbers",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["make-an-object"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java"],
+  "steps": [
+    { "id": "why", "title": "Why numbers get names", "text": "steps/why.md" },
+    {
+      "id": "constant",
+      "title": "Your first constant",
+      "text": "steps/constant.md",
+      "hints": [
+        "The declaration goes in `Battery.java`, right after `public class Battery {` and above `private double volts;`.",
+        "It reads `private static final double LOW_VOLTS = 12.0;`.",
+        "In `isLow`, the line becomes `return volts < LOW_VOLTS;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Battery.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "static\\s+final\\s+double\\s+LOW_VOLTS\\s*=\\s*12(\\.0)?\\s*;", "label": "Battery has the constant LOW_VOLTS" },
+        { "type": "source", "file": "src/main/java/first/robot/Battery.java", "matches": "volts\\s*<\\s*LOW_VOLTS", "label": "isLow compares with LOW_VOLTS" },
+        { "type": "compiles" },
+        {"type": "question", "question": "A method of `Battery` has the line `LOW_VOLTS = 11.5;`. What happens?", "choices": ["The limit is 11.5 from then on", "The limit is 11.5 for that one battery", "The project does not build"], "answer": 2, "why": "`final` means the value can never be changed, and Java refuses to build code that tries."}
+      ]
+    },
+    {
+      "id": "shared",
+      "title": "A class of constants",
+      "text": "steps/shared.md",
+      "hints": [
+        "Select Add the file for me first. `Constants.java` opens.",
+        "The line goes between `public class Constants {` and the closing `}`: `public static final double LOOPS_PER_SECOND = 50.0;`."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/Constants.java", "from": "starter/Constants.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Constants.java", "matches": "public\\s+static\\s+final\\s+double\\s+LOOPS_PER_SECOND\\s*=\\s*50\\.0\\s*;", "label": "Constants has LOOPS_PER_SECOND, a double of 50.0" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use a constant from another file",
+      "text": "steps/use.md",
+      "hints": [
+        "The line to change is in `Robot.java`, inside `toSeconds`: `return loopCount / 50.0;`.",
+        "It becomes `return loopCount / Constants.LOOPS_PER_SECOND;`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "/\\s*Constants\\s*\\.\\s*LOOPS_PER_SECOND", "label": "toSeconds divides by Constants.LOOPS_PER_SECOND" },
+        { "type": "console", "contains": "75 loops in seconds: 1.5", "label": "the robot printed \"75 loops in seconds: 1.5\"" }
+      ]
+    },
+    {
+      "id": "private-constructor",
+      "title": "Nobody needs a Constants object",
+      "text": "steps/private-constructor.md",
+      "hints": [
+        "The line goes in `Constants.java`, under the constant and before the last `}`.",
+        "The whole line is `private Constants() {}`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Constants.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Constants.java", "matches": "private\\s+Constants\\s*\\(\\s*\\)\\s*\\{\\s*\\}", "label": "the constructor of Constants is private" },
+        { "type": "compiles" },
+        {"type": "question", "question": "With the `private` constructor in place, which line in `Robot.java` still builds?", "choices": ["Constants c = new Constants();", "double rate = Constants.LOOPS_PER_SECOND;", "Constants.LOOPS_PER_SECOND = 100.0;"], "answer": 1, "why": "Reading a `public static` value needs no object. Making an object and changing a `final` value are both refused."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

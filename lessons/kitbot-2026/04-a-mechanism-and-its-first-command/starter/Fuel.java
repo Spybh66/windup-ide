@@ -1,0 +1,37 @@
+package first.robot.subsystems.fuel;
+
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+
+/**
+ * The KitBot's fuel mechanism. The launcher roller pulls fuel in and throws it out. The feeder roller decides
+ * which: turning one way it carries fuel into the hopper, turning the other way it pushes fuel into the launcher.
+ */
+public class Fuel implements Mechanism {
+  private final RollerIO launcher;
+  private final RollerIO feeder;
+  private final RollerInputsAutoLogged launcherInputs = new RollerInputsAutoLogged();
+  private final RollerInputsAutoLogged feederInputs = new RollerInputsAutoLogged();
+
+  public Fuel(RollerIO launcher, RollerIO feeder) {
+    this.launcher = launcher;
+    this.feeder = feeder;
+
+    Scheduler.getDefault().addPeriodic(this::periodic);
+  }
+
+  /** Runs every loop, whether or not a command is using the mechanism. */
+  private void periodic() {
+    launcher.updateInputs(launcherInputs);
+    feeder.updateInputs(feederInputs);
+    Logger.processInputs(FuelConstants.NAME + "/Launcher", launcherInputs);
+    Logger.processInputs(FuelConstants.NAME + "/Feeder", feederInputs);
+  }
+
+  private void stop() {
+    launcher.setVolts(0.0);
+    feeder.setVolts(0.0);
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "id": "the-intake-never-stops",
+  "title": "The intake never stops: what about the other case?",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": ">",
+          "value": 0.5,
+          "latest": true,
+          "forSeconds": 2,
+          "label": "you saw the intake run on by itself"
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Watch a value",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The bumper is released. What does `teleopPeriodic` do to `throttle`?",
+          "choices": [
+            "It sets it to 0",
+            "It sets it to 0.6",
+            "Nothing, so it keeps the value it had"
+          ],
+          "answer": 2,
+          "why": "Right. No line changes it, so it keeps the 0.6 from when the bumper was held."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Say what happens otherwise",
+      "text": "steps/fix.md",
+      "hints": [
+        "Which Java word means \"otherwise\"? You used it in the lesson about decisions.",
+        "An `if` can be followed by `else { ... }`. Its lines run when the condition is false.",
+        "After the `}` of the `if`, add `else { throttle = 0.0; }`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": ">",
+          "value": 0.5,
+          "label": "the intake ran while the bumper was held"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": "==",
+          "value": 0,
+          "latest": true,
+          "label": "the intake stopped when you let go"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

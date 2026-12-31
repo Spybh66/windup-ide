@@ -1,0 +1,72 @@
+{
+  "id": "make-an-object",
+  "title": "Objects: make one with new",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["build-a-class"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java"],
+  "steps": [
+    { "id": "why", "title": "From a description to a thing", "text": "steps/why.md" },
+    {
+      "id": "make",
+      "title": "Make an object with new",
+      "text": "steps/make.md",
+      "hints": [
+        "The line goes in `Robot.java`, inside the `public Robot()` block, under `reportBattery(11.4);`.",
+        "The whole line is `Battery battery = new Battery(11.4);`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "Battery\\s+battery\\s*=\\s*new\\s+Battery\\s*\\(\\s*11\\.4\\s*\\)\\s*;", "label": "a Battery object with 11.4 volts is made" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "Call a method of the object",
+      "text": "steps/ask.md",
+      "hints": [
+        "The print goes under `Battery battery = new Battery(11.4);`.",
+        "The whole line is `System.out.println(\"Main battery low: \" + battery.isLow());`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "battery\\s*\\.\\s*isLow\\s*\\(\\s*\\)", "label": "isLow is called on the battery object" },
+        { "type": "console", "contains": "Main battery low: true", "label": "the robot printed \"Main battery low: true\"" },
+        {"type": "question", "question": "`battery` holds a `Battery` object. Which of these lines in `Robot.java` stops the build?", "choices": ["boolean low = battery.isLow();", "double v = battery.volts;", "Battery other = new Battery(10.0);"], "answer": 1, "why": "`volts` is `private`, so only code inside `Battery` may use it."}
+      ]
+    },
+    {
+      "id": "second",
+      "title": "A second object",
+      "text": "steps/second.md",
+      "hints": [
+        "Both lines go under the print of the main battery.",
+        "They are `Battery spare = new Battery(12.6);` and `System.out.println(\"Spare battery low: \" + spare.isLow());`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "Battery\\s+spare\\s*=\\s*new\\s+Battery\\s*\\(", "label": "a second Battery object named spare is made" },
+        { "type": "console", "contains": "Spare battery low: false", "label": "the robot printed \"Spare battery low: false\"" },
+        {"type": "question", "question": "The code makes `Battery one = new Battery(13.0);` and then `Battery two = new Battery(10.0);`. What does `one.isLow()` give?", "choices": ["true, because 10.0 was set last", "false, because `one` has its own `volts` of 13.0", "Both `true` and `false`"], "answer": 1, "why": "Each object keeps its own copy of the field, so making `two` leaves `one` as it was."}
+      ]
+    },
+    {
+      "id": "tidy",
+      "title": "Clear out the old code",
+      "text": "steps/tidy.md",
+      "hints": [
+        "Search the file for `reportBattery`. Every line the search finds belongs to something that has to go: two calls and one method.",
+        "A method is deleted from its first line, such as `public boolean isLow(double volts) {`, to the `}` that closes it. For `reportBattery` that is the fourth `}` after its first line.",
+        "If the braces no longer match, select Compare with the finished code to see where your file differs."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "contains": "reportBattery", "absent": true, "label": "reportBattery and its calls are out of Robot.java" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "boolean\\s+isLow", "absent": true, "label": "the isLow method is out of Robot.java" },
+        { "type": "compiles" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

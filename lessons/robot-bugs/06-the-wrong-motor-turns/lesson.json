@@ -1,0 +1,126 @@
+{
+  "id": "the-wrong-motor-turns",
+  "title": "The wrong motor turns: when the log looks right",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/Ports.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "3",
+          "key": "<raw",
+          "op": ">",
+          "value": 1700,
+          "sinceEnable": true,
+          "label": "you saw port 3, the launcher, turn with the intake button"
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Do not trust one witness",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "What does the comparison show?",
+          "choices": [
+            "The code gives the intake port 3, and it is wired to port 2",
+            "The code gives the intake port 2, and it is wired to port 3",
+            "Both lists are the same"
+          ],
+          "answer": 0,
+          "why": "Right. The code and the wires do not agree about the intake or the launcher."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Make the two agree",
+      "text": "steps/fix.md",
+      "hints": [
+        "`Robot.java` is right. It asks `Ports` for the numbers.",
+        "In `Ports.java`, two numbers are the wrong way round.",
+        "`INTAKE` is `2` and `LAUNCHER` is `3`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Ports.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "2",
+          "key": "<raw",
+          "op": ">",
+          "value": 1700,
+          "sinceEnable": true,
+          "label": "the intake on port 2 turned"
+        },
+        {
+          "type": "hal",
+          "device": "PWM",
+          "id": "3",
+          "key": "<raw",
+          "op": ">",
+          "value": 1850,
+          "sinceEnable": true,
+          "label": "the launcher on port 3 turned at launch speed"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

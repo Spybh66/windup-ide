@@ -15,7 +15,7 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
   case "$file" in
     # Text only, tested by the checks job, or not part of the IDE
-    *.md | docs/* | LICENSE | renovate.json | packages/proxy/* | apps/about/*) ;;
+    *.md | docs/* | LICENSE | renovate.json | packages/proxy/* | hosting/* | apps/about/*) ;;
     # Run by hand, not in CI (scripts/ci-suites.sh)
     apps/ide/tests/junitTeam.mjs | packages/runtime/test/*) ;;
     # The IDE alone: the workbench, its git, terminal and Copilot, the tools

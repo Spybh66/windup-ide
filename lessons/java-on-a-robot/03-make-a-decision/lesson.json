@@ -1,0 +1,73 @@
+{
+  "id": "make-a-decision",
+  "title": "Decisions: is the battery low?",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["count-the-loops"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "Robots make decisions", "text": "steps/why.md" },
+    {
+      "id": "number",
+      "title": "A number with a decimal point",
+      "text": "steps/number.md",
+      "hints": [
+        "The line goes inside the `public Robot() {` block, after the line that prints `Hello, robot` and before the block's closing `}`.",
+        "The whole line is `double batteryVolts = 11.4;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bdouble\\s+batteryVolts\\s*=\\s*[\\d.]+\\s*;", "label": "a double variable named batteryVolts is declared" },
+        { "type": "compiles" },
+        {"type": "question", "question": "Could a line inside `robotPeriodic` print `batteryVolts`?", "choices": ["Yes, any block can use any variable", "No, `batteryVolts` belongs to the block it is declared in", "Yes, but only while the robot is disabled"], "answer": 1, "why": "`batteryVolts` is declared inside `public Robot()`, so other blocks cannot use it."}
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Ask a yes or no question",
+      "text": "steps/compare.md",
+      "hints": [
+        "Both lines go right under `double batteryVolts = 11.4;`, inside the same block.",
+        "The lines are `boolean batteryLow = batteryVolts < 12.0;` and `System.out.println(\"Battery low: \" + batteryLow);`.",
+        "Select Simulate and wait for the terminal to show `Battery low: true`, then select Check."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bboolean\\s+batteryLow\\s*=\\s*batteryVolts\\s*<\\s*12(\\.0)?\\s*;", "label": "batteryLow holds the answer of batteryVolts < 12.0" },
+        { "type": "console", "contains": "Battery low: true", "label": "the robot printed \"Battery low: true\"" },
+        {"type": "question", "question": "`batteryVolts` is exactly `12.0`. What is the value of `batteryVolts < 12.0`?", "choices": ["true", "false", "12.0"], "answer": 1, "why": "12.0 is not less than 12.0, and a comparison answers only `true` or `false`."}
+      ]
+    },
+    {
+      "id": "if",
+      "title": "Act on the answer",
+      "text": "steps/if.md",
+      "hints": [
+        "The `if` goes under the line that prints `Battery low:`.",
+        "It reads `if (batteryLow) { System.out.println(\"Charge the battery\"); }`.",
+        "Select Simulate again after the change. The check reads what the program printed."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "if\\s*\\(\\s*batteryLow\\s*\\)\\s*\\{", "label": "an if looks at batteryLow" },
+        { "type": "console", "contains": "Charge the battery", "label": "the robot printed \"Charge the battery\"" }
+      ]
+    },
+    {
+      "id": "else",
+      "title": "Otherwise",
+      "text": "steps/else.md",
+      "hints": [
+        "`else {` goes on the same line as the `}` that closes the `if` block: `} else {`.",
+        "The second block is `System.out.println(\"Battery is good\");`, followed by a closing `}`.",
+        "The second block only runs for a voltage of 12 or more. Change the first line to `double batteryVolts = 12.6;` and simulate again."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\}\\s*else\\s*\\{", "label": "the if has an else block" },
+        { "type": "console", "contains": "Battery is good", "label": "the robot printed \"Battery is good\"" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

@@ -266,3 +266,15 @@ test('raw values decode with or without the native base64', () => {
     Uint8Array.fromBase64 = native;
   }
 });
+
+test('a value from the page reaches the robot unless it is kept from it', () => {
+  const server = new Nt4Server();
+  const sent = [];
+  server.attachRobot((message) => sent.push(message));
+  server.publish('/page/a', 'double', 1);
+  const count = sent.length;
+  assert.ok(count > 0);
+  server.publish('/page/b', 'double', 2, { toRobot: false });
+  assert.equal(sent.length, count);
+  assert.equal(server.getTopics().find((topic) => topic.name === '/page/b').value, 2);
+});

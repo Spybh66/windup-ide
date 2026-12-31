@@ -1,0 +1,55 @@
+package first.robot;
+
+import static org.wpilib.units.Units.Seconds;
+
+import first.robot.commands.DriveCommands;
+import first.robot.subsystems.fuel.Fuel;
+import first.robot.subsystems.fuel.FuelConstants;
+import frc.robot.GlobalPoseEstimator;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.DriveConstants;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandGamepad;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+
+/** Builds the mechanisms and says which control runs which command. */
+public class RobotContainer {
+  // The swerve drive is the team's own drive code. It is handed to you: you command it, you do not edit it.
+  private final Drive drive = DriveConstants.get();
+  private final Fuel fuel = FuelConstants.get();
+
+  private final CommandGamepad driver = new CommandGamepad(Constants.DRIVER_PORT);
+
+  public RobotContainer() {
+    // The drive measures how far it moves. It has to be told where it starts.
+    GlobalPoseEstimator.getInstance().resetPose(new Pose2d());
+    configureBindings();
+  }
+
+  private void configureBindings() {
+    // Pushing a stick forward or to the left gives a negative number, so all three are flipped
+    drive.setDefaultCommand(
+        DriveCommands.fieldRelativeDrive(
+            drive, () -> -driver.getLeftY(), () -> -driver.getLeftX(), () -> -driver.getRightX()));
+
+    driver.leftBumper().whileTrue(fuel.intake());
+    driver.rightBumper().whileTrue(fuel.launch());
+    driver.faceDown().whileTrue(fuel.eject());
+  }
+
+  /** Drives one meter forward to the launching spot, then launches the fuel the robot starts with. */
+  public Command getAutonomousCommand() {
+    return Command.noRequirements(
+            c -> {
+              // The target is worked out when autonomous starts, from where the robot is then
+              Pose2d start = GlobalPoseEstimator.getInstance().getEstimatedPose();
+              Pose2d target = start.transformBy(new Transform2d(1.0, 0.0, new Rotation2d()));
+
+              c.await(DriveCommands.driveToPose(drive, target));
+              c.await(fuel.launch().withTimeout(Seconds.of(5.0)));
+            })
+        .named("Drive And Launch");
+  }
+}

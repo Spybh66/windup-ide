@@ -1,0 +1,175 @@
+{
+  "id": "hold-your-ground",
+  "title": "X stance: hold your ground",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "slow-down-to-stop"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Hard to push",
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Why does a robot with its wheels in an X stay where it is?",
+          "choices": [
+            "The motors push back against the other robot",
+            "The wheels point different ways, so some would have to skid sideways",
+            "The wheels are lifted off the floor"
+          ],
+          "answer": 1,
+          "why": "Right. A tire rolls easily along its own direction and grips across it. In an X there is no direction in which all four can roll."
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "title": "Write the command",
+      "text": "steps/command.md",
+      "hints": [
+        "The method goes at the end of DriveCommands.java, after the `}` that ends `driveToPose` and before the last `}` of the file.",
+        "The lambda has two lines: `drive.stopWithX();` and `c.park();`",
+        "After the `})` comes only `.named(\"Stop With X\");`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+Command\\s+stopWithX\\(\\s*Drive\\s+drive\\s*\\)",
+          "label": "DriveCommands has a stopWithX method"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "drive\\s*\\.\\s*stopWithX\\(\\s*\\)\\s*;\\s*\\w+\\s*\\.\\s*park\\(\\s*\\)\\s*;",
+          "label": "the command locks the wheels and parks"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "\\.\\s*named\\(\\s*\"Stop With X\"\\s*\\)",
+          "label": "the command is named Stop With X"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The driver holds the button of this command and pushes the stick forward. What does the robot do?",
+          "choices": [
+            "It drives forward with its wheels in an X",
+            "It switches between the two commands",
+            "It stands still"
+          ],
+          "answer": 2,
+          "why": "Right. The drive runs one command at a time. While the button is held it is this one, so the command that reads the sticks does not run."
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "title": "Give it a button",
+      "text": "steps/bind.md",
+      "hints": [
+        "The line goes in RobotContainer.java, inside `configureBindings`.",
+        "The line is `driver.faceRight().whileTrue(DriveCommands.stopWithX(drive));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*faceRight\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*DriveCommands\\s*\\.\\s*stopWithX\\(\\s*drive\\s*\\)\\s*\\)\\s*;",
+          "label": "the right face button is bound to the X stance"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

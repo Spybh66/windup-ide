@@ -1,0 +1,237 @@
+{
+  "id": "a-command-with-steps",
+  "title": "Sequences: a command with steps",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "field-relative-driving"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "A job with more than one step",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "import",
+      "title": "A length of time",
+      "text": "steps/import.md",
+      "hints": [
+        "The line goes in Fuel.java, on the line after `package first.robot.subsystems.fuel;`, with an empty line before it and after it.",
+        "The line is `import static org.wpilib.units.Units.Seconds;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "import\\s+static\\s+org\\.wpilib\\.units\\.Units\\.Seconds\\s*;",
+          "label": "Fuel imports Seconds"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Write the launch command",
+      "text": "steps/launch.md",
+      "hints": [
+        "The method goes in Fuel.java, after the `}` that ends `eject` and before the last `}` of the file.",
+        "The lambda has five lines: two `setVolts`, `c.wait(...)`, one more `setVolts`, and `c.park();`",
+        "The wait is `c.wait(Seconds.of(FuelConstants.SPIN_UP_SECONDS));`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Command\\s+launch\\(\\s*\\)",
+          "label": "Fuel has a method named launch that gives back a Command"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\w+\\s*\\.\\s*wait\\(\\s*Seconds\\s*\\.\\s*of\\(\\s*FuelConstants\\s*\\.\\s*SPIN_UP_SECONDS\\s*\\)\\s*\\)\\s*;",
+          "label": "the command waits for the launcher to spin up"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "feeder\\s*\\.\\s*setVolts\\(\\s*FuelConstants\\s*\\.\\s*LAUNCH_FEEDER_VOLTS\\s*\\)\\s*;",
+          "label": "the command feeds fuel after the wait"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\.\\s*named\\(\\s*\"Launch\"\\s*\\)",
+          "label": "the command is named Launch"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Why it reads from top to bottom",
+      "text": "steps/read.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The driver lets go of the button after half a second. What does the feeder do?",
+          "choices": [
+            "It waits for the full second and then feeds",
+            "It stops, and it never turned forward",
+            "It turns forward for half a second"
+          ],
+          "answer": 1,
+          "why": "Right. The command is canceled during the wait, so the line that feeds never runs. `stop` switches both rollers off."
+        },
+        {
+          "type": "question",
+          "question": "What does the drive do while the launch command is in `c.wait`?",
+          "choices": [
+            "It stands still until the wait is over",
+            "It keeps the speed it had when the wait began",
+            "It follows the sticks as usual"
+          ],
+          "answer": 2,
+          "why": "Right. `c.wait` pauses only this command. The scheduler keeps running the commands of the other mechanisms."
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "title": "Bind it and launch",
+      "text": "steps/bind.md",
+      "hints": [
+        "The line goes in RobotContainer.java, inside `configureBindings`: `driver.rightBumper().whileTrue(fuel.launch());`",
+        "Hold P for a full two seconds. The feeder only turns forward after the first second.",
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold P for two seconds, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*rightBumper\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*fuel\\s*\\.\\s*launch\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the right bumper is bound to the launch command"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "label": "the launcher roller spun up"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": "<",
+          "value": -5,
+          "label": "the feeder held the fuel back during the spin up"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": ">",
+          "value": 8,
+          "label": "the feeder pushed fuel into the launcher after the wait"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "do-it-again",
+  "title": "Loops: do it again",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["get-an-answer-back"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "Doing something again", "text": "steps/why.md" },
+    {
+      "id": "while",
+      "title": "while: repeat as long as something is true",
+      "text": "steps/while.md",
+      "hints": [
+        "The five lines go at the end of the `public Robot()` block, under the line that prints `75 loops in seconds`.",
+        "They are `int count = 3;`, then `while (count > 0) {`, then the print, then `count = count - 1;`, then `}`.",
+        "The print is `System.out.println(\"Starting in \" + count);`. Select Simulate when all five lines are in."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "while\\s*\\(\\s*count\\s*>\\s*0\\s*\\)", "label": "a while loop runs as long as count is above 0" },
+        { "type": "console", "contains": "Starting in 1", "label": "the robot printed \"Starting in 1\"" },
+        {"type": "question", "question": "`count` starts at 3. You change the question to `while (count > 1)`. Which lines does the loop print?", "choices": ["Starting in 3 and Starting in 2", "Starting in 3, 2 and 1", "Starting in 1 only"], "answer": 0, "why": "When `count` becomes 1, the question `1 > 1` is `false`, so the loop is over."}
+      ]
+    },
+    {
+      "id": "for",
+      "title": "for: count from here to there",
+      "text": "steps/for.md",
+      "hints": [
+        "The loop goes under the `}` that ends the `while` loop, still inside the `public Robot()` block.",
+        "Its first line is `for (int i = 1; i <= 4; i++) {`. The parts are separated by `;`, not by commas.",
+        "The line inside is `System.out.println(\"Checking motor \" + i);`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "for\\s*\\(\\s*int\\s+\\w+\\s*=", "label": "a for loop makes its own counter" },
+        { "type": "console", "contains": "Checking motor 4", "label": "the robot printed \"Checking motor 4\"" },
+        {"type": "question", "question": "How many lines does `for (int i = 1; i < 4; i++)` print, with one print in its block?", "choices": ["3", "4", "5"], "answer": 0, "why": "The block runs while `i` is 1, 2 and 3. At 4, the question `4 < 4` is `false`."}
+      ]
+    },
+    {
+      "id": "forever",
+      "title": "A loop that ends from the inside",
+      "text": "steps/forever.md",
+      "hints": [
+        "The lines go under the `}` that ends the `for` loop.",
+        "Inside `while (true) {` there are three things in this order: the print, the `if` with `break;` in it, and `metersToGo = metersToGo - 1.0;`.",
+        "The print is `System.out.println(\"Meters to go: \" + metersToGo);` and the `if` is `if (metersToGo <= 1.0) { break; }`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "while\\s*\\(\\s*true\\s*\\)", "label": "a while (true) loop is in the code" },
+        { "type": "console", "contains": "Meters to go: 1.0", "label": "the robot printed \"Meters to go: 1.0\"" },
+        {"type": "question", "question": "`metersToGo` starts at `0.5` instead of `3.0`. How many lines does the `while (true)` loop print?", "choices": ["None", "One", "It never stops printing"], "answer": 1, "why": "The loop prints first, then asks `0.5 <= 1.0`. The answer is `true`, so `break` leaves the loop."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "id": "launch-twice",
+  "title": "Autonomous: launch, pick up, launch again",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "aim-while-driving"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/FieldConstants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Time for a second launch",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "split",
+      "title": "Give each routine a name",
+      "text": "steps/split.md",
+      "hints": [
+        "In RobotContainer.java, the line `public Command getAutonomousCommand() {` becomes `private Command driveAndLaunch() {`. Nothing inside it changes.",
+        "Then write a new `public Command getAutonomousCommand()` above its comment. It has one line: `return driveAndLaunch();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "private\\s+Command\\s+driveAndLaunch\\(\\s*\\)",
+          "label": "the first routine is named driveAndLaunch"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "public\\s+Command\\s+getAutonomousCommand\\(\\s*\\)",
+          "label": "RobotContainer still has getAutonomousCommand"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "title": "The first launch",
+      "text": "steps/first.md",
+      "hints": [
+        "RobotContainer.java needs `import org.littletonrobotics.junction.Logger;` above the `org.wpilib` imports.",
+        "The method goes at the end of the class. It has the shape of `driveAndLaunch`, with `launchSpot` in place of `target` and a `Logger.recordOutput(\"Auto/Step\", \"First launch\");` line."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "private\\s+Command\\s+launchTwice\\(\\s*\\)",
+          "label": "RobotContainer has a method named launchTwice"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Auto/Step\"\\s*,\\s*\"First launch\"\\s*\\)\\s*;",
+          "label": "the routine logs which step it is on"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "pick-up",
+      "title": "Pick up fuel on the way",
+      "text": "steps/pick-up.md",
+      "hints": [
+        "The `fuelSpot` line goes under the `launchSpot` line: `Pose2d fuelSpot = start.transformBy(new Transform2d(1.0, 1.5, Rotation2d.CCW_90DEG));`",
+        "The race is `c.awaitAny(DriveCommands.driveToPose(drive, fuelSpot).withTimeout(Seconds.of(4.0)), fuel.intake());`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Pose2d\\s+fuelSpot\\s*=\\s*start\\s*\\.\\s*transformBy\\(\\s*new\\s+Transform2d\\(\\s*1(\\.0)?\\s*,\\s*1\\.5\\s*,\\s*Rotation2d\\s*\\.\\s*CCW_90DEG\\s*\\)\\s*\\)\\s*;",
+          "label": "fuelSpot is to the left of the launching spot, a quarter turn round"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "awaitAny\\(\\s*DriveCommands\\s*\\.\\s*driveToPose\\(\\s*drive\\s*,\\s*fuelSpot\\s*\\)[\\s\\S]*?,\\s*fuel\\s*\\.\\s*intake\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "the intake runs while the robot drives there"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The hopper is full when the robot is halfway to `fuelSpot`. What happens?",
+          "choices": [
+            "The robot drives on to `fuelSpot` and then goes back",
+            "The drive is canceled and the routine goes on with its next line",
+            "The whole routine ends"
+          ],
+          "answer": 1,
+          "why": "Right. The intake ends first and wins the race, so the drive is canceled. The routine moves on."
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "title": "Back, and launch again",
+      "text": "steps/second.md",
+      "hints": [
+        "Copy the `awaitAny` and `await` lines of the first launch, and paste them after the pick up. The robot drives to `launchSpot` again.",
+        "`getAutonomousCommand` must return `launchTwice()` now.",
+        "To test: Simulate, Enable autonomous, wait about twelve seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "getAutonomousCommand\\(\\s*\\)\\s*\\{\\s*return\\s+launchTwice\\(\\s*\\)\\s*;",
+          "label": "the new routine is the one that runs"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Feeder/Volts",
+          "op": "<",
+          "value": -11,
+          "label": "the intake ran on the way to the fuel"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/YMeters",
+          "op": ">",
+          "value": 1.3,
+          "label": "the robot went to the fuel"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/HeadingDegrees",
+          "op": ">",
+          "value": 80,
+          "label": "its front pointed at the fuel"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Auto/Step",
+          "op": "==",
+          "value": "Second launch",
+          "label": "the robot went back to launch again"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Auto/Step",
+          "op": "==",
+          "value": "Done",
+          "label": "the routine got to its end"
+        },
+        {
+          "type": "question",
+          "question": "After a match, the last value of `Auto/Step` in the log is `Pick up fuel`. What does that tell you?",
+          "choices": [
+            "The routine did not get past the pick up",
+            "The second launch ran and missed",
+            "The robot never launched"
+          ],
+          "answer": 0,
+          "why": "Right. The line that logs `Second launch` comes right after the pick up, and it never ran. So you look at the pick up first."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "id": "a-sensor",
+  "title": "Sensors: stop when the hopper is full",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "read-a-graph"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "A robot that can see its fuel",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "hardware",
+      "title": "The hardware layer of a sensor",
+      "text": "steps/hardware.md",
+      "hints": [
+        "Select both Add the file for me buttons. The two files appear in the folder subsystems/fuel."
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+          "from": "starter/HopperSensorIO.java"
+        },
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+          "from": "starter/HopperSensorIODigital.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+          "matches": "interface\\s+HopperSensorIO",
+          "label": "the project has the HopperSensorIO interface"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+          "matches": "class\\s+HopperSensorIODigital\\s+implements\\s+HopperSensorIO",
+          "label": "the project has the digital sensor class"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "Fuel blocks the beam. What do `beam.get()` and `inputs.full` give?",
+          "choices": [
+            "`beam.get()` is true and `full` is true",
+            "`beam.get()` is true and `full` is false",
+            "`beam.get()` is false and `full` is true"
+          ],
+          "answer": 2,
+          "why": "Right. The eye sees no light, so the input reads false. The `!` turns that into true for `full`."
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "title": "Where it is plugged in",
+      "text": "steps/port.md",
+      "hints": [
+        "The line goes in Ports.java, after the `FEEDER` line and before the last `}`.",
+        "The line is `public static final int HOPPER_SENSOR = 0;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+HOPPER_SENSOR\\s*=\\s*0\\s*;",
+          "label": "HOPPER_SENSOR is 0"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "mechanism",
+      "title": "Give it to the mechanism",
+      "text": "steps/mechanism.md",
+      "hints": [
+        "Fuel.java changes in four places: a `hopperSensor` variable, a `hopperInputs` variable, the constructor, and two lines in `periodic`.",
+        "In FuelConstants.java, `get` makes one sensor before the `return switch` line, and hands `hopperSensor` to both `new Fuel(...)` calls as the third value.",
+        "FuelConstants.java also needs `import first.robot.Ports;` under the `Constants` import."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "public\\s+Fuel\\(\\s*RollerIO\\s+launcher\\s*,\\s*RollerIO\\s+feeder\\s*,\\s*HopperSensorIO\\s+hopperSensor\\s*\\)",
+          "label": "Fuel is given a hopper sensor"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "hopperSensor\\s*\\.\\s*updateInputs\\(\\s*hopperInputs\\s*\\)\\s*;",
+          "label": "Fuel reads the sensor every loop"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*processInputs\\(\\s*FuelConstants\\s*\\.\\s*NAME\\s*\\+\\s*\"/Hopper\"\\s*,\\s*hopperInputs\\s*\\)\\s*;",
+          "label": "the sensor is logged as Fuel/Hopper"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "new\\s+HopperSensorIODigital\\(\\s*Ports\\s*\\.\\s*HOPPER_SENSOR\\s*\\)",
+          "label": "the sensor is made on its port"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Play the part of the fuel",
+      "text": "steps/read.md",
+      "hints": [
+        "The Simulation GUI has a DIO window with one line for each digital input in use. The hopper sensor is input 0.",
+        "Change input 0 from high (true) to low (false). A blocked beam reads false.",
+        "Leave it low for a second while the robot is enabled, then select Check."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
+      "checks": [
+        {
+          "type": "hal",
+          "device": "DIO",
+          "id": "0",
+          "key": "<>value",
+          "op": "==",
+          "value": false,
+          "sinceEnable": true,
+          "label": "digital input 0 was low"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Hopper/Full",
+          "op": "==",
+          "value": true,
+          "label": "the robot saw a full hopper"
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "Stop when it is full",
+      "text": "steps/stop.md",
+      "hints": [
+        "The change is in Fuel.java, in `intake`. The line `c.park();` goes, and two lines take its place.",
+        "They are `c.waitUntil(() -> hopperInputs.full);` and `stop();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "\\w+\\s*\\.\\s*waitUntil\\(\\s*\\(\\s*\\)\\s*->\\s*hopperInputs\\s*\\.\\s*full\\s*\\)\\s*;\\s*stop\\(\\s*\\)\\s*;",
+          "label": "the intake waits for a full hopper and then stops"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "You leave out `stop();` after the wait. The hopper fills up. What do the rollers do?",
+          "choices": [
+            "They stop, because `whenCanceled` stops them",
+            "They keep turning",
+            "They stop, because the command is over"
+          ],
+          "answer": 1,
+          "why": "Right. The command ended by itself, so `whenCanceled` does not run and nothing sets the volts to 0."
+        }
+      ]
+    },
+    {
+      "id": "press",
+      "title": "One press is enough",
+      "text": "steps/press.md",
+      "hints": [
+        "The binding becomes `driver.leftBumper().toggleOnTrue(fuel.intake());`",
+        "Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, and tap O once. Do not hold it.",
+        "With the intake running, set digital input 0 to low in the Simulation GUI. The rollers stop. Then select Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*leftBumper\\(\\s*\\)\\s*\\.\\s*toggleOnTrue\\(\\s*fuel\\s*\\.\\s*intake\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "one press starts the intake"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 9,
+          "label": "the intake ran"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Hopper/Full",
+          "op": "==",
+          "value": true,
+          "label": "the hopper filled up"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

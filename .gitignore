@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .cache
+.wrangler/
 apps/ide/public/runtime
 test-results/
 *.log

@@ -1,0 +1,252 @@
+{
+  "id": "read-a-graph",
+  "title": "Data: read a graph",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "tune-while-it-runs"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Too fast to see",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "log",
+      "title": "Log what you asked for",
+      "text": "steps/log.md",
+      "hints": [
+        "Three lines go in Fuel.java: two at the end of `runLauncher`, and one at the end of `stop`.",
+        "In `runLauncher`: `Logger.recordOutput(\"Fuel/LauncherTarget\", target);` and `Logger.recordOutput(\"Fuel/LauncherError\", error);`",
+        "In `stop`: `Logger.recordOutput(\"Fuel/LauncherTarget\", 0.0);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Fuel/LauncherTarget\"\\s*,\\s*target\\s*\\)\\s*;",
+          "label": "the target speed is logged"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Fuel/LauncherError\"\\s*,\\s*error\\s*\\)\\s*;",
+          "label": "the error is logged"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Fuel/LauncherTarget\"\\s*,\\s*0(\\.0)?\\s*\\)\\s*;",
+          "label": "the target is 0 when the mechanism stops"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "Make something to look at",
+      "text": "steps/record.md",
+      "hints": [
+        "To test: Simulate, Enable teleop, Use the keyboard as a gamepad, click this text, hold P for four seconds, let go, then Check."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/LauncherTarget",
+          "op": ">",
+          "value": 69,
+          "label": "the target speed was logged"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Fuel/LauncherError",
+          "op": ">",
+          "value": 40,
+          "label": "the error was large at the start"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Draw a line graph",
+      "text": "steps/graph.md"
+    },
+    {
+      "id": "read",
+      "title": "Read a number off it",
+      "text": "steps/read.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "On a graph, the target jumps to 70 at 12.0 seconds. The feeder volts jump to 9 at 13.4 seconds. What is the spin up time?",
+          "choices": [
+            "13.4 seconds",
+            "1.4 seconds",
+            "12.0 seconds"
+          ],
+          "answer": 1,
+          "why": "Right. The spin up time is the time between the two moments: 13.4 minus 12.0."
+        }
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "Find a better kP",
+      "text": "steps/tune.md",
+      "hints": [
+        "In the Tuning panel the number is `KP`, under `Tuning/Launcher`. Keep the simulation running while you change it.",
+        "Try 0.4, click this text, hold P for three seconds, let go, and wait until the launcher has stopped before the next try."
+      ],
+      "actions": [
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Tunables/Tuning/Launcher/KP",
+          "op": ">=",
+          "value": 0.2,
+          "label": "kP is larger than it was"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/VelocityRotationsPerSecond",
+          "op": ">",
+          "value": 67,
+          "label": "the launcher reached its speed with it"
+        },
+        {
+          "type": "question",
+          "question": "The spin up time is the same with a kP of 0.4 and a kP of 1.0. Which one do you keep?",
+          "choices": [
+            "1.0, because a larger kP always reacts better",
+            "Either one, because nothing else changes",
+            "0.4, because it is the smallest one that is this quick"
+          ],
+          "answer": 2,
+          "why": "Right. A larger kP gains no time here, and one that is too large makes the volts jump, which wears the motor."
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "Write it into the code",
+      "text": "steps/keep.md",
+      "hints": [
+        "The line is in FuelConstants.java: `public static final LoggedTunableNumber LAUNCHER_KP = new LoggedTunableNumber(\"Launcher/KP\", 0.4);`",
+        "Any value from 0.2 to 1.0 passes. Only the number at the end of the line changes."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+          "matches": "new\\s+LoggedTunableNumber\\(\\s*\"Launcher/KP\"\\s*,\\s*(0?\\.[2-9]\\d*|1(\\.0*)?)\\s*\\)\\s*;",
+          "label": "the code starts with the kP you found"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

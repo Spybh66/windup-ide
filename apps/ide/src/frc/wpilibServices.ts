@@ -35,6 +35,8 @@ import {
   type VendorRequirement
 } from '@frc-dev-wasm/runtime'
 import type * as vscode from 'vscode'
+import { explainError } from './compilerHelp'
+import { createRunHelp } from '../runhelp'
 import { NotRobotProject, type FrcHost, type FrcServices, type FrcTool, type RunOptions } from './services'
 import { compileKey, storeBuild, storedBuild } from './buildCache'
 import { writeGeneratedSources } from './generatedSources'
@@ -67,6 +69,7 @@ const RESET = '\x1b[0m'
 export function createWpilibServices(host: FrcHost): FrcServices {
   const api = host.vscode
   const diagnostics = api.languages.createDiagnosticCollection('javac')
+  const runHelp = createRunHelp(api)
   const nt = new Nt4Server({ robotOnly: true })
   const devices = new DeviceState()
   const listeners = new Set<(messages: BridgeMessage[]) => void>()
@@ -409,12 +412,15 @@ export function createWpilibServices(host: FrcHost): FrcServices {
         robotOutput.flush()
         write(text)
       }
-      robotWrite = robotOutput.push
+      const help = runHelp.start(built.root, built.project.sources)
+      robotWrite = (text) => robotOutput.push(text + help.add(text))
       let ended = false
       const end = () => {
         if (ended) return
         ended = true
         robotOutput.flush()
+        const last = help.end()
+        if (last) write(last)
         host.closeSimGui()
         if (endRun === end) {
           endRun = undefined
@@ -565,11 +571,12 @@ function reportDiagnostics(
     const severity = d.kind === 'ERROR' ? api.DiagnosticSeverity.Error : api.DiagnosticSeverity.Warning
     const label = d.kind === 'ERROR' ? `${RED}error${RESET}` : `${YELLOW}warning${RESET}`
     const path = d.file ? `${sourceRoot}/${d.file}` : undefined
-    write(`${path ? `${path}:${d.line}: ` : ''}${label}: ${d.message}\n`)
+    const help = d.kind === 'ERROR' ? explainError(d.message) : undefined
+    write(`${path ? `${path}:${d.line}: ` : ''}${label}: ${d.message}\n${help ? `  ${help}\n` : ''}`)
     if (!path) continue
     const line = Math.max(0, d.line - 1)
     const column = Math.max(0, d.column - 1)
-    const diagnostic = new api.Diagnostic(new api.Range(line, column, line, column + 1), d.message, severity)
+    const diagnostic = new api.Diagnostic(new api.Range(line, column, line, column + 1), help ? `${d.message}\n\n${help}` : d.message, severity)
     diagnostic.source = 'javac'
     const list = byFile.get(path) ?? []
     list.push(diagnostic)

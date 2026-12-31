@@ -1,0 +1,109 @@
+{
+  "id": "hello-robot",
+  "title": "Hello, robot",
+  "version": 1,
+  "template": "Timed Robot",
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "What a robot program is",
+      "text": "steps/welcome.md"
+    },
+    {
+      "id": "find-robot",
+      "title": "Find Robot.java",
+      "text": "steps/find-robot.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ]
+    },
+    {
+      "id": "first-print",
+      "title": "Make the robot say hello",
+      "text": "steps/first-print.md",
+      "hints": [
+        "Find the line `public Robot() {`. Your new line goes between its `{` and the matching `}`.",
+        "The line is `System.out.println(\"Hello, robot\");`. Check the quotes, both brackets and the semicolon at the end."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "System\\.out\\.println\\(\\s*\"Hello, robot\"\\s*\\)\\s*;"
+        },
+        {
+          "type": "compiles"
+        },
+        {"type": "question", "question": "What does `System.out.println(\"2 + 2\");` print?", "choices": ["4", "2 + 2", "\"2 + 2\""], "answer": 1, "why": "The quotes make it a string, so Java prints the text as it is and does no adding. The quotes themselves are not printed."}
+      ]
+    },
+    {
+      "id": "run-it",
+      "title": "Run it in the simulator",
+      "text": "steps/run-it.md",
+      "hints": [
+        "Open the command palette with F1 and run `WPILib: Simulate Robot Code`.",
+        "The first run takes longer, because the project is built first."
+      ],
+      "actions": [
+        {
+          "type": "simulate"
+        }
+      ],
+      "checks": [
+        {
+          "type": "console",
+          "contains": "Hello, robot"
+        }
+      ]
+    },
+    {
+      "id": "on-enable",
+      "title": "Say something when the driver takes over",
+      "text": "steps/on-enable.md",
+      "hints": [
+        "Find `public void teleopStart() {}`. Put your line between the `{` and the `}`.",
+        "It becomes `public void teleopStart() { System.out.println(\"Driver in control\"); }`. Then simulate again and enable teleop."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "contains": "Driver in control"
+        },
+        {
+          "type": "console",
+          "contains": "Driver in control"
+        },
+        {"type": "question", "question": "You start the simulation and do not enable the robot. Which of your lines are in the terminal?", "choices": ["Driver in control only", "Both lines", "Hello, robot only", "Neither line"], "answer": 2, "why": "`public Robot()` runs when the robot turns on. `teleopStart()` waits until teleop is enabled."}
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

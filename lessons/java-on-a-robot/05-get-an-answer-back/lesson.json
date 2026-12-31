@@ -1,0 +1,72 @@
+{
+  "id": "get-an-answer-back",
+  "title": "Return values: get an answer back",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["write-a-method"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "Methods that answer", "text": "steps/why.md" },
+    {
+      "id": "write",
+      "title": "Return yes or no",
+      "text": "steps/write.md",
+      "hints": [
+        "The method goes after the `}` that ends `reportBattery`, outside every other method.",
+        "It reads `public boolean isLow(double volts) { return volts < 12.0; }`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "boolean\\s+isLow\\s*\\(\\s*double\\s+\\w+\\s*\\)\\s*\\{", "label": "isLow takes a double and returns a boolean" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "return\\s+\\w+\\s*<\\s*12(\\.0)?\\s*;", "label": "isLow returns the answer of the comparison" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use the answer",
+      "text": "steps/use.md",
+      "hints": [
+        "The line to change is inside `reportBattery`: `if (volts < 12.0) {`.",
+        "It becomes `if (isLow(volts)) {`. Count the brackets: two open and two close."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "if\\s*\\(\\s*isLow\\s*\\(\\s*\\w+\\s*\\)\\s*\\)", "label": "the if asks isLow" },
+        { "type": "console", "contains": "Charge the battery", "label": "the robot printed \"Charge the battery\"" },
+        {"type": "question", "question": "What happens when Java reaches `if (isLow(12.6)) {`?", "choices": ["The `if` block runs, because `isLow` was called", "The `else` block runs, because the call gives back `false`", "Java prints `false`, then runs both blocks"], "answer": 1, "why": "`isLow(12.6)` returns `false`, and the `if` uses that value in place of the call."}
+      ]
+    },
+    {
+      "id": "number",
+      "title": "Return a number",
+      "text": "steps/number.md",
+      "hints": [
+        "The method goes after the `}` that ends `isLow`: `public int toSeconds(int loopCount) { return loopCount / 50; }`.",
+        "The print goes at the end of the `public Robot()` block: `System.out.println(\"75 loops in seconds: \" + toSeconds(75));`.",
+        "Select Simulate and look for `75 loops in seconds: 1`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "(int|double)\\s+toSeconds\\s*\\(\\s*int\\s+\\w+\\s*\\)\\s*\\{", "label": "toSeconds takes an int and returns a number" },
+        { "type": "console", "contains": "75 loops in seconds: 1", "label": "the robot printed \"75 loops in seconds: 1\"" },
+        {"type": "question", "question": "With `return loopCount / 50;` and two `int` values, what does `toSeconds(149)` give?", "choices": ["2", "3", "2.98"], "answer": 0, "why": "149 / 50 is 2.98, and dividing two `int` values drops everything after the point."}
+      ]
+    },
+    {
+      "id": "decimal",
+      "title": "int or double",
+      "text": "steps/decimal.md",
+      "hints": [
+        "Two things change in `toSeconds`: the word before the name, and the number after the `/`.",
+        "The method reads `public double toSeconds(int loopCount) { return loopCount / 50.0; }`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "double\\s+toSeconds\\s*\\(", "label": "toSeconds returns a double" },
+        { "type": "console", "contains": "75 loops in seconds: 1.5", "label": "the robot printed \"75 loops in seconds: 1.5\"" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

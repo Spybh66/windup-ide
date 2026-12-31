@@ -1,0 +1,72 @@
+{
+  "id": "write-a-method",
+  "title": "Methods: name a piece of work",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["make-a-decision"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java"],
+  "steps": [
+    { "id": "why", "title": "A name for a piece of work", "text": "steps/why.md" },
+    {
+      "id": "write",
+      "title": "Write a method",
+      "text": "steps/write.md",
+      "hints": [
+        "The method starts on a new line after the `}` that ends the `public Robot()` block. It must not be inside that block.",
+        "It reads `public void sayReady() { System.out.println(\"Robot ready\"); }`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "void\\s+sayReady\\s*\\(\\s*\\)\\s*\\{", "label": "the class has a method named sayReady" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "call",
+      "title": "Call your method",
+      "text": "steps/call.md",
+      "hints": [
+        "The call goes inside the `public Robot()` block, under `System.out.println(\"Hello, robot\");`.",
+        "The whole line is `sayReady();`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "sayReady\\s*\\(\\s*\\)\\s*;", "label": "sayReady is called" },
+        { "type": "console", "contains": "Robot ready", "label": "the robot printed \"Robot ready\"" },
+        {"type": "question", "question": "A block holds `sayReady();` and then, on the next line, `System.out.println(\"Go\");`. What appears in the terminal?", "choices": ["Go, then Robot ready", "Robot ready, then Go", "Robot ready only, because the block ends inside `sayReady`"], "answer": 1, "why": "Java jumps into `sayReady`, runs it to the end, and comes back to the line after the call."}
+      ]
+    },
+    {
+      "id": "parameter",
+      "title": "Hand a value to a method",
+      "text": "steps/parameter.md",
+      "hints": [
+        "The new method goes after the `}` that ends `sayReady`. Its first line is `public void reportBattery(double volts) {`.",
+        "In the `public Robot()` block, the lines from `double batteryVolts = 12.6;` to the `}` after `System.out.println(\"Battery is good\");` are deleted. The block's own last `}` stays.",
+        "The one line that takes their place is `reportBattery(12.6);`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "void\\s+reportBattery\\s*\\(\\s*double\\s+\\w+\\s*\\)\\s*\\{", "label": "reportBattery takes a double parameter" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "contains": "batteryVolts", "absent": true, "label": "the old battery lines are out of the Robot() block" },
+        { "type": "console", "contains": "Battery: 12.6 volts", "label": "the robot printed \"Battery: 12.6 volts\"" },
+        {"type": "question", "question": "What does `reportBattery(12.0);` print under the line with the voltage?", "choices": ["Charge the battery", "Battery is good", "Both lines", "Nothing"], "answer": 1, "why": "`volts` holds 12.0. `12.0 < 12.0` is `false`, so the `else` block runs."}
+      ]
+    },
+    {
+      "id": "twice",
+      "title": "One method, many calls",
+      "text": "steps/twice.md",
+      "hints": [
+        "The second call goes under `reportBattery(12.6);`.",
+        "The whole line is `reportBattery(11.4);`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "reportBattery\\s*\\(\\s*11\\.4\\s*\\)\\s*;", "label": "reportBattery is called with 11.4" },
+        { "type": "console", "contains": "Battery: 11.4 volts", "label": "the robot printed \"Battery: 11.4 volts\"" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

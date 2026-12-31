@@ -1,0 +1,58 @@
+{
+  "id": "pick-with-a-switch",
+  "title": "Switch: pick one of several",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["one-promise-two-classes"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java", "src/main/java/first/robot/Constants.java", "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "src/main/java/first/robot/sensors/DistanceSensor.java", "src/main/java/first/robot/sensors/RealDistanceSensor.java"],
+  "steps": [
+    { "id": "why", "title": "One setting decides", "text": "steps/why.md" },
+    {
+      "id": "setting",
+      "title": "A setting in Constants",
+      "text": "steps/setting.md",
+      "hints": [
+        "The line goes in `Constants.java`, under the `LOOPS_PER_SECOND` line.",
+        "The whole line is `public static final String SENSOR_KIND = \"pretend\";`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Constants.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Constants.java", "matches": "String\\s+SENSOR_KIND\\s*=\\s*\"\\w*\"\\s*;", "label": "Constants has the setting SENSOR_KIND" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "Pick with switch",
+      "text": "steps/switch.md",
+      "hints": [
+        "The line `DistanceSensor sensor = new RealDistanceSensor();` in `Robot.java` is replaced by the five lines of the step.",
+        "Each `case` line ends with `;`. The `}` that closes the `switch` is followed by `;` as well, because it ends the whole statement.",
+        "Select Simulate and look for `Distance: 2.5 meters`. If it shows 1.2, check that `SENSOR_KIND` in `Constants.java` is `\"pretend\"`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "switch\\s*\\(\\s*Constants\\s*\\.\\s*SENSOR_KIND\\s*\\)", "label": "a switch looks at Constants.SENSOR_KIND" },
+        { "type": "console", "contains": "Distance: 2.5 meters", "label": "the robot printed \"Distance: 2.5 meters\"" },
+        {"type": "question", "question": "`SENSOR_KIND` is `\"Real\"`, with a capital R. With one `case \"real\"` and a `default`, which sensor does the robot get?", "choices": ["A `RealDistanceSensor`", "A `PretendDistanceSensor`", "None, and the line prints nothing"], "answer": 1, "why": "A `case` matches only the same text, capital letters included. `\"Real\"` is not `\"real\"`, so `default` picks."}
+      ]
+    },
+    {
+      "id": "anonymous",
+      "title": "A class with no name",
+      "text": "steps/anonymous.md",
+      "hints": [
+        "A line `case \"pretend\" -> new PretendDistanceSensor();` is added, and the `default` line is replaced by the lines of the step.",
+        "The anonymous class starts with `new DistanceSensor() {` and ends with `};`.",
+        "The new sensor is only used when no `case` matches. In `Constants.java`, set `SENSOR_KIND = \"none\";` and select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "new\\s+DistanceSensor\\s*\\(\\s*\\)\\s*\\{", "label": "an anonymous DistanceSensor class is in the switch" },
+        { "type": "console", "contains": "Distance: 0.0 meters", "label": "the robot printed \"Distance: 0.0 meters\"" },
+        {"type": "question", "question": "With all three parts in the `switch`, `SENSOR_KIND` is `\"sonar\"`. What does the program print?", "choices": ["Distance: 2.5 meters", "Distance: 1.2 meters", "Distance: 0.0 meters"], "answer": 2, "why": "No `case` names `\"sonar\"`, so `default` gives the anonymous class, and it returns 0.0."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

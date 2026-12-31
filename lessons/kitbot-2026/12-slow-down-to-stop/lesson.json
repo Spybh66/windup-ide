@@ -1,0 +1,276 @@
+{
+  "id": "slow-down-to-stop",
+  "title": "Proportional control: slow down to stop",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "drive-to-a-place"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Slow down before you get there",
+      "text": "steps/what.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A robot with proportional control has come closer, and the error is half of what it was. What is the speed it asks for?",
+          "choices": [
+            "The same as before",
+            "Twice as much as before",
+            "Half as much as before"
+          ],
+          "answer": 2,
+          "why": "Right. The speed is the error times a number, so half the error gives half the speed."
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "title": "Numbers to tune",
+      "text": "steps/constants.md",
+      "hints": [
+        "The lines go in DriveCommands.java, where the `MAX_DRIVE_METERS_PER_SECOND` line is. That line stays, with the others round it.",
+        "There are six constants: `DRIVE_KP`, `TURN_KP`, `MAX_DRIVE_METERS_PER_SECOND`, `MAX_TURN_RADIANS_PER_SECOND`, `POSITION_TOLERANCE_METERS` and `HEADING_TOLERANCE_RADIANS`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+DRIVE_KP\\s*=",
+          "label": "DRIVE_KP is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+TURN_KP\\s*=",
+          "label": "TURN_KP is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+POSITION_TOLERANCE_METERS\\s*=",
+          "label": "POSITION_TOLERANCE_METERS is a constant"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+final\\s+double\\s+HEADING_TOLERANCE_RADIANS\\s*=",
+          "label": "HEADING_TOLERANCE_RADIANS is a constant"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "title": "Three errors and a tolerance",
+      "text": "steps/errors.md",
+      "hints": [
+        "Only the inside of the loop of `driveToPose` changes. The line that reads the pose stays.",
+        "The three errors are `xError`, `yError` and `double headingError = target.getRotation().minus(pose.getRotation()).getRadians();`",
+        "The loop ends with `if (atPosition && atHeading) { break; }`, where `atPosition` is `Math.hypot(xError, yError) < POSITION_TOLERANCE_METERS`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "double\\s+yError\\s*=\\s*target\\s*\\.\\s*getY\\(\\s*\\)\\s*-\\s*pose\\s*\\.\\s*getY\\(\\s*\\)\\s*;",
+          "label": "the command works out the error across the field"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "double\\s+headingError\\s*=\\s*target\\s*\\.\\s*getRotation\\(\\s*\\)\\s*\\.\\s*minus\\(\\s*pose\\s*\\.\\s*getRotation\\(\\s*\\)\\s*\\)\\s*\\.\\s*getRadians\\(\\s*\\)\\s*;",
+          "label": "the command works out the heading error"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "Math\\s*\\.\\s*hypot\\(\\s*xError\\s*,\\s*yError\\s*\\)\\s*<\\s*POSITION_TOLERANCE_METERS",
+          "label": "the position is compared with its tolerance"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "if\\s*\\(\\s*atPosition\\s*&&\\s*atHeading\\s*\\)",
+          "label": "the loop ends when the position and the heading are both close enough"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The robot stands exactly on the target, but it is turned 20 degrees too far. What does the loop do?",
+          "choices": [
+            "It goes on, because `atHeading` is false",
+            "It ends, because `atPosition` is true",
+            "It ends, because the two errors cancel out"
+          ],
+          "answer": 0,
+          "why": "Right. `&&` needs both to be true. 20 degrees is more than the tolerance of 3 degrees."
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "title": "Speed from the error",
+      "text": "steps/control.md",
+      "hints": [
+        "The three speed lines go where the `ChassisVelocities fieldSpeeds = ...` line was, and that line is written again under them with the three speeds in it.",
+        "The first is `double xSpeed = Math.clamp(xError * DRIVE_KP, -MAX_DRIVE_METERS_PER_SECOND, MAX_DRIVE_METERS_PER_SECOND);`",
+        "To test: Simulate, Enable autonomous, wait about eight seconds without touching the keys, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "autonomous"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "xError\\s*\\*\\s*DRIVE_KP",
+          "label": "the speed along the field is the error times kP"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "yError\\s*\\*\\s*DRIVE_KP",
+          "label": "the speed across the field is the error times kP"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "headingError\\s*\\*\\s*TURN_KP",
+          "label": "the turn speed is the heading error times kP"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "new\\s+ChassisVelocities\\(\\s*xSpeed\\s*,\\s*ySpeed\\s*,\\s*turnSpeed\\s*\\)",
+          "label": "the three speeds go to the drive"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/XMeters",
+          "op": ">",
+          "value": 0.9,
+          "label": "the robot drove to the target"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/Fuel/Launcher/Volts",
+          "op": ">",
+          "value": 10.5,
+          "label": "the robot settled on the target and went on to launch"
+        }
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "Tune it",
+      "text": "steps/tune.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot stops cleanly, but it takes too long over the last few centimeters. What do you try?",
+          "choices": [
+            "A larger `DRIVE_KP`",
+            "A larger `MAX_DRIVE_METERS_PER_SECOND`",
+            "A smaller `DRIVE_KP`"
+          ],
+          "answer": 0,
+          "why": "Right. Close to the target the speed is a small error times kP, so a larger kP makes it faster there. The top speed only counts far away."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

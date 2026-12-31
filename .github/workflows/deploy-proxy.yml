@@ -19,8 +19,10 @@ concurrency:
 
 jobs:
   deploy:
+    # A run started by hand from another branch does not publish
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    # Holds the Cloudflare secrets and deploys only from master
+    # The secrets are the repository's (docs/operations/hosting.md)
     environment: cloudflare
     timeout-minutes: 15
     steps:

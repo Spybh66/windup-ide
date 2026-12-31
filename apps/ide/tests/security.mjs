@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import test, { after } from 'node:test'
 import { createServer } from 'vite'
 import { gitContributions } from '../src/git/manifest.ts'
@@ -99,7 +100,7 @@ function fakeApi() {
 }
 
 // The tools import the runtime package, which Node cannot load by itself
-const vite = await createServer({ root: new URL('..', import.meta.url).pathname, configFile: false, appType: 'custom', server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true }, logLevel: 'error' })
+const vite = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), configFile: false, appType: 'custom', server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true }, logLevel: 'error' })
 after(() => vite.close())
 
 async function copilotTools() {

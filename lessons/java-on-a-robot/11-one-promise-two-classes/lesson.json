@@ -1,0 +1,74 @@
+{
+  "id": "one-promise-two-classes",
+  "title": "Interfaces: one promise, two classes",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["sort-into-packages"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java", "src/main/java/first/robot/Constants.java", "src/main/java/first/robot/sensors/PretendDistanceSensor.java"],
+  "steps": [
+    { "id": "why", "title": "Two sensors, one question", "text": "steps/why.md" },
+    {
+      "id": "interface",
+      "title": "Write the interface",
+      "text": "steps/interface.md",
+      "hints": [
+        "Select Add the file for me first. `DistanceSensor.java` opens.",
+        "The line goes between `public interface DistanceSensor {` and the closing `}`.",
+        "The whole line is `double getMeters();`. It ends with `;` and has no `{`."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/sensors/DistanceSensor.java", "from": "starter/DistanceSensor.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/sensors/DistanceSensor.java", "matches": "public\\s+interface\\s+DistanceSensor\\b", "label": "the project has the DistanceSensor interface" },
+        { "type": "source", "file": "src/main/java/first/robot/sensors/DistanceSensor.java", "matches": "double\\s+getMeters\\s*\\(\\s*\\)\\s*;", "label": "the interface promises a getMeters method" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "implements",
+      "title": "Keep the promise",
+      "text": "steps/implements.md",
+      "hints": [
+        "Both changes are in `PretendDistanceSensor.java`, the one in the `sensors` folder.",
+        "The first line of the class becomes `public class PretendDistanceSensor implements DistanceSensor {`.",
+        "`@Override` goes on a line of its own, right above `public double getMeters() {`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "matches": "class\\s+PretendDistanceSensor\\s+implements\\s+DistanceSensor\\b", "label": "PretendDistanceSensor implements DistanceSensor" },
+        { "type": "source", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "matches": "@Override\\s+public\\s+double\\s+getMeters", "label": "getMeters is marked with @Override" },
+        { "type": "compiles" },
+        {"type": "question", "question": "A class says `implements DistanceSensor`, and its only method is spelled `getMeter`. What happens?", "choices": ["It builds, and `getMeters` returns 0.0", "The project does not build", "It builds, and Java uses `getMeter` instead"], "answer": 1, "why": "The interface promises `getMeters`, and Java checks that the class has it."}
+      ]
+    },
+    {
+      "id": "second",
+      "title": "A second class for the same promise",
+      "text": "steps/second.md",
+      "hints": [
+        "Select Add the file for me. `RealDistanceSensor.java` opens in the `sensors` folder."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/sensors/RealDistanceSensor.java", "from": "starter/RealDistanceSensor.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/sensors/RealDistanceSensor.java", "matches": "class\\s+RealDistanceSensor\\s+implements\\s+DistanceSensor\\b", "label": "the project has RealDistanceSensor, which implements DistanceSensor" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "swap",
+      "title": "One variable, either sensor",
+      "text": "steps/swap.md",
+      "hints": [
+        "The two imports go at the top of `Robot.java`: `import first.robot.sensors.DistanceSensor;` and `import first.robot.sensors.RealDistanceSensor;`.",
+        "The line in the `public Robot()` block becomes `DistanceSensor sensor = new RealDistanceSensor();`.",
+        "Select Simulate and look for `Distance: 1.2 meters`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "\\bDistanceSensor\\s+sensor\\s*=", "label": "the variable sensor has the type DistanceSensor" },
+        { "type": "console", "contains": "Distance: 1.2 meters", "label": "the robot printed \"Distance: 1.2 meters\"" },
+        {"type": "question", "question": "The line reads `DistanceSensor sensor = new PretendDistanceSensor();`. What does `sensor.getMeters()` return?", "choices": ["1.2", "2.5", "Nothing, because `DistanceSensor` has no body"], "answer": 1, "why": "The type of the variable is the interface, and the object in it decides which method runs: the pretend one."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

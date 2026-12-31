@@ -1,0 +1,13 @@
+{
+  "id": "robot-bugs",
+  "title": "Find the bug",
+  "summary": "Six small robot programs that do not work. Run each one, find out why, and fix it. For after the Java track.",
+  "lessons": [
+    "01-the-program-stops",
+    "02-the-intake-never-stops",
+    "03-the-stick-does-nothing",
+    "04-only-one-button-works",
+    "05-the-robot-freezes",
+    "06-the-wrong-motor-turns"
+  ]
+}

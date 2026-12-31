@@ -1,0 +1,278 @@
+{
+  "id": "aim-while-driving",
+  "title": "Aiming: face the goal while you drive",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "states"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "src/main/java/first/robot/Ports.java",
+    "src/main/java/first/robot/commands/DriveCommands.java",
+    "src/main/java/first/robot/subsystems/fuel/Fuel.java",
+    "src/main/java/first/robot/subsystems/fuel/FuelConstants.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIO.java",
+    "src/main/java/first/robot/subsystems/fuel/HopperSensorIODigital.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIO.java",
+    "src/main/java/first/robot/subsystems/fuel/RollerIOSim.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "what",
+      "title": "Two jobs for one driver",
+      "text": "steps/what.md"
+    },
+    {
+      "id": "places",
+      "title": "Places on the field",
+      "text": "steps/places.md",
+      "hints": [
+        "Select Add the file for me first. The new lines go in FieldConstants.java, before the last `}`.",
+        "The goal is `public static final Translation2d GOAL = new Translation2d(3.645, 0.0);`",
+        "The start is `public static final Pose2d START = new Pose2d(0.0, 0.0, new Rotation2d());`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "from": "starter/FieldConstants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "Translation2d\\s+GOAL\\s*=\\s*new\\s+Translation2d\\(\\s*3\\.645\\s*,\\s*0(\\.0)?\\s*\\)\\s*;",
+          "label": "GOAL is a place on the field"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/FieldConstants.java",
+          "matches": "Pose2d\\s+START\\s*=\\s*new\\s+Pose2d\\(\\s*0(\\.0)?\\s*,\\s*0(\\.0)?\\s*,\\s*new\\s+Rotation2d\\(\\s*\\)\\s*\\)\\s*;",
+          "label": "START is a pose on the field"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Tell the robot where it starts",
+      "text": "steps/start.md",
+      "hints": [
+        "The line is in RobotContainer.java, in the constructor `public RobotContainer() {`. `new Pose2d()` becomes `FieldConstants.START`.",
+        "The line is `GlobalPoseEstimator.getInstance().resetPose(FieldConstants.START);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "GlobalPoseEstimator\\s*\\.\\s*getInstance\\(\\s*\\)\\s*\\.\\s*resetPose\\(\\s*FieldConstants\\s*\\.\\s*START\\s*\\)\\s*;",
+          "label": "the robot is told where it starts"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "title": "Write the aiming command",
+      "text": "steps/command.md",
+      "hints": [
+        "DriveCommands.java needs four imports: `first.robot.FieldConstants`, `org.littletonrobotics.junction.Logger`, and `Rotation2d` and `Translation2d` from `org.wpilib.math.geometry`.",
+        "Start from a copy of `fieldRelativeDrive`. The forward and left speeds stay as they are. The turn speed no longer comes from a stick.",
+        "The heading to the goal is `Rotation2d goalHeading = new Rotation2d(Math.atan2(toGoal.getY(), toGoal.getX()));` and the error is `double headingError = goalHeading.minus(pose.getRotation()).getRadians();`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "public\\s+static\\s+Command\\s+aimAtGoal\\(\\s*Drive\\s+drive\\s*,\\s*DoubleSupplier\\s+forward\\s*,\\s*DoubleSupplier\\s+left\\s*\\)",
+          "label": "DriveCommands has an aimAtGoal method that takes two suppliers"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "FieldConstants\\s*\\.\\s*GOAL\\s*\\.\\s*minus\\(\\s*pose\\s*\\.\\s*getTranslation\\(\\s*\\)\\s*\\)",
+          "label": "the command works out the way from the robot to the goal"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "goalHeading\\s*\\.\\s*minus\\(\\s*pose\\s*\\.\\s*getRotation\\(\\s*\\)\\s*\\)\\s*\\.\\s*getRadians\\(\\s*\\)",
+          "label": "the command works out the heading error"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "Logger\\s*\\.\\s*recordOutput\\(\\s*\"Aim/HeadingErrorDegrees\"\\s*,\\s*Math\\s*\\.\\s*toDegrees\\(\\s*headingError\\s*\\)\\s*\\)\\s*;",
+          "label": "the heading error is logged"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/commands/DriveCommands.java",
+          "matches": "\\.\\s*named\\(\\s*\"Aim At Goal\"\\s*\\)",
+          "label": "the command is named Aim At Goal"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "The robot is at x 0, y 2. The goal is at x 3.645, y 0. What is the arrow from the robot to the goal?",
+          "choices": [
+            "x 3.645, y 2",
+            "x 3.645, y -2",
+            "x -3.645, y 2"
+          ],
+          "answer": 1,
+          "why": "Right. Goal minus robot is 3.645 - 0 and 0 - 2. The other way round, the robot would turn its back to the goal."
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "title": "Drive sideways, face the goal",
+      "text": "steps/bind.md",
+      "hints": [
+        "The binding goes in RobotContainer.java, after the default command of the drive: `driver.faceLeft().whileTrue(DriveCommands.aimAtGoal(drive, () -> -driver.getLeftY(), () -> -driver.getLeftX()));`",
+        "Select Simulate first, so the robot starts from the middle of the field.",
+        "To test: Enable teleop, Use the keyboard as a gamepad, click this text, hold A for a second and let go, then hold U for two seconds, then Check."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "driver\\s*\\.\\s*faceLeft\\(\\s*\\)\\s*\\.\\s*whileTrue\\(\\s*DriveCommands\\s*\\.\\s*aimAtGoal\\(\\s*drive\\s*,",
+          "label": "the left face button is bound to the aiming command"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Aim/HeadingErrorDegrees",
+          "op": "<",
+          "value": -20,
+          "label": "the robot was pointing away from the goal"
+        },
+        {
+          "type": "nt",
+          "topic": "/AdvantageKit/RealOutputs/Drive/HeadingDegrees",
+          "op": "<",
+          "value": -20,
+          "label": "the robot turned to face it"
+        }
+      ]
+    },
+    {
+      "id": "lag",
+      "title": "Watch the error",
+      "text": "steps/lag.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "The robot slides past the goal, and for a moment the error is 0. What turning speed does the command ask for at that moment?",
+          "choices": [
+            "The speed that keeps up with the goal",
+            "The top turning speed",
+            "0, so the robot falls behind again"
+          ],
+          "answer": 2,
+          "why": "Right. The turning speed is the error times `TURN_KP`. With no error there is no turning, and the goal moves on around the robot."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

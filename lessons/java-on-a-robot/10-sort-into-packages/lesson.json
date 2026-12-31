@@ -1,0 +1,57 @@
+{
+  "id": "sort-into-packages",
+  "title": "Packages: sort files into folders",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["name-your-numbers"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java", "src/main/java/first/robot/Constants.java"],
+  "steps": [
+    { "id": "why", "title": "Too many files in one folder", "text": "steps/why.md" },
+    { "id": "read", "title": "The two lines you have skipped", "text": "steps/read.md", "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }], "checks": [{"type": "question", "question": "A file is in the folder `first/robot/drive`. What is its `package` line?", "choices": ["package first.robot;", "package first/robot/drive;", "package first.robot.drive;"], "answer": 2, "why": "The package is the path of the folder, with dots where the path has slashes."}] },
+    {
+      "id": "sensor",
+      "title": "A new class arrives",
+      "text": "steps/sensor.md",
+      "hints": [
+        "Select Add the file for me first. Then go back to `Robot.java`.",
+        "The two lines go at the end of the `public Robot()` block, after the `}` of the last loop.",
+        "They are `PretendDistanceSensor sensor = new PretendDistanceSensor();` and `System.out.println(\"Distance: \" + sensor.getMeters() + \" meters\");`. Then select Simulate."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/PretendDistanceSensor.java", "from": "starter/PretendDistanceSensor.java" }, { "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "new\\s+PretendDistanceSensor\\s*\\(\\s*\\)", "label": "a PretendDistanceSensor object is made" },
+        { "type": "console", "contains": "Distance: 2.5 meters", "label": "the robot printed \"Distance: 2.5 meters\"" }
+      ]
+    },
+    {
+      "id": "move",
+      "title": "Move the class into a package",
+      "text": "steps/move.md",
+      "hints": [
+        "The new folder `sensors` goes inside the folder `robot`, next to `Robot.java`. The file `PretendDistanceSensor.java` goes inside `sensors`.",
+        "The first line of the moved file becomes `package first.robot.sensors;`.",
+        "If the file will not move, select Add the file for me and delete the old `PretendDistanceSensor.java` from the `robot` folder."
+      ],
+      "actions": [{ "type": "add", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "from": "starter/sensors/PretendDistanceSensor.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "matches": "package\\s+first\\.robot\\.sensors\\s*;", "label": "PretendDistanceSensor.java is in the sensors folder and names the package first.robot.sensors" }
+      ]
+    },
+    {
+      "id": "import",
+      "title": "Import the class",
+      "text": "steps/import.md",
+      "hints": [
+        "The line goes in `Robot.java`, under `package first.robot;` and above `import org.wpilib.framework.TimedRobot;`.",
+        "The whole line is `import first.robot.sensors.PretendDistanceSensor;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "import\\s+first\\.robot\\.sensors\\.PretendDistanceSensor\\s*;", "label": "Robot.java imports the sensor class" },
+        { "type": "compiles" },
+        {"type": "question", "question": "`Robot.java` also uses `Battery`. Why does it need no `import` for it?", "choices": ["`Battery` is in the same package as `Robot`", "`Battery` is `public`", "`Robot.java` makes a `Battery` with `new`"], "answer": 0, "why": "Classes in one package see each other by their short names."}
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "hand-over-code",
+  "title": "Lambdas: hand over code to run later",
+  "version": 1,
+  "template": "Timed Robot",
+  "prerequisites": ["pick-with-a-switch"],
+  "checkpoint": ["src/main/java/first/robot/Robot.java", "src/main/java/first/robot/Battery.java", "src/main/java/first/robot/Constants.java", "src/main/java/first/robot/sensors/PretendDistanceSensor.java", "src/main/java/first/robot/sensors/DistanceSensor.java", "src/main/java/first/robot/sensors/RealDistanceSensor.java"],
+  "steps": [
+    { "id": "why", "title": "Passing code around", "text": "steps/why.md" },
+    {
+      "id": "take-code",
+      "title": "A method that takes code",
+      "text": "steps/take-code.md",
+      "hints": [
+        "The method goes in `Robot.java`, after the `}` that ends `toSeconds` and outside every other method.",
+        "It reads `public void runTwice(Runnable job) { job.run(); job.run(); }`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "void\\s+runTwice\\s*\\(\\s*Runnable\\s+\\w+\\s*\\)", "label": "runTwice takes a Runnable" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "lambda",
+      "title": "Write a lambda",
+      "text": "steps/lambda.md",
+      "hints": [
+        "The line goes at the end of the `public Robot()` block, under the line that prints the distance.",
+        "The whole line is `runTwice(() -> System.out.println(\"Beep\"));`. It ends with two closing brackets and a `;`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "runTwice\\s*\\(\\s*\\(\\s*\\)\\s*->", "label": "runTwice is handed a lambda" },
+        { "type": "console", "contains": "Beep", "label": "the robot printed \"Beep\"" },
+        {"type": "question", "question": "A block holds only `Runnable job = () -> System.out.println(\"Hi\");`. What is printed?", "choices": ["Hi, once", "Hi, two times", "Nothing"], "answer": 2, "why": "The line only stores the code. It runs when something calls `job.run()`."}
+      ]
+    },
+    {
+      "id": "supplier",
+      "title": "Code that gives back a number",
+      "text": "steps/supplier.md",
+      "hints": [
+        "The import goes at the top of `Robot.java`, with the other `import` lines: `import java.util.function.DoubleSupplier;`.",
+        "The method goes after the `}` that ends `runTwice`. Its first line is `public void printReading(String label, DoubleSupplier reading) {`.",
+        "The line inside is `System.out.println(label + \": \" + reading.getAsDouble());`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "import\\s+java\\.util\\.function\\.DoubleSupplier\\s*;", "label": "Robot.java imports DoubleSupplier" },
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "void\\s+printReading\\s*\\(\\s*String\\s+\\w+\\s*,\\s*DoubleSupplier\\s+\\w+\\s*\\)", "label": "printReading takes a String and a DoubleSupplier" },
+        { "type": "compiles" }
+      ]
+    },
+    {
+      "id": "value",
+      "title": "A lambda with a value",
+      "text": "steps/value.md",
+      "hints": [
+        "The line goes at the end of the `public Robot()` block, under the `runTwice` line.",
+        "The whole line is `printReading(\"Target\", () -> 4.2);`. Then select Simulate."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "printReading\\s*\\(\\s*\"Target\"\\s*,\\s*\\(\\s*\\)\\s*->\\s*4\\.2\\s*\\)", "label": "printReading is handed a lambda that gives 4.2" },
+        { "type": "console", "contains": "Target: 4.2", "label": "the robot printed \"Target: 4.2\"" },
+        {"type": "question", "question": "What does `printReading(\"Speed\", () -> 2.0 + 3.0);` print?", "choices": ["Speed: 2.0 + 3.0", "Speed: 5.0", "Speed: () -> 5.0"], "answer": 1, "why": "`getAsDouble()` runs the code after the arrow, which gives back 5.0."}
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Hand over a method you already have",
+      "text": "steps/reference.md",
+      "hints": [
+        "The line goes at the end of the `public Robot()` block, under the `printReading` line.",
+        "The whole line is `runTwice(this::sayReady);`. There are two colons, and no brackets after `sayReady`."
+      ],
+      "actions": [{ "type": "open", "file": "src/main/java/first/robot/Robot.java" }, { "type": "simulate" }],
+      "checks": [
+        { "type": "source", "file": "src/main/java/first/robot/Robot.java", "matches": "runTwice\\s*\\(\\s*this\\s*::\\s*sayReady\\s*\\)", "label": "runTwice is handed this::sayReady" },
+        { "type": "compiles" }
+      ]
+    },
+    { "id": "recap", "title": "What you learned", "text": "steps/recap.md" }
+  ]
+}

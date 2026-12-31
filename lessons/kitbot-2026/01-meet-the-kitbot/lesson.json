@@ -1,0 +1,197 @@
+{
+  "id": "meet-the-kitbot",
+  "title": "Meet the swerve KitBot",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "title": "Meet the KitBot",
+      "text": "steps/start.md",
+      "hints": [
+        "The project must come from the Command v3 Robot template. Its Robot.java sits in the folder src/main/java/first/robot.",
+        "Select Start with this lesson's code under this text, then Replace. Robot.java then has the line `public class Robot extends LoggedRobot {`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "class\\s+Robot\\s+extends\\s+LoggedRobot",
+          "label": "Robot.java is the start of the KitBot program"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/RobotContainer.java",
+          "matches": "Drive\\s+drive\\s*=\\s*DriveConstants\\s*\\.\\s*get\\(\\s*\\)\\s*;",
+          "label": "RobotContainer builds the swerve drive"
+        }
+      ]
+    },
+    {
+      "id": "robot",
+      "title": "What is on the robot",
+      "text": "steps/robot.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "The launcher motor turns the same way to pick fuel up and to throw it. What decides which of the two happens?",
+          "choices": [
+            "How fast the intake rollers turn",
+            "Which way the feeder roller turns",
+            "How much fuel is in the hopper"
+          ],
+          "answer": 1,
+          "why": "Right. The feeder carries fuel up into the hopper when it turns one way, and pushes it into the launcher when it turns the other way."
+        }
+      ]
+    },
+    {
+      "id": "swerve",
+      "title": "A swerve drive",
+      "text": "steps/swerve.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "A tank robot and a swerve robot both face the goal. Each has to move one meter to its left and still face the goal. How do they do it?",
+          "choices": [
+            "The swerve robot points its wheels to the left and rolls. The tank robot has to turn, drive, and turn back.",
+            "Both spin their left wheels backward and their right wheels forward.",
+            "Both have to turn, drive, and turn back. The swerve robot only turns faster."
+          ],
+          "answer": 0,
+          "why": "Right. The steer motors turn the wheels and the body stays as it is. The wheels of a tank robot only point where its body points."
+        }
+      ]
+    },
+    {
+      "id": "handed",
+      "title": "The code you are handed",
+      "text": "steps/handed.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/frc/robot/subsystems/drive/Drive.java"
+        }
+      ]
+    },
+    {
+      "id": "class",
+      "title": "Read Robot.java",
+      "text": "steps/class.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ]
+    },
+    {
+      "id": "object",
+      "title": "The container",
+      "text": "steps/object.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/RobotContainer.java"
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "title": "Run the scheduler every loop",
+      "text": "steps/scheduler.md",
+      "hints": [
+        "Find `public void robotPeriodic() {` in Robot.java. The new line goes under the first comment in it.",
+        "The line is `Scheduler.getDefault().run();`. Check both pairs of round brackets, the two dots and the semicolon.",
+        "The first build downloads three libraries. If it fails, check the network connection and select Check again."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "Scheduler\\s*\\.\\s*getDefault\\(\\s*\\)\\s*\\.\\s*run\\(\\s*\\)\\s*;",
+          "label": "robotPeriodic runs the scheduler"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "simulate",
+      "title": "Start the simulator",
+      "text": "steps/simulate.md",
+      "actions": [
+        {
+          "type": "simulate"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

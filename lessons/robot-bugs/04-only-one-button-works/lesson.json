@@ -1,0 +1,136 @@
+{
+  "id": "only-one-button-works",
+  "title": "Only one button works: the last line wins",
+  "version": 1,
+  "template": "Timed Robot",
+  "standalone": true,
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java"
+  ],
+  "steps": [
+    {
+      "id": "report",
+      "title": "What the driver says",
+      "text": "steps/report.md",
+      "actions": [
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        },
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": "<",
+          "value": -0.5,
+          "label": "you saw the eject button work"
+        },
+        {
+          "type": "question",
+          "question": "What did the intake do while you held O?",
+          "choices": [
+            "It ran forward",
+            "It ran backward",
+            "Nothing"
+          ],
+          "answer": 2,
+          "why": "Right. The value at the end of the `Telemetry.log` line stayed 0."
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Follow one variable",
+      "text": "steps/look.md",
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "question",
+          "question": "Only the left bumper is held. Which values does `throttle` get, in order?",
+          "choices": [
+            "0.6",
+            "0.6, then 0.0",
+            "0.0, then 0.6",
+            "0.6, then -0.6"
+          ],
+          "answer": 1,
+          "why": "Right. The first `if` sets 0.6, and the `else` of the second one sets it back to 0 before the motor hears of it."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "One decision, three answers",
+      "text": "steps/fix.md",
+      "hints": [
+        "The `else` of the first `if` and the second `if` should become one thing: \"otherwise, if the other button is held\".",
+        "Java writes that as `else if (...)`. The last `else` is then for when neither button is held.",
+        "Replace the first `else { throttle = 0.0; }` and the `if` after it, so it reads `} else if (driver.getFaceDownButton()) {`."
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        },
+        {
+          "type": "simulate"
+        },
+        {
+          "type": "enable",
+          "mode": "teleop"
+        },
+        {
+          "type": "keyboard"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": ">",
+          "value": 0.5,
+          "label": "the left bumper takes fuel in"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": "<",
+          "value": -0.5,
+          "label": "the bottom button pushes fuel out"
+        },
+        {
+          "type": "nt",
+          "topic": "/Telemetry/Intake/Throttle",
+          "op": "==",
+          "value": 0,
+          "latest": true,
+          "label": "the intake stops when neither is held"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}

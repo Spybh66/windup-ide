@@ -1,0 +1,58 @@
+name: Upstream sync
+
+# Opens a pull request that merges Project516/frc-dev-wasm master into this fork's master, once a week.
+# The fork keeps its own code in new folders, so most merges are clean. A merge with conflicts fails this job:
+# merge by hand then, as docs/operations/fork.md describes.
+on:
+  schedule:
+    - cron: '41 8 * * 2'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository != 'Project516/frc-dev-wasm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      UPSTREAM: https://github.com/Project516/frc-dev-wasm.git
+      BRANCH: upstream-sync
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Merge upstream master
+        id: merge
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags "$UPSTREAM" master
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Upstream has nothing new."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git checkout -B "$BRANCH"
+          git merge --no-edit FETCH_HEAD
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # The token of a workflow may not push changes to workflow files. When upstream changed one, this push is
+      # refused and the merge has to be done by hand.
+      - name: Push and open the pull request
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --base master \
+              --title 'chore: merge upstream master' \
+              --body 'Merges Project516/frc-dev-wasm master. CI does not start on a pull request opened by a workflow: close and reopen it, or run CI on the branch by hand. Merge with a merge commit, not a squash, so the next sync sees these commits.'
+          fi

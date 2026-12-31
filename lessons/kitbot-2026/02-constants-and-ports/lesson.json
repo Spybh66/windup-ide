@@ -1,0 +1,179 @@
+{
+  "id": "constants-and-ports",
+  "title": "Constants: give every number a name",
+  "version": 1,
+  "template": "Command v3 Robot",
+  "prerequisites": [
+    "meet-the-kitbot"
+  ],
+  "checkpoint": [
+    "src/main/java/first/robot/Robot.java",
+    "src/main/java/first/robot/RobotContainer.java",
+    "src/main/java/first/robot/Constants.java",
+    "build.gradle",
+    "src/main/java/first/Main.java",
+    "src/main/java/first/robot/ExampleAuto.java",
+    "src/main/java/first/robot/ExampleTeleop.java",
+    "src/main/java/frc/lib/actuators/Actuator.java",
+    "src/main/java/frc/lib/actuators/MotorSimCalcs.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuator.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorReal.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorSim.java",
+    "src/main/java/frc/lib/actuators/flywheel/FlywheelActuatorVisualizer.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuator.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorReal.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorSim.java",
+    "src/main/java/frc/lib/actuators/rotary/RotaryActuatorVisualizer.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIO.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOCANCoder.java",
+    "src/main/java/frc/lib/io/absoluteencoder/AbsoluteEncoderIOSim.java",
+    "src/main/java/frc/lib/io/gyro/GyroIO.java",
+    "src/main/java/frc/lib/io/gyro/GyroIOPigeon2.java",
+    "src/main/java/frc/lib/io/motor/MotorIO.java",
+    "src/main/java/frc/lib/io/motor/MotorIOSim.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFX.java",
+    "src/main/java/frc/lib/io/motor/MotorIOTalonFXSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIO.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOSim.java",
+    "src/main/java/frc/lib/io/odometry/ModuleOdometryIOTalonFX.java",
+    "src/main/java/frc/lib/posestimator/PoseEstimator.java",
+    "src/main/java/frc/lib/posestimator/SwerveOdometry.java",
+    "src/main/java/frc/lib/swerve/Module.java",
+    "src/main/java/frc/lib/swerve/ModuleFactory.java",
+    "src/main/java/frc/lib/swerve/PhoenixOdometryThread.java",
+    "src/main/java/frc/lib/util/BatteryModel.java",
+    "src/main/java/frc/lib/util/CANUpdateThread.java",
+    "src/main/java/frc/lib/util/Device.java",
+    "src/main/java/frc/lib/util/LoggedTunableNumber.java",
+    "src/main/java/frc/lib/util/PID.java",
+    "src/main/java/frc/robot/GlobalPoseEstimator.java",
+    "src/main/java/frc/robot/RobotConfig.java",
+    "src/main/java/frc/robot/generated/TunerConstants.java",
+    "src/main/java/frc/robot/subsystems/drive/Drive.java",
+    "src/main/java/frc/robot/subsystems/drive/DriveConstants.java",
+    "vendordeps/AdvantageKit.json",
+    "vendordeps/CommandsV3.json",
+    "vendordeps/Phoenix6.json"
+  ],
+  "steps": [
+    {
+      "id": "why",
+      "title": "Why numbers get names",
+      "text": "steps/why.md",
+      "checks": [
+        {
+          "type": "question",
+          "question": "Which of these should be a constant?",
+          "choices": [
+            "How fast the launcher is spinning at this moment",
+            "Whether the driver is holding the left bumper",
+            "How many volts the intake runs at"
+          ],
+          "answer": 2,
+          "why": "Right. A person picks that number and it stays the same while the robot runs. The other two change all the time."
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "title": "A class of constants",
+      "text": "steps/constants.md",
+      "hints": [
+        "The new lines go in Constants.java, after the `LOOP_PERIOD_SECONDS` line and before the last `}`.",
+        "The line is `public static final int DRIVER_PORT = 0;`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Constants.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Constants.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+DRIVER_PORT\\s*=\\s*0\\s*;",
+          "label": "DRIVER_PORT is a constant with the value 0"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use a constant",
+      "text": "steps/use.md",
+      "hints": [
+        "The line to change is in Robot.java, inside the `public Robot() {` block.",
+        "It becomes `super(Constants.LOOP_PERIOD_SECONDS);`"
+      ],
+      "actions": [
+        {
+          "type": "open",
+          "file": "src/main/java/first/robot/Robot.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Robot.java",
+          "matches": "super\\(\\s*Constants\\s*\\.\\s*LOOP_PERIOD_SECONDS\\s*\\)\\s*;",
+          "label": "Robot uses the constant for the loop time"
+        },
+        {
+          "type": "compiles"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "title": "Motor IDs",
+      "text": "steps/ports.md",
+      "hints": [
+        "Select Add the file for me first. The new line goes after the `LAUNCHER` line, before the last `}`.",
+        "The line is `public static final int FEEDER = 16;`"
+      ],
+      "actions": [
+        {
+          "type": "add",
+          "file": "src/main/java/first/robot/Ports.java",
+          "from": "starter/Ports.java"
+        }
+      ],
+      "checks": [
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+LAUNCHER\\s*=\\s*15\\s*;",
+          "label": "the project has the Ports class"
+        },
+        {
+          "type": "source",
+          "file": "src/main/java/first/robot/Ports.java",
+          "matches": "public\\s+static\\s+final\\s+int\\s+FEEDER\\s*=\\s*16\\s*;",
+          "label": "FEEDER is 16"
+        },
+        {
+          "type": "compiles"
+        },
+        {
+          "type": "question",
+          "question": "On a real robot the feeder motor is set to ID 20, and `Ports.java` still says 16. The project builds. What does the feeder do when the program runs it?",
+          "choices": [
+            "It turns, because the name `FEEDER` is right",
+            "It does not turn, because the program talks to ID 16 and no motor has that ID",
+            "The launcher turns in its place"
+          ],
+          "answer": 1,
+          "why": "Right. The build cannot see how the motors are set up, so nothing warns you there. The ID on the device and the ID in the code have to be the same."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "What you learned",
+      "text": "steps/recap.md"
+    }
+  ]
+}
