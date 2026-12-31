@@ -13,7 +13,8 @@ const env = {
     async fetch(request) {
       asked = request
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
-      if (!new URL(request.url).pathname.startsWith('/runtime/a')) return new Response(null, { status: 404 })
+      // As Cloudflare does, with the header that _headers gives the path
+      if (!new URL(request.url).pathname.startsWith('/runtime/a')) return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=31536000, immutable' } })
       const headers = { etag: ETAG, 'content-type': 'application/java-archive' }
       if (request.headers.get('if-none-match') === ETAG) return new Response(null, { status: 304, headers })
       return new Response(JAR, { headers })
@@ -77,6 +78,10 @@ test('an unchanged, missing or refused file keeps the answer of the assets', asy
   assert.equal((await send({}, 'HEAD', '/runtime/none.jar')).status, 404)
   assert.equal((await send({}, 'GET', '/none')).status, 404)
   assert.equal((await send({}, 'POST')).status, 405)
+})
+
+test('a missing file is never kept by the browser', async () => {
+  for (const method of ['GET', 'HEAD']) assert.equal((await send({}, method, '/assets/main-abc123.js')).headers.get('cache-control'), 'no-store', method)
 })
 
 test('only released jars are cached without asking again', async () => {

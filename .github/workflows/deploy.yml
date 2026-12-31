@@ -92,7 +92,8 @@ jobs:
       - name: Check that the artifact has the templates' dotfiles
         run: test -s apps/ide/dist/runtime/2027/vscode-wpilib/resources/gradle/java/.wpilib/wpilib_preferences.json
       - run: node --test hosting/site-worker/test/range.test.mjs
-      - run: npx --yes wrangler@4 deploy
+      # An exact version: this step has the account's token
+      - run: npx --yes wrangler@4.177.0 deploy
         working-directory: hosting/site-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,4 +1,10 @@
 # Response headers on Cloudflare (docs/operations/hosting.md). Files without a rule are revalidated on each use.
+# No other site can show this one in a frame: the page holds projects and may hold a GitHub token. The IDE's own
+# frames (webviews, AdvantageScope, the simulator's windows) are at this address.
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
 # Vite puts a hash of the content in these names, so a name never gets other content
 /assets/*
   ! Cache-Control

@@ -109,6 +109,11 @@ npx wrangler@4 deploy
 - **Headers** are in `apps/ide/public/_headers`. Vite's hashed files are cached for good and every other file is
   revalidated on each use, so a deploy shows up on the next page load. The headers of jars come from the script,
   because `_headers` does not apply to it. The site needs no COOP or COEP: java-web uses no `SharedArrayBuffer`.
+  Every page also says that only this site may show it in a frame, that a file is used as the type it is sent as,
+  and that other sites learn only the address of the site from a link. A missing file is answered by the script
+  with `no-store`, so a browser never keeps the 404 of a hashed name.
+- **Wrangler is an exact version** in `deploy.yml` and in the `deploy` script of `packages/proxy/package.json`,
+  because those steps hold the account's token. To update, change both to the same version.
 - **Its own origin.** Browser storage at this address, with users' projects and a saved GitHub token, is not shared
   with the team's other sites. Projects stay at the address they were made at. Before a move to another address, ask
   people to push or export them.

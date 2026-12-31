@@ -34,7 +34,13 @@ export default {
     // Always a GET, because a HEAD would not tell the size
     const asset = await env.ASSETS.fetch(new Request(request.url, { headers: ask }))
     const head = request.method === 'HEAD'
-    if (asset.status !== 200 && asset.status !== 304) return head ? new Response(null, asset) : asset
+    if (asset.status !== 200 && asset.status !== 304) {
+      // The assets put the headers of the path on an error too: a missing /assets file would be kept for a year,
+      // and stay missing in that browser after a deploy brings a file of that name
+      const refused = new Headers(asset.headers)
+      if (asset.status >= 400) refused.set('cache-control', 'no-store')
+      return new Response(head ? null : asset.body, { status: asset.status, headers: refused })
+    }
 
     const headers = new Headers(asset.headers)
     headers.set('accept-ranges', 'bytes')
