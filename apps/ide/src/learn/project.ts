@@ -2,6 +2,22 @@ import type * as vscode from 'vscode'
 import { DEFAULT_YEAR, gradleRioYear } from '@frc-dev-wasm/runtime'
 import { templateFiles } from './template.ts'
 
+// The template has no team number, and Simulate asks for one before it starts. Lessons are for this team.
+const TEAM_NUMBER = 3467
+const PREFERENCES = '.wpilib/wpilib_preferences.json'
+
+/** Gives a project without a team number this team's, so Simulate does not stop to ask. */
+async function setTeamNumber(api: typeof vscode, folder: vscode.Uri): Promise<void> {
+  const uri = api.Uri.joinPath(folder, PREFERENCES)
+  try {
+    const preferences = JSON.parse(new TextDecoder().decode(await api.workspace.fs.readFile(uri))) as { teamNumber?: number }
+    if (typeof preferences.teamNumber === 'number' && preferences.teamNumber >= 0) return
+    await api.workspace.fs.writeFile(uri, new TextEncoder().encode(`${JSON.stringify({ ...preferences, teamNumber: TEAM_NUMBER }, null, 4)}\n`))
+  } catch {
+    // No preferences to change
+  }
+}
+
 /**
  * Makes the folder a Java robot project when it is not one, leaving every file it has. `buildGradle` is the
  * lesson's build file, which names the season. Returns false when the site could not give the files.
@@ -12,7 +28,7 @@ export async function ensureRobotProject(api: typeof vscode, folder: vscode.Uri,
       () => true,
       () => false
     )
-  if ((await has('.wpilib/wpilib_preferences.json')) && (await has('gradlew'))) return true
+  if ((await has(PREFERENCES)) && (await has('gradlew'))) return setTeamNumber(api, folder).then(() => true)
   const year = (buildGradle && gradleRioYear(buildGradle)) || DEFAULT_YEAR
   const base = new URL(`${import.meta.env.BASE_URL}runtime/${year}/vscode-wpilib/`, window.location.href)
   try {
@@ -27,7 +43,8 @@ export async function ensureRobotProject(api: typeof vscode, folder: vscode.Uri,
       await api.workspace.fs.createDirectory(api.Uri.joinPath(uri, '..'))
       await api.workspace.fs.writeFile(uri, new Uint8Array(await response.arrayBuffer()))
     }
-    return (await has('.wpilib/wpilib_preferences.json')) && (await has('gradlew'))
+    await setTeamNumber(api, folder)
+    return (await has(PREFERENCES)) && (await has('gradlew'))
   } catch {
     return false
   }
